@@ -34,6 +34,7 @@ import { WEATHER_ICONS } from '../../../../model/common/interfaces/weather-icon.
 import { NominatimResponse, OpenStreetmapService, OSMLocation } from '../../../../services/open-streetmap-service';
 import { LocationSelect } from '../../../shared/components/location-select/location-select';
 import { Dialog } from '@angular/cdk/dialog';
+import { FootballDataService, MatchEventWithCompetition } from '../../../../services/football-data-service';
 
 export const WidgetWidthClasses = [
   'w-50',
@@ -74,15 +75,15 @@ export class Dashboard implements OnInit, OnDestroy {
 
   private datePipe = inject(DatePipe);
 
-  private refreshSubscription?: Subscription;
+  private refreshSubscription1m?: Subscription;
+  private refreshSubscription30s?: Subscription;
+  private refreshSubscription15s?: Subscription;
 
   viewType = signal('GRID');
   dateFrom!: Date;
   dateTo!: Date;
 
   currentTime = signal(Date.now());
-
-  refreshIntervalMinutes = signal(1);
 
   EarthquakeUsgsService = EarthquakeUsgsService;
   SeismicPortalService = SeismicPortalService;
@@ -94,6 +95,7 @@ export class Dashboard implements OnInit, OnDestroy {
   VolcanoesService = VolcanoesService;
   ApiStatusService = ApiStatusService;
   OpenMeteoService = OpenMeteoService;
+  FootballDataService = FootballDataService;
 
   private leafletMapsService = inject(LeafletMapService);
   private earthquakeUsgsService = inject(EarthquakeUsgsService);
@@ -106,9 +108,11 @@ export class Dashboard implements OnInit, OnDestroy {
   private volcanoesService = inject(VolcanoesService);
   private apiStatusService = inject(ApiStatusService);
   private openMeteoService = inject(OpenMeteoService);
-    private openStreetmapService = inject(OpenStreetmapService);
+  private openStreetmapService = inject(OpenStreetmapService);
+  private footballDataService = inject(FootballDataService);  
+
   private dialogService = inject(Dialog);
-  
+
   userCoordsSubscription?: Subscription;
   earthQuakeUsgsSubscription?: Subscription;
   nasaEonetSubscription?: Subscription;
@@ -124,6 +128,7 @@ export class Dashboard implements OnInit, OnDestroy {
   openMeteoServiceSubscription?: Subscription;
   openMeteoUserLocationSubscription?: Subscription;
   openMeteoLocationsSubscription?: Subscription;
+  footballDataLiveSubscription?: Subscription;
   
   earthQuakes: EarthquakeFeatureUsgsInterface[] = [];
   natureEvents: NasaNatureEventInterface[] = [];
@@ -138,6 +143,7 @@ export class Dashboard implements OnInit, OnDestroy {
   volcanoesReports: VolcanoActivityReportInterface[] = [];
   apiStatus: ApiStatusInterface[] = []
   openMeteoLocations: {location: OpenMeteoLocation, forecast: WeatherResponse}[] = [];
+  footballDataLiveCompetitions: MatchEventWithCompetition[] = [];
 
   earthQuakesError?: string;
   natureEventsError?: string;
@@ -148,6 +154,7 @@ export class Dashboard implements OnInit, OnDestroy {
   volcanoesError?: string;
   apiStatusError?: string;
   openMeteoLocationsError?: string;
+  footballDataLiveError?: string;
 
   nearEventsSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'time', dir:'DESC'};
   recentEventsSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'time', dir:'DESC'};
@@ -161,6 +168,7 @@ export class Dashboard implements OnInit, OnDestroy {
   volcanoesSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'time', dir:'DESC'};
   apiStatusSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'name', dir:'ASC'};
   openMeteoSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'name', dir:'ASC'};
+  footballDataLiveSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'name', dir:'ASC'};
 
   /* Map & Widgets display config */
   displayConfig: {
@@ -177,6 +185,7 @@ export class Dashboard implements OnInit, OnDestroy {
       volcanoes: WidgetDisplayConfig,
       apiStatus: WidgetDisplayConfig,
       openMeteoLocations: WidgetDisplayConfig,
+      footballDataLive: WidgetDisplayConfig,
 
       alertsLiveType: string,
       cityAlertLiveCategory: string,
@@ -193,7 +202,8 @@ export class Dashboard implements OnInit, OnDestroy {
     }, 
     detail: {
       apiStatus?: ApiServiceStatus,
-      openMeteo?: {location: OpenMeteoLocation, forecast: WeatherResponse, openStreetmapLocation?: NominatimResponse, openStreetmapLocationPath?: string}
+      openMeteo?: {location: OpenMeteoLocation, forecast: WeatherResponse, openStreetmapLocation?: NominatimResponse, openStreetmapLocationPath?: string},
+      footballDataLive?: MatchEventWithCompetition
     }
   } = {
     widget: {
@@ -278,6 +288,12 @@ export class Dashboard implements OnInit, OnDestroy {
         widthClass: 'w-50',
         collapsed: false,
         realTime: true
+      },
+      footballDataLive: {
+        display: true,
+        widthClass: 'w-50',
+        collapsed: false,
+        realTime: true
       }
     },
     map: {
@@ -291,7 +307,8 @@ export class Dashboard implements OnInit, OnDestroy {
     },
     detail: {
       apiStatus: undefined, 
-      openMeteo: undefined
+      openMeteo: undefined,
+      footballDataLive: undefined
     }
   };
   locations: MapLocation[] = [];
@@ -665,7 +682,8 @@ export class Dashboard implements OnInit, OnDestroy {
       this.dateFrom = event.from;
       this.dateTo = event.to;
     }
-    this.requestData();   
+    this.requestData1m();
+    this.requestData30s();
   }
 
   toggleSort(sortConfig: {field: string, dir: 'ASC' | 'DESC'}, field: string) {
@@ -675,7 +693,7 @@ export class Dashboard implements OnInit, OnDestroy {
     sortConfig.field = field;
   }
 
-  resetErrors() {
+  resetErrors1m() {
     this.earthQuakesError = undefined;
     this.natureEventsError = undefined;
     this.alertsLiveError = undefined;
@@ -683,11 +701,20 @@ export class Dashboard implements OnInit, OnDestroy {
     this.volcanoesError = undefined;
     this.apiStatusError = undefined;
     this.openMeteoLocationsError = undefined;
+    
   }
 
-  requestData() {
+  resetErrors30s() {
+    //this.footballDataLiveError = undefined;
+  }
 
-    this.resetErrors();
+  resetErrors15s() {
+    this.footballDataLiveError = undefined;
+  }
+
+  requestData1m() {
+
+    this.resetErrors1m();
     
     if (this.displayConfig.widget.earthQuakes.display && ((!this.realTimeMode() && !this.displayConfig.widget.earthQuakes.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.earthQuakes.realTime))) {
       this.earthQuakeUsgsSubscription = this.earthquakeUsgsService.getEarthQuakes(this.dateFrom, this.dateTo).subscribe({
@@ -839,6 +866,33 @@ export class Dashboard implements OnInit, OnDestroy {
       this.requestOpenMeteo();
     }
     
+  }
+
+  requestData30s() {
+    this.resetErrors30s();
+  }
+
+  requestData15s() {
+    this.resetErrors15s();
+
+    if (this.displayConfig.widget.footballDataLive.display && ((!this.realTimeMode() && !this.displayConfig.widget.footballDataLive.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.footballDataLive.realTime))){
+      this.footballDataLiveSubscription = this.footballDataService.getLiveMatches().subscribe({
+        next: (_liveMatchesData) => {
+          console.log(_liveMatchesData);
+          this.footballDataLiveCompetitions = _liveMatchesData;
+          if (this.footballDataLiveCompetitions.length>0 && this.displayConfig.detail.footballDataLive) {
+            this.footballDataLiveCompetitions.forEach((_footballDataLiveCompetition) => {
+              if (_footballDataLiveCompetition.id === this.displayConfig.detail.footballDataLive?.id) {
+                this.displayConfig.detail.footballDataLive = _footballDataLiveCompetition;
+              }
+            })
+          }
+        },
+        error: (err) => {
+          this.footballDataLiveError = err;
+        }
+      });
+    }
   }
 
   requestOpenMeteo() {
@@ -1572,6 +1626,10 @@ export class Dashboard implements OnInit, OnDestroy {
     });
   }
 
+  get filteredFootballDataLive(): MatchEventWithCompetition[] {
+    return this.footballDataLiveCompetitions;
+  }
+
   get filteredLocations(): MapLocation[] {
     this.locations = [];
     if (this.displayConfig.map.earhQuakes) {
@@ -1789,6 +1847,14 @@ export class Dashboard implements OnInit, OnDestroy {
           });
         }
         break;
+      case 'footballDataLive':
+        this.displayConfig.detail.footballDataLive = itemRef as MatchEventWithCompetition;
+        if (templateElement) {
+          this.dialogService.open(templateElement, {
+            width: '650px'
+          });
+        }
+        break;
     }
   }
 
@@ -1828,19 +1894,28 @@ export class Dashboard implements OnInit, OnDestroy {
     this.dateFrom.setHours(0, 0, 0);
     
     // No socket data
-    this.refreshSubscription = interval(this.refreshIntervalMinutes() * 60 * 1000).subscribe(() => {
-      this.requestData();
+    this.requestData1m();
+    this.refreshSubscription1m = interval(60 * 1000).subscribe(() => {
+      this.requestData1m();
+    });
+
+    this.requestData30s();
+    this.refreshSubscription30s = interval(30 * 1000).subscribe(() => {
+      this.requestData30s();
+    });
+
+    this.requestData15s();
+    this.refreshSubscription15s = interval(15 * 1000).subscribe(() => {
+      this.requestData15s();
     });
 
     // Seismic data (socketjs)
     this.seismicPortalSocketConnectSubscription = this.seismicService.connect().subscribe(() => {});
-
     this.seismicPortalStoredEventsSubscription = this.seismicService.getStoredEvents().subscribe({
       next: (_seismicPortalEvents) => {
         this.seismicPortalEearthquakes = _seismicPortalEvents;
       }
     });
-    
     this.seismicPortalSocketSubscription = this.seismicService.events$.subscribe(_seismicEvent => {
       this.seismicPortalEearthquakes.unshift(_seismicEvent);
       if (this.displayConfig.widget.seismicPortalEvents.soundAlert?.enabled) {
@@ -1857,12 +1932,12 @@ export class Dashboard implements OnInit, OnDestroy {
       }
     });
 
+    // Open meteo
     this.openMeteoUserLocationSubscription = this.openMeteoService.userLocation$.subscribe({
       next: (_userLocation) => {
         this.requestOpenMeteo();
       }
     });
-
     this.openMeteoLocationsSubscription = this.openMeteoService.locations$.subscribe({
       next: (_locations) => {
         this.requestOpenMeteo();
@@ -1918,12 +1993,13 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.refreshSubscription1m?.unsubscribe();
+    this.refreshSubscription30s?.unsubscribe();
     this.userCoordsSubscription?.unsubscribe();
     this.earthQuakeUsgsSubscription?.unsubscribe();
     this.nasaEonetSubscription?.unsubscribe();
     this.alertsLiveSubscription?.unsubscribe();
     this.cityAlertLiveSubscription?.unsubscribe();
-    this.refreshSubscription?.unsubscribe();
     this.whoDiseaseNewsSubscription?.unsubscribe();
     this.seismicPortalSocketConnectSubscription?.unsubscribe();
     this.seismicPortalSocketSubscription?.unsubscribe();
@@ -1934,6 +2010,7 @@ export class Dashboard implements OnInit, OnDestroy {
     this.openMeteoServiceSubscription?.unsubscribe();
     this.openMeteoUserLocationSubscription?.unsubscribe();
     this.openMeteoLocationsSubscription?.unsubscribe();
+    this.footballDataLiveSubscription?.unsubscribe();
 
     window.speechSynthesis.cancel();
     window.speechSynthesis.removeEventListener('voiceschanged',this.handleVoicesChanged);

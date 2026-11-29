@@ -29,7 +29,7 @@ export class Login implements OnInit {
           setTimeout(() => {
             this.redirecting.set(true);
 
-            timer(5000)
+            timer(2000)
               .pipe(takeUntilDestroyed(this.destroyRef))
               .subscribe(() => {
                 this.router.navigate(['/dashboard']);
