@@ -323,7 +323,7 @@ export class Dashboard implements OnInit, OnDestroy {
         widthClass: 'w-50',
         collapsed: false,
         realTime: true,
-        paused: true,
+        paused: false,
         soundAlert: {enabled: false, speaking: false},
         realTimeOnly: false
       }
@@ -1659,7 +1659,13 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   get filteredFootballDataLive(): MatchEventWithCompetition[] {
-    return this.footballDataLiveCompetitions;
+    return this.footballDataLiveCompetitions.filter((_match) => {
+      const matchDate = new Date(_match.date);
+      if (!this.realTimeMode()) {
+        return matchDate.getTime()>=this.dateFrom.getTime() && matchDate.getTime()<=this.dateTo.getTime();
+      }
+      return _match.status.type.state==='in';
+    });
   }
 
   get filteredLocations(): MapLocation[] {

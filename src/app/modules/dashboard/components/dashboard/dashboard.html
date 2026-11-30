@@ -989,7 +989,10 @@
                 <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.footballDataLive.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='footballDataLive', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='footballDataLive', 'collapsed': displayConfig.widget.footballDataLive.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
-                            Football data live
+                            Football data 
+                            @if(realTimeMode() && filteredFootballDataLive.length>0) {
+                                <span class="text-warning ms-1 blink-smooth">live</span>
+                            }
                             @if(filteredFootballDataLive) {
                             <span class="badge ms-2">{{filteredFootballDataLive.length}} / {{footballDataLiveCompetitions.length}}</span>
                             }
@@ -1048,6 +1051,7 @@
                                             }
                                             </span>
                                         </th>
+                                        @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
                                         <th>
                                             <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'stadium')">
                                             Stadium
@@ -1056,20 +1060,21 @@
                                             }
                                             </span>
                                         </th>
+                                        }
                                         <th></th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @for (footballDataEvent of filteredFootballDataLive; track $index) {
-                                        <tr [ngClass]="isToday(null) ? 'today-event' : ''">
+                                        <tr [ngClass]="isToday(footballDataEvent.date) ? 'today-event' : ''">
                                             <td class="text-center">
-                                                @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
+                                                @if(footballDataEvent.status.type.state!=='in' && (maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100')) {
                                                     <span>{{footballDataEvent.competitions[0].date | date: 'dd.MM.yyyy - HH:mm'}}</span>
                                                 }@else {
                                                     <span>{{footballDataEvent.competitions[0].date | date: 'HH:mm'}} h.</span>
                                                 }
                                             </td>
-                                            <td class="text-end"><span>{{footballDataEvent.status.displayClock}}</span></td>
+                                            <td class="text-end" [ngClass]="{'blink-smooth': footballDataEvent.status.type.state==='in'}"><span>{{footballDataEvent.status.displayClock}}</span></td>
                                             <td>{{footballDataEvent.competition}}</td>
                                             <td class="text-end">
                                                 @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
@@ -1090,8 +1095,14 @@
                                                     {{footballDataEvent.competitions[0].competitors[1].team.shortDisplayName}}
                                                 }
                                             </td>
+                                            @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
                                             <td>{{footballDataEvent.competitions[0].venue.fullName}}, {{footballDataEvent.competitions[0].venue.address.city}}</td>
-                                            <td><ng-container [ngTemplateOutlet]="moreInfoLinkTemplate" [ngTemplateOutletContext]="{widgetId:'footballDataLive', itemId: footballDataEvent, templateElement: footballDataLiveDetailPopupTemplate}"></ng-container></td>
+                                            }
+                                            <td>
+                                                @if(footballDataEvent.status.type.state!=='pre') {
+                                                    <ng-container [ngTemplateOutlet]="moreInfoLinkTemplate" [ngTemplateOutletContext]="{widgetId:'footballDataLive', itemId: footballDataEvent, templateElement: footballDataLiveDetailPopupTemplate}"></ng-container>
+                                                }
+                                            </td>
                                         </tr>
                                     }
                                 </tbody>
@@ -2000,7 +2011,7 @@
         <div class="popup d-flex flex-column px-3 py-2">
             <div class="w-100 popup-header pb-2">
                 <div class="d-flex align-items-top justify-content-between w-100">
-                    <h2 class="d-flex align-items-center">
+                    <h2 class="d-flex align-items-center p-2">
                         <img class="logo-medium me-2" [src]="displayConfig.detail.footballDataLive.competitions[0].competitors[0].team.logo" />
                         {{displayConfig.detail.footballDataLive.competitions[0].competitors[0].team.name}}
                         <span class="me-1 ms-2" [ngClass]="{'text-success': displayConfig.detail.footballDataLive.competitions[0].competitors[0].score>displayConfig.detail.footballDataLive.competitions[0].competitors[1].score}">{{displayConfig.detail.footballDataLive.competitions[0].competitors[0].score}}</span>
@@ -2012,6 +2023,7 @@
                     <i class="fas fa-close cursor-pointer fs-5" (click)="closeDialogPopup()"></i>
                 </div>
                 <div class="d-flex align-items-center justify-content-between w-100 px-2">
+                    <span>{{displayConfig.detail.footballDataLive.date | date: 'yyyy.MM.dd - HH:mm'}}</span>
                     <span>{{displayConfig.detail.footballDataLive.status.type.description}}</span>
                     @if(displayConfig.detail.footballDataLive.status.type.description!=='Full Time') {
                         <span>{{displayConfig.detail.footballDataLive.status.displayClock}}</span>

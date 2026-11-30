@@ -43,8 +43,13 @@ export class SeismicMetricsService {
       magnitude < 0 ||
       depthKm < 0
     ) {
-      console.log({magnitude, magnitudeType, depthKm});
-      throw new Error('Invalid earthquake magnitude or depth.');
+      console.warn('Invalid earthquake magnitude or depth.', {magnitude, magnitudeType, depthKm});
+      if (!Number.isFinite(depthKm) || depthKm<0) {
+        depthKm = 0;
+      }
+      if (!Number.isFinite(magnitude) || magnitude<0) {
+        magnitude = 0;
+      }
     }
 
     // Depth adjustment (heuristic, not a physical intensity calculation)

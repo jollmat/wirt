@@ -340,8 +340,7 @@ export class FootballDataService {
             map((response: FootballResponse) =>
               (response.events ?? [])
                 .filter(
-                  (event: MatchEvent) =>
-                    event.status?.type?.state === 'in'// || event.status?.type?.state === 'post'
+                  (event: MatchEvent) => true || event.status?.type?.state === 'in'// || event.status?.type?.state === 'post'
                 )
                 .map((event: MatchEvent) => ({
                   ...event,
