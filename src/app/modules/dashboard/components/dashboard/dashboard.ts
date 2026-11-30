@@ -1891,9 +1891,10 @@ export class Dashboard implements OnInit, OnDestroy {
         break;
       case 'footballDataLive':
         this.displayConfig.detail.footballDataLive = itemRef as MatchEventWithCompetition;
+        console.log(this.displayConfig.detail.footballDataLive);
         if (templateElement) {
           this.dialogService.open(templateElement, {
-            width: '650px'
+            width: '850px'
           });
         }
         break;

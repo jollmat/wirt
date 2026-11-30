@@ -2000,23 +2000,28 @@
         <div class="popup d-flex flex-column px-3 py-2">
             <div class="w-100 popup-header pb-2">
                 <div class="d-flex align-items-top justify-content-between w-100">
-                    <h2>
+                    <h2 class="d-flex align-items-center">
+                        <img class="logo-medium me-2" [src]="displayConfig.detail.footballDataLive.competitions[0].competitors[0].team.logo" />
                         {{displayConfig.detail.footballDataLive.competitions[0].competitors[0].team.name}}
                         <span class="me-1 ms-2" [ngClass]="{'text-success': displayConfig.detail.footballDataLive.competitions[0].competitors[0].score>displayConfig.detail.footballDataLive.competitions[0].competitors[1].score}">{{displayConfig.detail.footballDataLive.competitions[0].competitors[0].score}}</span>
                                                 - 
                         <span class="ms-1 me-2" [ngClass]="{'text-success': displayConfig.detail.footballDataLive.competitions[0].competitors[1].score>displayConfig.detail.footballDataLive.competitions[0].competitors[0].score}">{{displayConfig.detail.footballDataLive.competitions[0].competitors[1].score}}</span>
                         {{displayConfig.detail.footballDataLive.competitions[0].competitors[1].team.name}}
+                        <img class="logo-medium ms-2" [src]="displayConfig.detail.footballDataLive.competitions[0].competitors[1].team.logo" />
                     </h2>
                     <i class="fas fa-close cursor-pointer fs-5" (click)="closeDialogPopup()"></i>
                 </div>
                 <div class="d-flex align-items-center justify-content-between w-100 px-2">
-                    <span>{{displayConfig.detail.footballDataLive.status.type.description}}</span><span>{{displayConfig.detail.footballDataLive.status.displayClock}}</span>
+                    <span>{{displayConfig.detail.footballDataLive.status.type.description}}</span>
+                    @if(displayConfig.detail.footballDataLive.status.type.description!=='Full Time') {
+                        <span>{{displayConfig.detail.footballDataLive.status.displayClock}}</span>
+                    }
                 </div>
             </div>
             <div class="w-100 popup-content py-2 mt-1 d-flex flex-column">
                 <div class="d-flex align-items-start justify-content-start gap-3">
                     
-                    <div class="table-container w-50 d-flex flex-column justify-content-start align-items-start" style="max-height: 300px;overflow: auto;">
+                    <div class="table-container w-40 d-flex flex-column justify-content-start align-items-start" style="max-height: 400px;overflow: auto;">
                         <h6 class="px-1">Stats</h6>
                         <table class="table table-sm table-hover w-100">
                             <tbody>
@@ -2038,31 +2043,38 @@
 
                     </div>
 
-                    <div class="table-container w-50 d-flex flex-column justify-content-start align-items-start" style="max-height: 300px;overflow: auto;">
+                    <div class="table-container w-60 d-flex flex-column justify-content-start align-items-start" style="max-height: 400px;overflow: auto;">
                         <h6 class="px-1">Details</h6>
-                        <table class="table table-sm table-hover w-100">
-                            <tbody>
-                                @for (detailItem of displayConfig.detail.footballDataLive.competitions[0].details; track $index) {
-                                <tr>
-                                    <td class="w-10 text-end">{{detailItem.clock.displayValue}}</td>
-                                    <td class="w-80">
-                                        @if(['Goal', 'Goal - Volley'].includes(detailItem.type.text)) {
-                                            <i class="fas fa-futbol text-light me-2"></i>
-                                        }
-                                        @if(['Yellow Card'].includes(detailItem.type.text)) {
-                                            <i class="fas fa-square text-warning me-2"></i>
-                                        }
-                                        @if(['Red Card'].includes(detailItem.type.text)) {
-                                            <i class="fas fa-square text-danger me-2"></i>
-                                        }
-                                        <span>{{detailItem.type.text}}, {{detailItem.athletesInvolved[0].displayName}}</span>
-                                    </td>
-                                    <td></td>
-                                </tr>
-                                }
-                            </tbody>
-                        </table>
-
+                        @if(displayConfig.detail.footballDataLive.competitions[0].details) {
+                            <table class="table table-sm table-hover w-100">
+                                <tbody>
+                                    @for (detailItem of displayConfig.detail.footballDataLive.competitions[0].details; track $index) {
+                                    <tr>
+                                        <td class="w-10 text-end">{{detailItem.clock.displayValue}}</td>
+                                        <td class="w-80">
+                                            @if(['Goal', 'Goal - Volley', 'Goal - Header', 'Penalty - Scored', 'Goal - Free-kick'].includes(detailItem.type.text)) {
+                                                <i class="fas fa-futbol text-light me-2"></i>
+                                            }
+                                            @if(detailItem.yellowCard) {
+                                                <i class="fas fa-square text-warning me-2"></i>
+                                            }
+                                            @if(detailItem.redCard) {
+                                                <i class="fas fa-square text-danger me-2"></i>
+                                            }
+                                            <img class="logo-mini" [src]="FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.logo || '?'" />
+                                            <span>
+                                                {{detailItem.type.text}}
+                                                @if(detailItem.athletesInvolved && detailItem.athletesInvolved.length>0) {
+                                                    , {{detailItem.athletesInvolved[0].displayName}} ({{FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.shortDisplayName || '?'}})
+                                                }
+                                            </span>
+                                        </td>
+                                        <td></td>
+                                    </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
                     </div>
                     
                 </div>
@@ -2090,47 +2102,6 @@
                     
                     <app-display-config [widgetsConfig]="displayConfig.widget" (onSave)="updateDisplayConfig($event)"></app-display-config>
                     
-                    <!--
-                    <div class="d-flex flex-column gap-2 w-25">
-                        @if(displayConfig.widget){
-                            @for (widget of displayConfig.widget | keyvalue; track widget.key) {
-                                @if (isObject(widget.value)) {
-                                <button class="btn btn-sm btn-wirt" (click)="selectCurrentWidgetConfig(widget)" [ngClass]="{'active': selectedWidgetConfigurationId===widget.key}">{{widget.key}}</button>
-                                }
-                            }
-                        }
-                    </div>
-                    <div class="d-flex flex-column w-75">
-                        @if(selectedWidgetConfiguration) {
-                            <h5>{{selectedWidgetConfigurationId}}</h5>
-                            <table>
-                                <tbody>
-                                    @for (configItem of selectedWidgetConfiguration | keyvalue; track configItem.key) {
-                                        @if (isObject(configItem)) {
-                                        <tr>
-                                            <td class="w-25">{{configItem.key}}</td>
-                                            <td>
-                                                @if(isBoolean(configItem.value)){
-                                                    <span class="text-link" (click)="configItem.value=!configItem.value">{{configItem.value}}</span>
-                                                }
-                                                @if(isObject(configItem.value)){
-                                                    <span>object</span>
-                                                }
-                                                @if(isString(configItem.value)){
-                                                    <span>string</span>
-                                                }
-                                            </td>
-                                        </tr>
-                                        }
-                                    }
-                                </tbody>
-                            </table>
-                            <div class="w-100 mt-4">
-                                <button class="btn btn-sm btn-wirt" [disabled]="!widgetChanged()" (click)="saveWidgetConfig()">Save</button>
-                            </div>
-                        }
-                    </div>
-                    -->
                 </div>
             </div>
             <div class="w-100 d-flex align-items-center justify-content-end popup-footer px-2 mt-3 mb-1">

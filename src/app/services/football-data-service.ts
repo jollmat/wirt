@@ -333,6 +333,7 @@ export class FootballDataService {
       this.competitions.map((competition) =>
         this.http
           .get<FootballResponse>(
+            //`${this.baseUrl}/${competition.id}/scoreboard?dates=20261129`
             `${this.baseUrl}/${competition.id}/scoreboard`
           )
           .pipe(
@@ -340,7 +341,7 @@ export class FootballDataService {
               (response.events ?? [])
                 .filter(
                   (event: MatchEvent) =>
-                    event.status?.type?.state === 'in'
+                    event.status?.type?.state === 'in'// || event.status?.type?.state === 'post'
                 )
                 .map((event: MatchEvent) => ({
                   ...event,
@@ -361,6 +362,13 @@ export class FootballDataService {
           )
       )
     );
+  }
+
+  static getTeam(match: MatchEventWithCompetition, teamId: string): Team | undefined {
+    const team = match.competitions[0].competitors.find((_team) => {
+      return _team.id === teamId;
+    });
+    return team?.team || undefined;
   }
   
 }
