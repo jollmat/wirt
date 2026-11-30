@@ -35,7 +35,7 @@
                                 <span class="badge ms-2">{{filteredRecentEvents.length}}</span>
                             }
                         </div>
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-1">
                             @if(!deviceInfo.isMobile){
                             <ng-select
                                 class="me-2 custom-ng-select p-0"
@@ -189,7 +189,7 @@
                             <span class="badge ms-2">{{filteredNearEvents.length}}</span>
                             }
                         </span>
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-1">
                             @if(!deviceInfo.isMobile){
                             <ng-select
                                 class="me-2 custom-ng-select p-0"
@@ -339,7 +339,7 @@
                             }
                         </span>
                         
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-1">
                             <ng-container [ngTemplateOutlet]="dateRangesContainer"></ng-container>
                             @if(filteredEarthquakes) {
                                 <ng-container [ngTemplateOutlet]="widgetOptionsTemplate" [ngTemplateOutletContext]="{listItems: filteredEarthquakes, widgetId: 'usgsEarthquakes', widgetConfig: displayConfig.widget.earthQuakes}" ></ng-container>
@@ -461,7 +461,7 @@
                             <span class="badge ms-2">{{filteredSeismicPortalEearthquakes.length}} / {{seismicPortalEearthquakes.length}}</span>
                             }
                         </span>
-                        <div class="d-flex table-hover align-items-center gap-2">
+                        <div class="d-flex table-hover align-items-center gap-1">
                             <ng-container [ngTemplateOutlet]="dateRangesContainer"></ng-container>
                             @if(displayConfig.widget.seismicPortalEvents.soundAlert){
                                 <i class="fas cursor-pointer" 
@@ -597,7 +597,7 @@
                             <span class="badge ms-2">{{filteredAlertsLiveEvents.length}} / {{alertsLiveEvents.length}}</span>
                             }
                         </span>
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-1">
                             @if(!deviceInfo.isMobile){
                             <ng-select
                                 class="me-2 custom-ng-select"
@@ -701,7 +701,7 @@
                             <span class="badge ms-2">{{filteredCityAlertLiveIncidents.length}} / {{cityAlertLiveIncidents.length}}</span>
                             }
                         </span>
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-1">
                             @if(!deviceInfo.isMobile){
                             <ng-select
                                 class="me-2 custom-ng-select"
@@ -832,7 +832,7 @@
                             <span class="badge ms-2">{{filteredOpenMeteoLocations.length}} / {{openMeteoLocations.length}}</span>
                             }
                         </span>
-                        <div class="d-flex table-hover align-items-center gap-2">
+                        <div class="d-flex table-hover align-items-center gap-1">
                             @if (!addingStreetmapLocation()) {
                                 <app-location-select (locationSelected)="appendOpenStreetmapLocation($event)"></app-location-select>
                             }
@@ -988,7 +988,7 @@
                             <span class="badge ms-2">{{filteredFootballDataLive.length}} / {{footballDataLiveCompetitions.length}}</span>
                             }
                         </span>
-                        <div class="d-flex table-hover align-items-center gap-2">
+                        <div class="d-flex table-hover align-items-center gap-1">
                             @if(filteredFootballDataLive) {
                                 <ng-container [ngTemplateOutlet]="widgetOptionsTemplate" [ngTemplateOutletContext]="{listItems: filteredFootballDataLive, widgetId: 'footballDataLive', widgetConfig: displayConfig.widget.footballDataLive}"></ng-container>
                             }
@@ -1115,7 +1115,7 @@
                             <span class="badge ms-2">{{filteredApiStatus.length}} / {{apiStatus.length}}</span>
                             }
                         </span>
-                        <div class="d-flex table-hover align-items-center gap-2">
+                        <div class="d-flex table-hover align-items-center gap-1">
                             @if(filteredApiStatus && displayConfig.widget.apiStatus.options) {
                                 <div class="d-flex align-items-center form-check me-2 gap-2">
                                     <input
@@ -1211,7 +1211,7 @@
                             <span class="badge ms-2">{{filteredNatureEvents.length}} / {{natureEvents.length}}</span>
                              }
                         </span>
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-1">
                             <ng-container [ngTemplateOutlet]="dateRangesContainer"></ng-container>
                             @if(filteredNatureEvents) {
                                 <ng-container [ngTemplateOutlet]="widgetOptionsTemplate" [ngTemplateOutletContext]="{listItems: filteredNatureEvents, widgetId: 'naturalEvents', widgetConfig: displayConfig.widget.natureEvents}" ></ng-container>
@@ -1312,7 +1312,7 @@
                             <span class="badge ms-2">{{filteredVolcanoes.length}} / {{volcanoesReports.length}}</span>
                             }
                         </span>
-                        <div class="d-flex table-hover align-items-center gap-2">
+                        <div class="d-flex table-hover align-items-center gap-1">
                             @if(filteredVolcanoes) {
                                 <ng-container [ngTemplateOutlet]="widgetOptionsTemplate" [ngTemplateOutletContext]="{listItems: filteredVolcanoes, widgetId: 'volcanoes', widgetConfig: displayConfig.widget.volcanoes}" ></ng-container>
                             }
@@ -1429,7 +1429,7 @@
                             <span class="badge ms-2">{{filteredWhoDiseaseNews.length}} / {{whoDiseaseNews.length}}</span>
                             }
                         </span>
-                        <div class="d-flex table-hover align-items-center gap-2">
+                        <div class="d-flex table-hover align-items-center gap-1">
                             <ng-container [ngTemplateOutlet]="dateRangesContainer"></ng-container>
                             @if(filteredWhoDiseaseNews) {
                                 <ng-container [ngTemplateOutlet]="widgetOptionsTemplate" [ngTemplateOutletContext]="{listItems: filteredWhoDiseaseNews, widgetId: 'whoDisease', widgetConfig: displayConfig.widget.whoDiseaseNews}" ></ng-container>
@@ -1514,7 +1514,7 @@
                             <span class="badge ms-2">{{filteredGNews.length}} / {{gNews.length}}</span>
                             }
                         </span>
-                        <div class="d-flex table-hover align-items-center gap-2">
+                        <div class="d-flex table-hover align-items-center gap-1">
                             <!-- <ng-container [ngTemplateOutlet]="dateRangesContainer"></ng-container> -->
                             @if(filteredGNews) {
                                 <ng-container [ngTemplateOutlet]="widgetOptionsTemplate" [ngTemplateOutletContext]="{listItems: filteredGNews, widgetId: 'gNews', widgetConfig: displayConfig.widget.gNews}" ></ng-container>
@@ -1785,6 +1785,11 @@
     @if(!maximizedWidgetId){
         <ng-container [ngTemplateOutlet]="toggleCollapse" [ngTemplateOutletContext]="{widgetConfig}"></ng-container>
     }
+    <i class="far me-2 cursor-pointer" 
+    ngbTooltip="{{widgetConfig.paused?'Paused':'Pause'}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top"
+    (click)="widgetConfig.paused=!widgetConfig.paused" 
+    [ngClass]="{'fa-circle-pause': !widgetConfig.paused, 'fa-circle-play blink-smooth': widgetConfig.paused}">
+    </i>
 </ng-template>
 
 <ng-template let-widgetId="widgetId" #toggleMaximize>

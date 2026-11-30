@@ -49,6 +49,7 @@ export interface WidgetDisplayConfig {
   soundAlert?: {enabled: boolean, speaking?: boolean},
   realTime?: boolean,
   realTimeOnly?: boolean,
+  paused?: boolean,
   options?: {
     apiStatus: {
       notOperationalOnly?: boolean
@@ -293,7 +294,8 @@ export class Dashboard implements OnInit, OnDestroy {
         display: true,
         widthClass: 'w-50',
         collapsed: false,
-        realTime: true
+        realTime: true,
+        paused: true
       }
     },
     map: {
@@ -716,7 +718,7 @@ export class Dashboard implements OnInit, OnDestroy {
 
     this.resetErrors1m();
     
-    if (this.displayConfig.widget.earthQuakes.display && ((!this.realTimeMode() && !this.displayConfig.widget.earthQuakes.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.earthQuakes.realTime))) {
+    if (this.displayConfig.widget.earthQuakes.display && !this.displayConfig.widget.earthQuakes.paused && ((!this.realTimeMode() && !this.displayConfig.widget.earthQuakes.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.earthQuakes.realTime))) {
       this.earthQuakeUsgsSubscription = this.earthquakeUsgsService.getEarthQuakes(this.dateFrom, this.dateTo).subscribe({
         next: (_earthquakesLast24h) => {
           this.displayConfig.widget.earthQuakes.display = true;
@@ -729,7 +731,7 @@ export class Dashboard implements OnInit, OnDestroy {
       });
     }
 
-    if (this.displayConfig.widget.natureEvents.display && ((!this.realTimeMode() && !this.displayConfig.widget.natureEvents.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.natureEvents.realTime))) {
+    if (this.displayConfig.widget.natureEvents.display && !this.displayConfig.widget.natureEvents.paused && ((!this.realTimeMode() && !this.displayConfig.widget.natureEvents.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.natureEvents.realTime))) {
       this.nasaEonetSubscription = this.nasaEonetService.getNaturalEvents(this.dateFrom, this.dateTo).subscribe({
         next: (_naturalEvents) => {
           this.displayConfig.widget.natureEvents.display = true;
@@ -756,7 +758,7 @@ export class Dashboard implements OnInit, OnDestroy {
       });
     }
 
-    if (this.displayConfig.widget.alertsLive.display && ((!this.realTimeMode() && !this.displayConfig.widget.alertsLive.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.alertsLive.realTime))) {
+    if (this.displayConfig.widget.alertsLive.display && !this.displayConfig.widget.alertsLive.paused && ((!this.realTimeMode() && !this.displayConfig.widget.alertsLive.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.alertsLive.realTime))) {
       this.alertsLiveSubscription = this.alertsLiveService.getAlertsLiveEvents(this.dateFrom, this.dateTo).subscribe({
         next: (_alertsLiveEvents) => {
           this.displayConfig.widget.alertsLive.display = true;
@@ -778,7 +780,7 @@ export class Dashboard implements OnInit, OnDestroy {
       });
     }
 
-    if (this.displayConfig.widget.cityAlertLiveIncidents.display && ((!this.realTimeMode() && !this.displayConfig.widget.cityAlertLiveIncidents.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.cityAlertLiveIncidents.realTime))){
+    if (this.displayConfig.widget.cityAlertLiveIncidents.display && !this.displayConfig.widget.cityAlertLiveIncidents.paused && ((!this.realTimeMode() && !this.displayConfig.widget.cityAlertLiveIncidents.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.cityAlertLiveIncidents.realTime))){
       this.cityAlertLiveSubscription = this.cityAlertLiveService.getCityAlertIncidents(this.dateFrom, this.dateTo).subscribe({
         next: (_cityAlertLiveIncidents) => {
           this.displayConfig.widget.cityAlertLiveIncidents.display = true;
@@ -805,7 +807,7 @@ export class Dashboard implements OnInit, OnDestroy {
       });
     }
 
-    if (this.displayConfig.widget.whoDiseaseNews.display && ((!this.realTimeMode() && !this.displayConfig.widget.whoDiseaseNews.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.whoDiseaseNews.realTime))){
+    if (this.displayConfig.widget.whoDiseaseNews.display && !this.displayConfig.widget.whoDiseaseNews.paused && ((!this.realTimeMode() && !this.displayConfig.widget.whoDiseaseNews.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.whoDiseaseNews.realTime))){
       this.whoDiseaseNewsSubscription = this.whoDiseaseNewsService.getWhoDiseaseNews(this.dateFrom, this.dateTo).subscribe({
         next: (_whoDiseaseNews) => {
           this.displayConfig.widget.whoDiseaseNews.display = true;
@@ -818,7 +820,7 @@ export class Dashboard implements OnInit, OnDestroy {
       });
     }
 
-    if (this.displayConfig.widget.gNews.display && ((!this.realTimeMode() && !this.displayConfig.widget.gNews.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.gNews.realTime))){
+    if (this.displayConfig.widget.gNews.display && !this.displayConfig.widget.gNews.paused && ((!this.realTimeMode() && !this.displayConfig.widget.gNews.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.gNews.realTime))){
       this.gNewsServiceSubscription = this.gNewsService.obtenerNoticias().subscribe({
         next: (_gNews) => {
           this.displayConfig.widget.gNews.display = true;
@@ -831,7 +833,7 @@ export class Dashboard implements OnInit, OnDestroy {
       });
     }
 
-    if (this.displayConfig.widget.volcanoes.display && ((!this.realTimeMode() && !this.displayConfig.widget.volcanoes.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.volcanoes.realTime))){
+    if (this.displayConfig.widget.volcanoes.display && !this.displayConfig.widget.volcanoes.paused && ((!this.realTimeMode() && !this.displayConfig.widget.volcanoes.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.volcanoes.realTime))){
       this.volcanoesServiceSubscription = this.volcanoesService.getVolcanoes().subscribe({
         next: (_volcanosInfo) => {
           this.displayConfig.widget.volcanoes.display = true;
@@ -849,7 +851,7 @@ export class Dashboard implements OnInit, OnDestroy {
       });
     }
 
-    if (this.displayConfig.widget.apiStatus.display && ((!this.realTimeMode() && !this.displayConfig.widget.apiStatus.realTimeOnly) || ((this.isToday(this.dateFrom) && this.isToday(this.dateTo)) || (this.realTimeMode() && this.displayConfig.widget.apiStatus.realTime)))){
+    if (this.displayConfig.widget.apiStatus.display && !this.displayConfig.widget.apiStatus.paused && ((!this.realTimeMode() && !this.displayConfig.widget.apiStatus.realTimeOnly) || ((this.isToday(this.dateFrom) && this.isToday(this.dateTo)) || (this.realTimeMode() && this.displayConfig.widget.apiStatus.realTime)))){
       this.apiStatusServiceSubscription = this.apiStatusService.getApis().subscribe({
         next: (_apiStatus) => {
           this.displayConfig.widget.apiStatus.display = true;
@@ -862,7 +864,7 @@ export class Dashboard implements OnInit, OnDestroy {
       });
     }
 
-    if (this.displayConfig.widget.openMeteoLocations.display && ((!this.realTimeMode() && !this.displayConfig.widget.openMeteoLocations.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.openMeteoLocations.realTime))){
+    if (this.displayConfig.widget.openMeteoLocations.display && !this.displayConfig.widget.openMeteoLocations.paused && ((!this.realTimeMode() && !this.displayConfig.widget.openMeteoLocations.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.openMeteoLocations.realTime))){
       this.requestOpenMeteo();
     }
     
@@ -875,7 +877,7 @@ export class Dashboard implements OnInit, OnDestroy {
   requestData15s() {
     this.resetErrors15s();
 
-    if (this.displayConfig.widget.footballDataLive.display && ((!this.realTimeMode() && !this.displayConfig.widget.footballDataLive.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.footballDataLive.realTime))){
+    if (this.displayConfig.widget.footballDataLive.display && !this.displayConfig.widget.footballDataLive.paused && ((!this.realTimeMode() && !this.displayConfig.widget.footballDataLive.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.footballDataLive.realTime))){
       this.footballDataLiveSubscription = this.footballDataService.getLiveMatches().subscribe({
         next: (_liveMatchesData) => {
           console.log(_liveMatchesData);
