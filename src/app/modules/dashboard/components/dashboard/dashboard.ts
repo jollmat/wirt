@@ -1668,6 +1668,12 @@ export class Dashboard implements OnInit, OnDestroy {
     });
   }
 
+  get liveFootballMatches(): boolean {
+    return this.filteredFootballDataLive.some((_liveMatch) => {
+      return _liveMatch.status.type.state==='in';
+    });
+  }
+
   get filteredLocations(): MapLocation[] {
     this.locations = [];
     if (this.displayConfig.map.earhQuakes) {

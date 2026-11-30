@@ -88,7 +88,8 @@
                                         }
                                         </span>
                                     </th>
-                                    <th class="type-column text-center" colspan="2">
+                                    <th class="type-column"></th>
+                                    <th class="text-start">
                                         <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'type')">
                                         Type
                                         @if(recentEventsSortConfig.field==='type') {
@@ -96,14 +97,16 @@
                                         }
                                         </span>
                                     </th>
-                                    <th class="type-column" *appDevice="'desktop'; deviceInfo: deviceInfo">
-                                        <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'category')">
-                                        Category
-                                        @if(recentEventsSortConfig.field==='category') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
-                                        }
-                                        </span>
-                                    </th>
+                                    @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
+                                        <th class="type-column" *appDevice="'desktop'; deviceInfo: deviceInfo">
+                                            <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'category')">
+                                            Category
+                                            @if(recentEventsSortConfig.field==='category') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
+                                            }
+                                            </span>
+                                        </th>
+                                    }
                                     <th>
                                         <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'title')">
                                             Title
@@ -112,7 +115,7 @@
                                             }
                                         </span>
                                     </th>
-                                    @if(maximizedWidgetId==='recentEvents') {
+                                    @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
                                     <th *appDevice="'desktop'; deviceInfo: deviceInfo">
                                         <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'description')">
                                             Description / Place
@@ -150,13 +153,15 @@
                                             <span [innerHTML]="sanitizeHtml(getItemDisplayConfig(recentEvent.originIconId, recentEvent.type).iconTag)"></span>
                                         </td>
                                         <td class="wrap-100px"><span ngbTooltip="{{recentEvent.type}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{recentEvent.type}}</span></td>
+                                        @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
                                         <td class="wrap-100px" *appDevice="'desktop'; deviceInfo: deviceInfo"><span ngbTooltip="{{recentEvent.category}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{recentEvent.category}}</span></td>
+                                        }
                                         <td class="wrap-200px">
                                             <a [href]="sanitizeUrl(recentEvent.link)" target="_blank">
                                             <span ngbTooltip="{{recentEvent.title}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top" [innerHTML]="sanitizeHtml(recentEvent.title)"></span>
                                             </a>
                                         </td>
-                                        @if(maximizedWidgetId==='recentEvents') {
+                                        @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
                                         <td *appDevice="'desktop'; deviceInfo: deviceInfo" class="wrap-150px"><span ngbTooltip="{{recentEvent.description}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{recentEvent.description}}</span></td>
                                         }
                                         <td class="wrap-150px">{{recentEvent.origin}}</td>
@@ -241,7 +246,8 @@
                                         }
                                         </span>
                                     </th>
-                                    <th class="type-column text-center" colspan="2">
+                                    <th class="type-column"></th>
+                                    <th class="text-start">
                                         <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'type')">
                                         Type
                                         @if(nearEventsSortConfig.field==='type') {
@@ -249,6 +255,7 @@
                                         }
                                         </span>
                                     </th>
+                                    @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
                                     <th class="type-column" *appDevice="'desktop'; deviceInfo: deviceInfo">
                                         <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'category')">
                                         Category
@@ -257,6 +264,7 @@
                                         }
                                         </span>
                                     </th>
+                                    }
                                     <th>
                                         <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'title')">
                                             Title
@@ -265,7 +273,7 @@
                                             }
                                         </span>
                                     </th>
-                                    @if(maximizedWidgetId==='nearEvents') {
+                                    @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
                                     <th *appDevice="'desktop'; deviceInfo: deviceInfo">
                                         <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'description')">
                                             Description / Place
@@ -303,13 +311,15 @@
                                             <span [innerHTML]="sanitizeHtml(getItemDisplayConfig(nearEvent.originIconId, nearEvent.type).iconTag)"></span>
                                         </td>
                                         <td class="wrap-100px"><span ngbTooltip="{{nearEvent.type}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{nearEvent.type}}</span></td>
+                                        @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
                                         <td class="wrap-100px" *appDevice="'desktop'; deviceInfo: deviceInfo"><span ngbTooltip="{{nearEvent.category}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{nearEvent.category}}</span></td>
+                                        }
                                         <td class="wrap-200px">
                                             <a [href]="sanitizeUrl(nearEvent.link)" target="_blank">
                                             <span ngbTooltip="{{nearEvent.title}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{nearEvent.title}}</span>
                                             </a>
                                         </td>
-                                        @if(maximizedWidgetId==='nearEvents') {
+                                        @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
                                         <td class="wrap-150px" *appDevice="'desktop'; deviceInfo: deviceInfo"><span ngbTooltip="{{nearEvent.description}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{nearEvent.description}}</span></td>
                                         }
                                         <td class="wrap-150px">{{nearEvent.origin}}</td>
@@ -990,7 +1000,7 @@
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
                             Football data 
-                            @if(realTimeMode() && filteredFootballDataLive.length>0) {
+                            @if(liveFootballMatches) {
                                 <span class="text-warning ms-1 blink-smooth">live</span>
                             }
                             @if(filteredFootballDataLive) {
@@ -1068,13 +1078,21 @@
                                     @for (footballDataEvent of filteredFootballDataLive; track $index) {
                                         <tr [ngClass]="isToday(footballDataEvent.date) ? 'today-event' : ''">
                                             <td class="text-center">
-                                                @if(footballDataEvent.status.type.state!=='in' && (maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100')) {
+                                                @if(footballDataEvent.status.type.state!=='in' && !isToday(footballDataEvent.competitions[0].date) && (maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100')) {
                                                     <span>{{footballDataEvent.competitions[0].date | date: 'dd.MM.yyyy - HH:mm'}}</span>
                                                 }@else {
                                                     <span>{{footballDataEvent.competitions[0].date | date: 'HH:mm'}} h.</span>
                                                 }
                                             </td>
-                                            <td class="text-end" [ngClass]="{'blink-smooth': footballDataEvent.status.type.state==='in'}"><span>{{footballDataEvent.status.displayClock}}</span></td>
+                                            <td class="text-end">
+                                                @if (footballDataEvent.status.type.state==='in') {
+                                                    <span class="blink-smooth text-white">{{footballDataEvent.status.displayClock}}</span>
+                                                }@else if (footballDataEvent.status.type.state==='post') {
+                                                    <span>Full time</span>
+                                                }@else {
+                                                    <span class="p-2">-</span>
+                                                }
+                                            </td>
                                             <td>{{footballDataEvent.competition}}</td>
                                             <td class="text-end">
                                                 @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
@@ -2052,7 +2070,6 @@
                                 }
                             </tbody>
                         </table>
-
                     </div>
 
                     <div class="table-container w-60 d-flex flex-column justify-content-start align-items-start" style="max-height: 400px;overflow: auto;">
