@@ -3,7 +3,7 @@ import { Header } from '../../../shared/components/header/header';
 import { Footer } from '../../../shared/components/footer/footer';
 import { EarthquakeUsgsService } from '../../../../services/earthquake-usgs-service';
 import { EarthquakeFeatureUsgsInterface } from '../../../../model/earthquake-usgs/interfaces/earthquake-feature-usgs.interface';
-import { DatePipe, DecimalPipe, NgClass, NgTemplateOutlet } from '@angular/common';
+import { DatePipe, DecimalPipe, NgClass, NgTemplateOutlet, KeyValuePipe, KeyValue } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { interval, Observable, of, startWith, Subscription } from 'rxjs';
@@ -33,6 +33,7 @@ import { OpenMeteoLocation, OpenMeteoService, WeatherResponse } from '../../../.
 import { WEATHER_ICONS } from '../../../../model/common/interfaces/weather-icon.interface';
 import { NominatimResponse, OpenStreetmapService, OSMLocation } from '../../../../services/open-streetmap-service';
 import { LocationSelect } from '../../../shared/components/location-select/location-select';
+import { DisplayConfigComponent } from '../../../shared/components/display-config/display-config';
 import { Dialog } from '@angular/cdk/dialog';
 import { FootballDataService, MatchEventWithCompetition } from '../../../../services/football-data-service';
 
@@ -46,16 +47,31 @@ export interface WidgetDisplayConfig {
   display: boolean; 
   widthClass: string; 
   collapsed: boolean; 
-  soundAlert?: {enabled: boolean, speaking?: boolean},
-  realTime?: boolean,
-  realTimeOnly?: boolean,
-  paused?: boolean,
-  options?: {
-    apiStatus: {
-      notOperationalOnly?: boolean
-    } 
-  }
+  soundAlert: {enabled: boolean, speaking: boolean},
+  realTime: boolean,
+  realTimeOnly: boolean,
+  paused: boolean
 };
+export interface WidgetsDisplayConfig {
+  nearEvents: WidgetDisplayConfig,
+  recentEvents: WidgetDisplayConfig,
+  earthQuakes: WidgetDisplayConfig,
+  natureEvents: WidgetDisplayConfig,
+  alertsLive: WidgetDisplayConfig,
+  cityAlertLiveIncidents: WidgetDisplayConfig,
+  seismicPortalEvents: WidgetDisplayConfig,
+  whoDiseaseNews: WidgetDisplayConfig,
+  gNews: WidgetDisplayConfig,
+  volcanoes: WidgetDisplayConfig,
+  apiStatus: WidgetDisplayConfig,
+  openMeteoLocations: WidgetDisplayConfig,
+  footballDataLive: WidgetDisplayConfig,
+
+  alertsLiveType: string,
+  cityAlertLiveCategory: string,
+  cityAlertLiveType: string
+}
+
 export interface DeviceInfo {
   isTablet: boolean,
   isMobile: boolean,
@@ -67,7 +83,7 @@ export interface DeviceInfo {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [Header, DatePipe, DecimalPipe, NgClass, LeafletMap, FormsModule, NgSelectModule, NgbTooltip, NgTemplateOutlet, DeviceDirective, Footer, LocationSelect],
+  imports: [Header, DatePipe, DecimalPipe, NgClass, LeafletMap, FormsModule, NgSelectModule, NgbTooltip, NgTemplateOutlet, DeviceDirective, Footer, LocationSelect, DisplayConfigComponent],
   providers: [DatePipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
@@ -142,7 +158,8 @@ export class Dashboard implements OnInit, OnDestroy {
   seismicPortalEearthquakes: SeismicPortalEvent[] = [];
   gNews: GNewsArticle[] = [];
   volcanoesReports: VolcanoActivityReportInterface[] = [];
-  apiStatus: ApiStatusInterface[] = []
+  apiStatus: ApiStatusInterface[] = [];
+  apiStatusNotOperationalOnly = true;
   openMeteoLocations: {location: OpenMeteoLocation, forecast: WeatherResponse}[] = [];
   footballDataLiveCompetitions: MatchEventWithCompetition[] = [];
 
@@ -173,25 +190,7 @@ export class Dashboard implements OnInit, OnDestroy {
 
   /* Map & Widgets display config */
   displayConfig: {
-    widget: {
-      nearEvents: WidgetDisplayConfig,
-      recentEvents: WidgetDisplayConfig,
-      earthQuakes: WidgetDisplayConfig,
-      natureEvents: WidgetDisplayConfig,
-      alertsLive: WidgetDisplayConfig,
-      cityAlertLiveIncidents: WidgetDisplayConfig,
-      seismicPortalEvents: WidgetDisplayConfig,
-      whoDiseaseNews: WidgetDisplayConfig,
-      gNews: WidgetDisplayConfig,
-      volcanoes: WidgetDisplayConfig,
-      apiStatus: WidgetDisplayConfig,
-      openMeteoLocations: WidgetDisplayConfig,
-      footballDataLive: WidgetDisplayConfig,
-
-      alertsLiveType: string,
-      cityAlertLiveCategory: string,
-      cityAlertLiveType: string
-    },
+    widget: WidgetsDisplayConfig,
     map: {
       earhQuakes: boolean,
       natureEvents: boolean,
@@ -212,38 +211,56 @@ export class Dashboard implements OnInit, OnDestroy {
         display: true,
         widthClass: 'w-50',
         collapsed: false,
-        realTime: true
+        realTime: true,
+        realTimeOnly: false,
+        paused: false,
+        soundAlert: {enabled: false, speaking: false}
       },
       recentEvents: {
         display: true,
         widthClass: 'w-50',
         collapsed: false,
-        realTime: true
+        realTime: true,
+        realTimeOnly: false,
+        paused: false,
+        soundAlert: {enabled: false, speaking: false}
       },
       earthQuakes: {
         display: false,
         widthClass: 'w-50',
         collapsed: false,
-        realTime: false
+        realTime: false,
+        realTimeOnly: false,
+        paused: false,
+        soundAlert: {enabled: false, speaking: false}
       },
       natureEvents: {
         display: true,
         widthClass: 'w-50',
         collapsed: false,
-        realTime: true
+        realTime: true,
+        realTimeOnly: false,
+        paused: false,
+        soundAlert: {enabled: false, speaking: false}
       },
       alertsLive: {
         display: true,
         widthClass: 'w-50',
         collapsed: false,
-        realTime: false
+        realTime: false,
+        realTimeOnly: false,
+        paused: false,
+        soundAlert: {enabled: false, speaking: false}
       },
       alertsLiveType: 'all',
       cityAlertLiveIncidents: {
         display: true,
         widthClass: 'w-50',
         collapsed: false,
-        realTime: true
+        realTime: true,
+        realTimeOnly: false,
+        paused: false,
+        soundAlert: {enabled: false, speaking: false}
       },
       cityAlertLiveCategory: 'all',
       cityAlertLiveType: 'all',
@@ -252,25 +269,36 @@ export class Dashboard implements OnInit, OnDestroy {
         widthClass: 'w-50',
         collapsed: false,
         soundAlert: {enabled: false, speaking: false},
-        realTime: true
+        realTime: true,
+        realTimeOnly: false,
+        paused: false
       },
       whoDiseaseNews: {
         display: false,
         widthClass: 'w-50',
         collapsed: false,
-        realTime: false
+        realTime: false,
+        realTimeOnly: false,
+        paused: false,
+        soundAlert: {enabled: false, speaking: false}
       },
       gNews: {
         display: false,
         widthClass: 'w-50',
         collapsed: false,
-        realTime: false
+        realTime: false,
+        realTimeOnly: false,
+        paused: false,
+        soundAlert: {enabled: false, speaking: false}
       },
       volcanoes: {
         display: true,
         widthClass: 'w-50',
         collapsed: false,
-        realTime: false
+        realTime: false,
+        realTimeOnly: false,
+        paused: false,
+        soundAlert: {enabled: false, speaking: false}
       },
       apiStatus: {
         display: true,
@@ -278,24 +306,26 @@ export class Dashboard implements OnInit, OnDestroy {
         collapsed: false,
         realTime: true,
         realTimeOnly: true,
-        options: {
-          apiStatus: {
-            notOperationalOnly: true
-          }
-        }
+        paused: false,
+        soundAlert: {enabled: false, speaking: false}
       },
       openMeteoLocations: {
         display: true,
         widthClass: 'w-50',
         collapsed: false,
-        realTime: true
+        realTime: true,
+        paused: false,
+        soundAlert: {enabled: false, speaking: false},
+        realTimeOnly: false
       },
       footballDataLive: {
         display: true,
         widthClass: 'w-50',
         collapsed: false,
         realTime: true,
-        paused: true
+        paused: true,
+        soundAlert: {enabled: false, speaking: false},
+        realTimeOnly: false
       }
     },
     map: {
@@ -1398,8 +1428,8 @@ export class Dashboard implements OnInit, OnDestroy {
   get filteredApiStatus(): ApiStatusInterface[] {
     const sortConfig = this.apiStatusSortConfig;
     return this.apiStatus.filter((_apiStatus) => {
-      return (this.displayConfig.widget.apiStatus.options?.apiStatus.notOperationalOnly && _apiStatus.current_status!=='operational') || 
-        !this.displayConfig.widget.apiStatus.options?.apiStatus.notOperationalOnly;
+      return (this.apiStatusNotOperationalOnly && _apiStatus.current_status!=='operational') || 
+        !this.apiStatusNotOperationalOnly;
 
     }).sort((a,b) => {
       let append = 1;
@@ -1819,6 +1849,16 @@ export class Dashboard implements OnInit, OnDestroy {
     return distanceKm <= this.userNearKm;
   }
 
+  showWidgetConfigurationPopupTemplate(templateElement: TemplateRef<unknown>) {
+    this.dialogService.open(templateElement, {
+      width: '650px'
+    });
+  }
+
+  updateDisplayConfig(widgetsDisplayConfig: WidgetsDisplayConfig) {
+    console.log('updateDisplayConfig()', widgetsDisplayConfig);
+  }
+
   viewMoreInfo(widgetId: string, itemRef: unknown, templateElement?: TemplateRef<unknown>) {
     switch(widgetId) {
       case 'apiStatus':
@@ -1860,7 +1900,7 @@ export class Dashboard implements OnInit, OnDestroy {
     }
   }
 
-  closeMoreInfoPopup() {
+  closeDialogPopup() {
     this.dialogService.closeAll();
   }
 
