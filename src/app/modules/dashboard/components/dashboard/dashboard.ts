@@ -162,6 +162,7 @@ export class Dashboard implements OnInit, OnDestroy {
   apiStatusNotOperationalOnly = true;
   openMeteoLocations: {location: OpenMeteoLocation, forecast: WeatherResponse}[] = [];
   footballDataLiveCompetitions: MatchEventWithCompetition[] = [];
+  footballDataLiveDetailTab: 'STATS' | 'DETAILS' = 'STATS';
 
   earthQuakesError?: string;
   natureEventsError?: string;
@@ -910,7 +911,6 @@ export class Dashboard implements OnInit, OnDestroy {
     if (this.displayConfig.widget.footballDataLive.display && !this.displayConfig.widget.footballDataLive.paused && ((!this.realTimeMode() && !this.displayConfig.widget.footballDataLive.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.footballDataLive.realTime))){
       this.footballDataLiveSubscription = this.footballDataService.getLiveMatches().subscribe({
         next: (_liveMatchesData) => {
-          console.log(_liveMatchesData);
           this.footballDataLiveCompetitions = _liveMatchesData;
           if (this.footballDataLiveCompetitions.length>0 && this.displayConfig.detail.footballDataLive) {
             this.footballDataLiveCompetitions.forEach((_footballDataLiveCompetition) => {
@@ -924,6 +924,15 @@ export class Dashboard implements OnInit, OnDestroy {
           this.footballDataLiveError = err;
         }
       });
+    }
+  }
+
+  getStatsTextClass(concept: string, values: string[], teamIdx: 0 | 1): string {
+    const positiveWin = ['appearances', 'wonCorners', 'goalAssists', 'possessionPct', 'shotAssists', 'shotsOnTarget', 'totalGoals', 'totalShots'];
+    if (positiveWin.includes(concept)) {
+        return Number(values[teamIdx])>Number(values[teamIdx===0?1:0]) ? 'text-success' : ((Number(values[teamIdx])<Number(values[teamIdx===0?1:0])) ? 'text-danger' : '');
+    } else {
+      return Number(values[teamIdx])<Number(values[teamIdx===0?1:0]) ? 'text-success' : ((Number(values[teamIdx])>Number(values[teamIdx===0?1:0])) ? 'text-danger' : '');
     }
   }
 
@@ -1902,11 +1911,12 @@ export class Dashboard implements OnInit, OnDestroy {
         }
         break;
       case 'footballDataLive':
+        this.footballDataLiveDetailTab = 'STATS';
         this.displayConfig.detail.footballDataLive = itemRef as MatchEventWithCompetition;
         console.log(this.displayConfig.detail.footballDataLive);
         if (templateElement) {
           this.dialogService.open(templateElement, {
-            width: '850px'
+            width: '750px'
           });
         }
         break;

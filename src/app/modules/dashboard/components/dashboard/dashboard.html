@@ -850,7 +850,7 @@
                         </span>
                         <div class="d-flex table-hover align-items-center gap-1">
                             @if (!addingStreetmapLocation()) {
-                                <app-location-select (locationSelected)="appendOpenStreetmapLocation($event)"></app-location-select>
+                                <app-location-select class="me-2" (locationSelected)="appendOpenStreetmapLocation($event)"></app-location-select>
                             }
                             @if(filteredOpenMeteoLocations) {
                                 <ng-container [ngTemplateOutlet]="widgetOptionsTemplate" [ngTemplateOutletContext]="{listItems: filteredOpenMeteoLocations, widgetId: 'openWeatherLocations', widgetConfig: displayConfig.widget.openMeteoLocations}"></ng-container>
@@ -1078,10 +1078,10 @@
                                     @for (footballDataEvent of filteredFootballDataLive; track $index) {
                                         <tr [ngClass]="isToday(footballDataEvent.date) ? 'today-event' : ''">
                                             <td class="text-center">
-                                                @if(footballDataEvent.status.type.state!=='in' && !isToday(footballDataEvent.competitions[0].date) && (maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100')) {
-                                                    <span>{{footballDataEvent.competitions[0].date | date: 'dd.MM.yyyy - HH:mm'}}</span>
-                                                }@else {
+                                                @if(isToday(footballDataEvent.competitions[0].date)) {
                                                     <span>{{footballDataEvent.competitions[0].date | date: 'HH:mm'}} h.</span>
+                                                }@else {
+                                                    <span>{{footballDataEvent.competitions[0].date | date: 'dd.MM.yyyy - HH:mm'}}</span>
                                                 }
                                             </td>
                                             <td class="text-end">
@@ -1236,107 +1236,6 @@
                 </div>
                 }
 
-                <!-- Natural events -->
-                @if(displayConfig.widget.natureEvents.display && ((!realTimeMode() && !displayConfig.widget.natureEvents.realTimeOnly)  || (realTimeMode() && displayConfig.widget.natureEvents.realTime))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.natureEvents.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='naturalEvents', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='naturalEvents', 'collapsed': displayConfig.widget.natureEvents.collapsed}">
-                    <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
-                        <span>
-                            Natural events
-                            @if(filteredNatureEvents) {
-                            <span class="badge ms-2">{{filteredNatureEvents.length}} / {{natureEvents.length}}</span>
-                             }
-                        </span>
-                        <div class="d-flex align-items-center gap-1">
-                            <ng-container [ngTemplateOutlet]="dateRangesContainer"></ng-container>
-                            @if(filteredNatureEvents) {
-                                <ng-container [ngTemplateOutlet]="widgetOptionsTemplate" [ngTemplateOutletContext]="{listItems: filteredNatureEvents, widgetId: 'naturalEvents', widgetConfig: displayConfig.widget.natureEvents}" ></ng-container>
-                            }
-                        </div>
-                    </h5>
-                    @if(!displayConfig.widget.natureEvents.collapsed){
-                    <div class="w-100 table-container">
-                        @if (!natureEventsError) {
-                            @if(!deviceInfo.isMobile || !maximizedWidgetId) {
-                            <table class="table table-hover table-sm w-100">
-                                <thead>
-                                    <tr>
-                                        <th class="time-column short">
-                                            <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'time')">
-                                                Time
-                                                @if(natureEventsSortConfig.field==='time') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="dist-column text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'dist')">
-                                                Dist (Km)
-                                                @if(natureEventsSortConfig.field==='dist') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="icon-column"></th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'type')">
-                                                Type
-                                                @if(natureEventsSortConfig.field==='type') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'title')">
-                                                Title
-                                                @if(natureEventsSortConfig.field==='title') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'description')">
-                                                Description
-                                                @if(natureEventsSortConfig.field==='description') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @for (naturalEvent of filteredNatureEvents; track $index) {
-                                        <tr [ngClass]="{'today-event': isToday(naturalEvent.date)}">
-                                            <td class="nowrap ps-2">
-                                                @if (naturalEvent.date) {
-                                                    <span [ngClass]="{'blink-slow': isWithinTime(naturalEvent.date, withinTimeHours)}">{{naturalEvent.date | date: 'dd.MM.yyyy - HH:mm'}}</span>
-                                                }
-                                            </td>
-                                            <td class="text-end">
-                                                <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: naturalEvent.coordinates[1], lng: naturalEvent.coordinates[0]}"></ng-container>
-                                            </td>
-                                            <td><span [innerHTML]="sanitizeHtml(getItemDisplayConfig('natureEvents', naturalEvent.description, naturalEvent.type).iconTag)"></span></td>
-                                            <td><span>{{naturalEvent.type}}</span></td>
-                                            <td><a [href]="sanitizeUrl(naturalEvent.url)" target="_blank">{{naturalEvent.title}}</a></td>
-                                            <td>{{naturalEvent.description}}</td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                            }@else if(deviceInfo.isMobile && maximizedWidgetId==='naturalEvents') {
-                                <div class="d-flex flex-column gap-2 p-2">
-                                    @for (event of filteredNatureEvents; track $index) {
-                                        <ng-container [ngTemplateOutlet]="mobileCommonEvent" [ngTemplateOutletContext]="{event: NasaEonetService.toCommonEvent(event)}"></ng-container>
-                                    }
-                                </div>
-                            }
-                        } @else {
-                            <span class="text-danger p-3">{{natureEventsError}}</span>
-                        }
-                    </div>
-                    }
-                </div>
-                }
-
                 <!-- Volcanoes -->
                 @if(displayConfig.widget.volcanoes.display && ((!realTimeMode() && !displayConfig.widget.volcanoes.realTimeOnly)  || (realTimeMode() && displayConfig.widget.volcanoes.realTime))){
                 <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.volcanoes.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='volcanoes', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='volcanoes', 'collapsed': displayConfig.widget.volcanoes.collapsed}">
@@ -1448,6 +1347,107 @@
                             }
                         } @else {
                             <span class="text-danger p-3">{{gNewsError}}</span>
+                        }
+                    </div>
+                    }
+                </div>
+                }
+
+                <!-- Natural events -->
+                @if(displayConfig.widget.natureEvents.display && ((!realTimeMode() && !displayConfig.widget.natureEvents.realTimeOnly)  || (realTimeMode() && displayConfig.widget.natureEvents.realTime))){
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.natureEvents.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='naturalEvents', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='naturalEvents', 'collapsed': displayConfig.widget.natureEvents.collapsed}">
+                    <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
+                        <span>
+                            Natural events
+                            @if(filteredNatureEvents) {
+                            <span class="badge ms-2">{{filteredNatureEvents.length}} / {{natureEvents.length}}</span>
+                             }
+                        </span>
+                        <div class="d-flex align-items-center gap-1">
+                            <ng-container [ngTemplateOutlet]="dateRangesContainer"></ng-container>
+                            @if(filteredNatureEvents) {
+                                <ng-container [ngTemplateOutlet]="widgetOptionsTemplate" [ngTemplateOutletContext]="{listItems: filteredNatureEvents, widgetId: 'naturalEvents', widgetConfig: displayConfig.widget.natureEvents}" ></ng-container>
+                            }
+                        </div>
+                    </h5>
+                    @if(!displayConfig.widget.natureEvents.collapsed){
+                    <div class="w-100 table-container">
+                        @if (!natureEventsError) {
+                            @if(!deviceInfo.isMobile || !maximizedWidgetId) {
+                            <table class="table table-hover table-sm w-100">
+                                <thead>
+                                    <tr>
+                                        <th class="time-column short">
+                                            <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'time')">
+                                                Time
+                                                @if(natureEventsSortConfig.field==='time') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
+                                                }
+                                            </span>
+                                        </th>
+                                        <th class="dist-column text-end">
+                                            <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'dist')">
+                                                Dist (Km)
+                                                @if(natureEventsSortConfig.field==='dist') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
+                                                }
+                                            </span>
+                                        </th>
+                                        <th class="icon-column"></th>
+                                        <th>
+                                            <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'type')">
+                                                Type
+                                                @if(natureEventsSortConfig.field==='type') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
+                                                }
+                                            </span>
+                                        </th>
+                                        <th>
+                                            <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'title')">
+                                                Title
+                                                @if(natureEventsSortConfig.field==='title') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
+                                                }
+                                            </span>
+                                        </th>
+                                        <th>
+                                            <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'description')">
+                                                Description
+                                                @if(natureEventsSortConfig.field==='description') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
+                                                }
+                                            </span>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (naturalEvent of filteredNatureEvents; track $index) {
+                                        <tr [ngClass]="{'today-event': isToday(naturalEvent.date)}">
+                                            <td class="nowrap ps-2">
+                                                @if (naturalEvent.date) {
+                                                    <span [ngClass]="{'blink-slow': isWithinTime(naturalEvent.date, withinTimeHours)}">{{naturalEvent.date | date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                                }
+                                            </td>
+                                            <td class="text-end">
+                                                <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: naturalEvent.coordinates[1], lng: naturalEvent.coordinates[0]}"></ng-container>
+                                            </td>
+                                            <td><span [innerHTML]="sanitizeHtml(getItemDisplayConfig('natureEvents', naturalEvent.description, naturalEvent.type).iconTag)"></span></td>
+                                            <td><span>{{naturalEvent.type}}</span></td>
+                                            <td><a [href]="sanitizeUrl(naturalEvent.url)" target="_blank">{{naturalEvent.title}}</a></td>
+                                            <td>{{naturalEvent.description}}</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                            }@else if(deviceInfo.isMobile && maximizedWidgetId==='naturalEvents') {
+                                <div class="d-flex flex-column gap-2 p-2">
+                                    @for (event of filteredNatureEvents; track $index) {
+                                        <ng-container [ngTemplateOutlet]="mobileCommonEvent" [ngTemplateOutletContext]="{event: NasaEonetService.toCommonEvent(event)}"></ng-container>
+                                    }
+                                </div>
+                            }
+                        } @else {
+                            <span class="text-danger p-3">{{natureEventsError}}</span>
                         }
                     </div>
                     }
@@ -2028,84 +2028,93 @@
     @if(displayConfig.detail.footballDataLive) {
         <div class="popup d-flex flex-column px-3 py-2">
             <div class="w-100 popup-header pb-2">
+                <div class="d-flex align-items-top justify-content-end w-100">
+                    <i class="fas fa-close cursor-pointer fs-5" (click)="closeDialogPopup()"></i>
+                </div>
                 <div class="d-flex align-items-top justify-content-between w-100">
-                    <h2 class="d-flex align-items-center p-2">
+                    <h2 class="d-flex align-items-center justify-content-center p-2 w-100">
                         <img class="logo-medium me-2" [src]="displayConfig.detail.footballDataLive.competitions[0].competitors[0].team.logo" />
-                        {{displayConfig.detail.footballDataLive.competitions[0].competitors[0].team.name}}
+                        {{displayConfig.detail.footballDataLive.competitions[0].competitors[0].team.shortDisplayName}}
                         <span class="me-1 ms-2" [ngClass]="{'text-success': displayConfig.detail.footballDataLive.competitions[0].competitors[0].score>displayConfig.detail.footballDataLive.competitions[0].competitors[1].score}">{{displayConfig.detail.footballDataLive.competitions[0].competitors[0].score}}</span>
                                                 - 
                         <span class="ms-1 me-2" [ngClass]="{'text-success': displayConfig.detail.footballDataLive.competitions[0].competitors[1].score>displayConfig.detail.footballDataLive.competitions[0].competitors[0].score}">{{displayConfig.detail.footballDataLive.competitions[0].competitors[1].score}}</span>
-                        {{displayConfig.detail.footballDataLive.competitions[0].competitors[1].team.name}}
+                        {{displayConfig.detail.footballDataLive.competitions[0].competitors[1].team.shortDisplayName}}
                         <img class="logo-medium ms-2" [src]="displayConfig.detail.footballDataLive.competitions[0].competitors[1].team.logo" />
                     </h2>
-                    <i class="fas fa-close cursor-pointer fs-5" (click)="closeDialogPopup()"></i>
                 </div>
-                <div class="d-flex align-items-center justify-content-between w-100 px-2">
+                <div class="d-flex align-items-center justify-content-center w-100 px-2">
                     <span>{{displayConfig.detail.footballDataLive.date | date: 'yyyy.MM.dd - HH:mm'}}</span>
-                    <span>{{displayConfig.detail.footballDataLive.status.type.description}}</span>
-                    @if(displayConfig.detail.footballDataLive.status.type.description!=='Full Time') {
-                        <span>{{displayConfig.detail.footballDataLive.status.displayClock}}</span>
-                    }
+                    <span class="mx-2">-</span>
+                    <span>
+                        <span>{{displayConfig.detail.footballDataLive.status.type.description}}</span>
+                        @if(displayConfig.detail.footballDataLive.status.type.description!=='Full Time' && displayConfig.detail.footballDataLive.status.type.description!=='Halftime') {
+                        <span class="mx-2">-</span>
+                        <span class="ms-2">{{displayConfig.detail.footballDataLive.status.displayClock}}</span>
+                        }
+                    </span>
                 </div>
             </div>
             <div class="w-100 popup-content py-2 mt-1 d-flex flex-column">
-                <div class="d-flex align-items-start justify-content-start gap-3">
-                    
-                    <div class="table-container w-40 d-flex flex-column justify-content-start align-items-start" style="max-height: 400px;overflow: auto;">
-                        <h6 class="px-1">Stats</h6>
-                        <table class="table table-sm table-hover w-100">
-                            <tbody>
-                                @for (statsItem of displayConfig.detail.footballDataLive.competitions[0].competitors[0].statistics; track $index) {
-                                <tr>
-                                    <td class="w-40 text-end">
-                                        {{statsItem.displayValue}}
-                                    </td>
-                                    <td class="concept text-center">
-                                        {{statsItem.name}}
-                                    </td>
-                                    <td class="w-40 text-start">
-                                        {{displayConfig.detail.footballDataLive.competitions[0].competitors[1].statistics[$index].displayValue}}
-                                    </td>
-                                </tr>
-                                }
-                            </tbody>
-                        </table>
+                <div class="d-flex flex-column align-items-center justify-content-center gap-3">
+                    <div class="btn-group mb-2" role="group" aria-label="Stats">
+                        <button type="button" class="btn btn-sm btn-wirt btn-sm" (click)="footballDataLiveDetailTab='STATS'" [ngClass]="{'active': footballDataLiveDetailTab==='STATS'}">Stats</button>
+                        <button type="button" class="btn btn-sm btn-wirt btn-sm" (click)="footballDataLiveDetailTab='DETAILS'" [ngClass]="{'active': footballDataLiveDetailTab==='DETAILS'}">Details</button>
                     </div>
-
-                    <div class="table-container w-60 d-flex flex-column justify-content-start align-items-start" style="max-height: 400px;overflow: auto;">
-                        <h6 class="px-1">Details</h6>
-                        @if(displayConfig.detail.footballDataLive.competitions[0].details) {
+                    @if(footballDataLiveDetailTab==='STATS') {
+                        <div class="table-container w-60 d-flex flex-column justify-content-start align-items-start" style="height: 280px;overflow: auto;">
                             <table class="table table-sm table-hover w-100">
                                 <tbody>
-                                    @for (detailItem of displayConfig.detail.footballDataLive.competitions[0].details; track $index) {
+                                    @for (statsItem of displayConfig.detail.footballDataLive.competitions[0].competitors[0].statistics; track $index) {
                                     <tr>
-                                        <td class="w-10 text-end">{{detailItem.clock.displayValue}}</td>
-                                        <td class="w-80">
-                                            @if(['Goal', 'Goal - Volley', 'Goal - Header', 'Penalty - Scored', 'Goal - Free-kick'].includes(detailItem.type.text)) {
-                                                <i class="fas fa-futbol text-light me-2"></i>
-                                            }
-                                            @if(detailItem.yellowCard) {
-                                                <i class="fas fa-square text-warning me-2"></i>
-                                            }
-                                            @if(detailItem.redCard) {
-                                                <i class="fas fa-square text-danger me-2"></i>
-                                            }
-                                            <img class="logo-mini" [src]="FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.logo || '?'" />
-                                            <span>
-                                                {{detailItem.type.text}}
-                                                @if(detailItem.athletesInvolved && detailItem.athletesInvolved.length>0) {
-                                                    , {{detailItem.athletesInvolved[0].displayName}} ({{FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.shortDisplayName || '?'}})
-                                                }
-                                            </span>
+                                        <td class="w-40 text-end {{getStatsTextClass(statsItem.name,[statsItem.displayValue, displayConfig.detail.footballDataLive.competitions[0].competitors[1].statistics[$index].displayValue], 0)}}">
+                                            {{statsItem.displayValue}}
                                         </td>
-                                        <td></td>
+                                        <td class="concept text-center">
+                                            {{statsItem.name}}
+                                        </td>
+                                        <td class="w-40 text-start {{getStatsTextClass(statsItem.name,[statsItem.displayValue, displayConfig.detail.footballDataLive.competitions[0].competitors[1].statistics[$index].displayValue], 1)}}">
+                                            {{displayConfig.detail.footballDataLive.competitions[0].competitors[1].statistics[$index].displayValue}}
+                                        </td>
                                     </tr>
                                     }
                                 </tbody>
                             </table>
-                        }
-                    </div>
-                    
+                        </div>
+                    }
+                    @else {
+                        <div class="table-container w-60 d-flex flex-column justify-content-start align-items-start" style="height: 280px;overflow: auto;">
+                            @if(displayConfig.detail.footballDataLive.competitions[0].details) {
+                                <table class="table table-sm table-hover w-100">
+                                    <tbody>
+                                        @for (detailItem of displayConfig.detail.footballDataLive.competitions[0].details; track $index) {
+                                        <tr>
+                                            <td class="w-10 text-end">{{detailItem.clock.displayValue}}</td>
+                                            <td class="w-80">
+                                                @if(['Goal', 'Goal - Volley', 'Goal - Header', 'Penalty - Scored', 'Goal - Free-kick'].includes(detailItem.type.text)) {
+                                                    <i class="fas fa-futbol text-light me-2"></i>
+                                                }
+                                                @if(detailItem.yellowCard) {
+                                                    <i class="fas fa-square text-warning me-2"></i>
+                                                }
+                                                @if(detailItem.redCard) {
+                                                    <i class="fas fa-square text-danger me-2"></i>
+                                                }
+                                                <img class="logo-mini" [src]="FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.logo || '?'" />
+                                                <span>
+                                                    {{detailItem.type.text}}
+                                                    @if(detailItem.athletesInvolved && detailItem.athletesInvolved.length>0) {
+                                                        , <a target="_blank" [href]="detailItem.athletesInvolved[0].links[0].href" class="text-link cursor-pointer" >{{detailItem.athletesInvolved[0].displayName}}</a> ({{FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.shortDisplayName || '?'}})
+                                                    }
+                                                </span>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                        </div>
+                    }
                 </div>
             </div>
             <div class="w-100 d-flex align-items-center justify-content-end popup-footer px-2 mt-3 mb-1">
