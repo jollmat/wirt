@@ -2292,6 +2292,8 @@
                                                         , <a target="_blank" [href]="detailItem.athletesInvolved[0].links[0].href" class="text-link cursor-pointer" >{{detailItem.athletesInvolved[0].displayName}}</a> 
                                                         @if(detailItem.type.text!=='Own Goal') {
                                                             ({{FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.shortDisplayName || '?'}})
+                                                        }@else{
+                                                            ({{FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.athletesInvolved[0].team.id)?.shortDisplayName || '?'}})
                                                         }
                                                     }
                                                 </span>
