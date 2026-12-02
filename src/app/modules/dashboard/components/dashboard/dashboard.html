@@ -1021,52 +1021,52 @@
                                 <thead>
                                     <tr>
                                         <th class="text-center">
-                                            <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'startDate')">
+                                            <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'startDate')">
                                             Start
-                                            @if(openMeteoSortConfig.field==='startDate') {
+                                            @if(footballDataLiveSortConfig.field==='startDate') {
                                                 <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
                                             }
                                             </span>
                                         </th>
                                         <th class="text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'minute')">
+                                            <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'minute')">
                                             Minute
-                                            @if(openMeteoSortConfig.field==='minute') {
+                                            @if(footballDataLiveSortConfig.field==='minute') {
                                                 <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
                                             }
                                             </span>
                                         </th>
                                         <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'competition')">
+                                            <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'competition')">
                                             Competition
-                                            @if(openMeteoSortConfig.field==='competition') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
+                                            @if(footballDataLiveSortConfig.field==='competition') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
                                             }
                                             </span>
                                         </th>
                                         <th class="text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'home')">
+                                            <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'home')">
                                             Home
-                                            @if(openMeteoSortConfig.field==='home') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
+                                            @if(footballDataLiveSortConfig.field==='home') {
+                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
                                             }
                                             </span>
                                         </th>
                                         <th></th>
                                         <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'away')">
+                                            <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'away')">
                                             Away
-                                            @if(openMeteoSortConfig.field==='away') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
+                                            @if(footballDataLiveSortConfig.field==='away') {
+                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
                                             }
                                             </span>
                                         </th>
                                         @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
                                         <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'stadium')">
+                                            <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'stadium')">
                                             Stadium
-                                            @if(openMeteoSortConfig.field==='stadium') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
+                                            @if(footballDataLiveSortConfig.field==='stadium') {
+                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
                                             }
                                             </span>
                                         </th>
@@ -1125,15 +1125,104 @@
                                     }
                                 </tbody>
                             </table>
-                            }@else if(deviceInfo.isMobile && maximizedWidgetId==='openWeatherLocations') {
-                                <div class="d-flex flex-column gap-2 p-2">
-                                    @for (event of filteredOpenMeteoLocations; track $index) {
-                                        <ng-container [ngTemplateOutlet]="mobileCommonEvent" [ngTemplateOutletContext]="{event: OpenMeteoService.toCommonEvent(event)}"></ng-container>
-                                    }
-                                </div>
                             }
                         } @else {
                             <span class="text-danger p-3">{{gNewsError}}</span>
+                        }
+                    </div>
+                    }
+                </div>
+                }
+
+                <!-- Football news -->
+                @if(displayConfig.widget.footballDataNews.display && ((!realTimeMode() && !displayConfig.widget.footballDataNews.realTimeOnly)  || (realTimeMode() && displayConfig.widget.footballDataNews.realTime))){
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.footballDataNews.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='footballDataNews', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='footballDataNews', 'collapsed': displayConfig.widget.footballDataNews.collapsed}">
+                    <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
+                        <span>
+                            Football news 
+                            @if(filteredFootballNews) {
+                            <span class="badge ms-2">{{filteredFootballNews.length}} / {{footballDataNews.length}}</span>
+                            }
+                        </span>
+                        <div class="d-flex table-hover align-items-center gap-1">
+                            @if(filteredFootballNews) {
+                                <ng-container [ngTemplateOutlet]="widgetOptionsTemplate" [ngTemplateOutletContext]="{listItems: filteredFootballNews, widgetId: 'footballDataNews', widgetConfig: displayConfig.widget.footballDataNews}"></ng-container>
+                            }
+                        </div>
+                    </h5>
+                    @if(!displayConfig.widget.footballDataNews.collapsed){
+                    <div class="w-100 table-container">
+                        @if (!footballDataNewsError) {
+                            @if(!deviceInfo.isMobile || !maximizedWidgetId) {
+                            <table class="table table-hover table-sm w-100">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center">
+                                            <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'lastModified')">
+                                            Last modified
+                                            @if(footballDataNewsSortConfig.field==='lastModified') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataNewsSortConfig.dir==='DESC','fa-caret-up':footballDataNewsSortConfig.dir==='ASC'}"></i>
+                                            }
+                                            </span>
+                                        </th>
+                                        <th>
+                                            <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'competition')">
+                                            Competition
+                                            @if(footballDataNewsSortConfig.field==='competition') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataNewsSortConfig.dir==='DESC','fa-caret-up':footballDataNewsSortConfig.dir==='ASC'}"></i>
+                                            }
+                                            </span>
+                                        </th>
+                                        <th>
+                                            <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'headline')">
+                                            Headline
+                                            @if(footballDataNewsSortConfig.field==='headlines') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataNewsSortConfig.dir==='DESC','fa-caret-up':footballDataNewsSortConfig.dir==='ASC'}"></i>
+                                            }
+                                            </span>
+                                        </th>
+                                        <th>
+                                            <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'byline')">
+                                            Author
+                                            @if(footballDataNewsSortConfig.field==='byline') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataNewsSortConfig.dir==='DESC','fa-caret-up':footballDataNewsSortConfig.dir==='ASC'}"></i>
+                                            }
+                                            </span>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (footballDataNews of filteredFootballNews; track $index) {
+                                        @if (footballDataNews.lastModified) {
+                                            <tr [ngClass]="isToday(footballDataNews.lastModified) ? 'today-event' : ''">
+                                                <td class="text-center">
+                                                    @if(isToday(footballDataNews.lastModified)) {
+                                                        <span>{{footballDataNews.lastModified | date: 'HH:mm'}} h.</span>
+                                                    }@else {
+                                                        <span>{{footballDataNews.lastModified | date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <span>{{footballDataNews.competition}}</span>
+                                                </td>
+                                                <td class="wrap-200px">
+                                                    @if(footballDataNews.links && footballDataNews.links.web && footballDataNews.links.web.href) {
+                                                        <a [href]="footballDataNews.links.web.href" target="_blank">{{footballDataNews.headline}}</a>
+                                                    }@else {
+                                                        {{footballDataNews.headline}}
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <span>{{footballDataNews.byline}}</span>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                            }
+                        } @else {
+                            <span class="text-danger p-3">{{footballDataNewsError}}</span>
                         }
                     </div>
                     }
@@ -2049,7 +2138,7 @@
                         <span>{{displayConfig.detail.footballDataLive.status.type.description}}</span>
                         @if(displayConfig.detail.footballDataLive.status.type.description!=='Full Time' && displayConfig.detail.footballDataLive.status.type.description!=='Halftime') {
                         <span class="mx-2">-</span>
-                        <span class="ms-2">{{displayConfig.detail.footballDataLive.status.displayClock}}</span>
+                        <span>{{displayConfig.detail.footballDataLive.status.displayClock}}</span>
                         }
                     </span>
                 </div>

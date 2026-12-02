@@ -6,7 +6,7 @@ import { EarthquakeFeatureUsgsInterface } from '../../../../model/earthquake-usg
 import { DatePipe, DecimalPipe, NgClass, NgTemplateOutlet, KeyValuePipe, KeyValue } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { interval, Observable, of, startWith, Subscription } from 'rxjs';
+import { interval, last, Observable, of, startWith, Subscription } from 'rxjs';
 import { NasaNatureEventInterface } from '../../../../model/nasa-eonet/interfaces/nasa-eonet-event.interface';
 import { NasaEonetService } from '../../../../services/nasa-eonet-service';
 import { LeafletMap, MapLocation } from '../../../shared/components/leaflet-map/leaflet-map';
@@ -35,7 +35,9 @@ import { NominatimResponse, OpenStreetmapService, OSMLocation } from '../../../.
 import { LocationSelect } from '../../../shared/components/location-select/location-select';
 import { DisplayConfigComponent } from '../../../shared/components/display-config/display-config';
 import { Dialog } from '@angular/cdk/dialog';
-import { FootballDataService, MatchEventWithCompetition } from '../../../../services/football-data-service';
+import { FootballDataService } from '../../../../services/football-data-service';
+import { MatchEventWithCompetition } from '../../../../model/espn-football/espn-football-matches.interface';
+import { CompetitionNews, EspnArticle } from '../../../../model/espn-football/espn-football-news.interface';
 
 export const WidgetWidthClasses = [
   'w-50',
@@ -66,6 +68,7 @@ export interface WidgetsDisplayConfig {
   apiStatus: WidgetDisplayConfig,
   openMeteoLocations: WidgetDisplayConfig,
   footballDataLive: WidgetDisplayConfig,
+  footballDataNews: WidgetDisplayConfig,
 
   alertsLiveType: string,
   cityAlertLiveCategory: string,
@@ -146,6 +149,7 @@ export class Dashboard implements OnInit, OnDestroy {
   openMeteoUserLocationSubscription?: Subscription;
   openMeteoLocationsSubscription?: Subscription;
   footballDataLiveSubscription?: Subscription;
+  footballDataNewsSubscription?: Subscription;
   
   earthQuakes: EarthquakeFeatureUsgsInterface[] = [];
   natureEvents: NasaNatureEventInterface[] = [];
@@ -163,6 +167,7 @@ export class Dashboard implements OnInit, OnDestroy {
   openMeteoLocations: {location: OpenMeteoLocation, forecast: WeatherResponse}[] = [];
   footballDataLiveCompetitions: MatchEventWithCompetition[] = [];
   footballDataLiveDetailTab: 'STATS' | 'DETAILS' = 'STATS';
+  footballDataNews: CompetitionNews[] = [];
 
   earthQuakesError?: string;
   natureEventsError?: string;
@@ -174,6 +179,7 @@ export class Dashboard implements OnInit, OnDestroy {
   apiStatusError?: string;
   openMeteoLocationsError?: string;
   footballDataLiveError?: string;
+  footballDataNewsError?: string;
 
   nearEventsSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'time', dir:'DESC'};
   recentEventsSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'time', dir:'DESC'};
@@ -187,7 +193,8 @@ export class Dashboard implements OnInit, OnDestroy {
   volcanoesSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'time', dir:'DESC'};
   apiStatusSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'name', dir:'ASC'};
   openMeteoSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'name', dir:'ASC'};
-  footballDataLiveSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'name', dir:'ASC'};
+  footballDataLiveSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'startDate', dir:'ASC'};
+  footballDataNewsSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'lastModified', dir:'DESC'};
 
   /* Map & Widgets display config */
   displayConfig: {
@@ -204,7 +211,8 @@ export class Dashboard implements OnInit, OnDestroy {
     detail: {
       apiStatus?: ApiServiceStatus,
       openMeteo?: {location: OpenMeteoLocation, forecast: WeatherResponse, openStreetmapLocation?: NominatimResponse, openStreetmapLocationPath?: string},
-      footballDataLive?: MatchEventWithCompetition
+      footballDataLive?: MatchEventWithCompetition,
+      footballDataNews?: EspnArticle
     }
   } = {
     widget: {
@@ -320,6 +328,15 @@ export class Dashboard implements OnInit, OnDestroy {
         realTimeOnly: false
       },
       footballDataLive: {
+        display: true,
+        widthClass: 'w-50',
+        collapsed: false,
+        realTime: true,
+        paused: false,
+        soundAlert: {enabled: false, speaking: false},
+        realTimeOnly: false
+      },
+      footballDataNews: {
         display: true,
         widthClass: 'w-50',
         collapsed: false,
@@ -716,6 +733,7 @@ export class Dashboard implements OnInit, OnDestroy {
       this.dateTo = event.to;
     }
     this.requestData1m();
+    this.requestData15s();
     this.requestData30s();
   }
 
@@ -738,7 +756,7 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   resetErrors30s() {
-    //this.footballDataLiveError = undefined;
+    this.footballDataNewsError = undefined;
   }
 
   resetErrors15s() {
@@ -903,6 +921,27 @@ export class Dashboard implements OnInit, OnDestroy {
 
   requestData30s() {
     this.resetErrors30s();
+
+    if (this.displayConfig.widget.footballDataNews.display && !this.displayConfig.widget.footballDataNews.paused && ((!this.realTimeMode() && !this.displayConfig.widget.footballDataNews.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.footballDataNews.realTime))){
+      this.footballDataNewsSubscription = this.footballDataService.getAllCompetitionNews().subscribe({
+        next: (_footballNewsData) => {
+          this.footballDataNews = _footballNewsData;
+          console.log(this.footballDataNews);
+          if (this.footballDataNews.length>0 && this.displayConfig.detail.footballDataNews) {
+            this.footballDataNews.forEach((_footballDataNews) => {
+              _footballDataNews.articles.forEach((_article) => {
+                if (_article.id === this.displayConfig.detail.footballDataNews?.id) {
+                  this.displayConfig.detail.footballDataNews = _article;
+                }
+              });
+            })
+          }
+        },
+        error: (err) => {
+          this.footballDataNewsError = err;
+        }
+      });
+    }
   }
 
   requestData15s() {
@@ -1668,18 +1707,146 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   get filteredFootballDataLive(): MatchEventWithCompetition[] {
+    const sortConfig = this.footballDataLiveSortConfig;
     return this.footballDataLiveCompetitions.filter((_match) => {
       const matchDate = new Date(_match.date);
       if (!this.realTimeMode()) {
         return matchDate.getTime()>=this.dateFrom.getTime() && matchDate.getTime()<=this.dateTo.getTime();
       }
       return _match.status.type.state==='in';
-    });
+    }).sort((a,b) => {
+      let sortRes = 1;
+      switch(sortConfig.field) {
+        case 'startDate':
+          if (a.competitions[0].date && b.competitions[0].date) {
+            const aTime = new Date(a.competitions[0].startDate).getTime();
+            const bTime = new Date(b.competitions[0].startDate).getTime();
+            if (sortConfig.dir==='ASC') {
+              sortRes = aTime>bTime ? 1 : -1;
+            } else {
+              sortRes = aTime>bTime ? -1 : 1;
+            }
+          }
+          break;
+        case 'minute':
+          if (a.competitions[0].status.displayClock && b.competitions[0].status.displayClock) {
+            const aValue = a.competitions[0].status.displayClock;
+            const bValue = b.competitions[0].status.displayClock;
+            if (sortConfig.dir==='ASC') {
+              sortRes = aValue>bValue ? 1 : -1;
+            } else {
+              sortRes = aValue>bValue ? -1 : 1;
+            }
+          }
+          break;
+        case 'competition':
+          if (a.competition && b.competition) {
+            const aValue = a.competition;
+            const bValue = b.competition;
+            if (sortConfig.dir==='ASC') {
+              sortRes = aValue>bValue ? 1 : -1;
+            } else {
+              sortRes = aValue>bValue ? -1 : 1;
+            }
+          }
+          break;
+        case 'home':
+          if (a.competitions && b.competitions) {
+            const aValue = a.competitions[0].competitors[0].team.displayName;
+            const bValue = b.competitions[0].competitors[0].team.displayName;
+            if (sortConfig.dir==='ASC') {
+              sortRes = aValue>bValue ? 1 : -1;
+            } else {
+              sortRes = aValue>bValue ? -1 : 1;
+            }
+          }
+          break;
+        case 'away':
+          if (a.competitions && b.competitions) {
+            const aValue = a.competitions[0].competitors[1].team.displayName;
+            const bValue = b.competitions[0].competitors[1].team.displayName;
+            if (sortConfig.dir==='ASC') {
+              sortRes = aValue>bValue ? 1 : -1;
+            } else {
+              sortRes = aValue>bValue ? -1 : 1;
+            }
+          }
+          break;
+      }
+      return sortRes;
+    });;
   }
 
   get liveFootballMatches(): boolean {
     return this.filteredFootballDataLive.some((_liveMatch) => {
       return _liveMatch.status.type.state==='in';
+    });
+  }
+
+  get filteredFootballNews(): EspnArticle[] {
+    let results: EspnArticle[] = [];
+    this.footballDataNews.forEach((_footballNews) => {
+      results = results.concat(_footballNews.articles);
+    });
+    const sortConfig = this.footballDataNewsSortConfig;
+    return results.filter((_footallArticle) => {
+      if (!_footallArticle.lastModified) {
+        return true;
+      }
+      const dateModified = new Date(_footallArticle.lastModified);
+      if (this.realTimeMode()) {
+        return this.isWithinTime(dateModified, this.withinTimeHours);
+      }
+      return dateModified.getTime()>=this.dateFrom.getTime() && dateModified.getTime()<=this.dateTo.getTime();
+    }).sort((a,b) => {
+      let sortRes = 1;
+      switch(sortConfig.field) {
+        case 'lastModified':
+          if (a.lastModified && b.lastModified) {
+            const aTime = new Date(a.lastModified).getTime();
+            const bTime = new Date(b.lastModified).getTime();
+            if (sortConfig.dir==='ASC') {
+              sortRes = aTime>bTime ? 1 : -1;
+            } else {
+              sortRes = aTime>bTime ? -1 : 1;
+            }
+          }
+          break;
+        case 'competition':
+          if (a.competition && b.competition) {
+            const aValue = a.competition;
+            const bValue = b.competition;
+            if (sortConfig.dir==='ASC') {
+              sortRes = aValue>bValue ? 1 : -1;
+            } else {
+              sortRes = aValue>bValue ? -1 : 1;
+            }
+          }
+          break;
+        case 'headline':
+          if (a.headline && b.headline) {
+            const aValue = a.headline;
+            const bValue = b.headline;
+            if (sortConfig.dir==='ASC') {
+              sortRes = aValue>bValue ? 1 : -1;
+            } else {
+              sortRes = aValue>bValue ? -1 : 1;
+            }
+          }
+          break;
+        case 'byline':
+          if (a.byline && b.byline) {
+            const aValue = a.byline;
+            const bValue = b.byline;
+            if (sortConfig.dir==='ASC') {
+              sortRes = aValue>bValue ? 1 : -1;
+            } else {
+              sortRes = aValue>bValue ? -1 : 1;
+            }
+          }
+          break;
+      }
+      return sortRes;
     });
   }
 
@@ -1920,6 +2087,15 @@ export class Dashboard implements OnInit, OnDestroy {
           });
         }
         break;
+      case 'footballDataNews':
+        this.displayConfig.detail.footballDataNews = itemRef as EspnArticle;
+        console.log(this.displayConfig.detail.footballDataNews);
+        if (templateElement) {
+          this.dialogService.open(templateElement, {
+            width: '750px'
+          });
+        }
+        break;
     }
   }
 
@@ -2076,6 +2252,7 @@ export class Dashboard implements OnInit, OnDestroy {
     this.openMeteoUserLocationSubscription?.unsubscribe();
     this.openMeteoLocationsSubscription?.unsubscribe();
     this.footballDataLiveSubscription?.unsubscribe();
+    this.footballDataNewsSubscription?.unsubscribe();
 
     window.speechSynthesis.cancel();
     window.speechSynthesis.removeEventListener('voiceschanged',this.handleVoicesChanged);
