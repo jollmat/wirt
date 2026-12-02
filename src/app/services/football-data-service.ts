@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { forkJoin, map, Observable } from 'rxjs';
 import { FootballResponse, MatchEvent, MatchEventWithCompetition, Team } from '../model/espn-football/espn-football-matches.interface';
 import { CompetitionNews, EspnNewsResponse } from '../model/espn-football/espn-football-news.interface';
+import { CommonEventInterface } from '../model/common/interfaces/common-event.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -76,6 +77,22 @@ export class FootballDataService {
 
     });
     return forkJoin(requests);
+  }
+
+  static toCommonEvent(footballData: MatchEventWithCompetition): CommonEventInterface {
+    return {
+      id: footballData.id,
+      title: `${footballData.competitions[0].competitors[0].team.shortDisplayName} - ${footballData.competitions[0].competitors[1].team.shortDisplayName}`,
+      description: (footballData.competitions[0].details) ? `${footballData.competitions[0].details[0].type} - ${footballData.competitions[0].details[0].athletesInvolved[0].displayName}` : ``,
+      lat: 0,
+      lon: 0,
+      dist: 0,
+      type: 'football-data',
+      time: new Date(),
+      origin: 'ESPN Soccer data',
+      originIconId: 'football-data',
+      link: 'https://www.espn.com/'
+    };
   }
 
   static getTeam(match: MatchEventWithCompetition, teamId: string): Team | undefined {

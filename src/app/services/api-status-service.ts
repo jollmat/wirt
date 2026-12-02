@@ -119,6 +119,7 @@ export class ApiStatusService {
       description: `Current status: ${event.current_status}`,
       lat: 0,
       lon: 0,
+      dist: 0,
       type: 'api status',
       time: event.requestedAt,
       origin: 'APIStatus.watch',

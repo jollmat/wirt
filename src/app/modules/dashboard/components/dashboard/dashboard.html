@@ -1128,7 +1128,11 @@
                                             </td>
                                             <td class="text-end">
                                                 @if (footballDataEvent.status.type.state==='in') {
-                                                    <span class="blink-smooth text-white">{{footballDataEvent.status.displayClock}}</span>
+                                                    @if (footballDataEvent.status.type.description!=='Halftime') {
+                                                        <span class="blink-smooth text-white">{{footballDataEvent.status.displayClock}}</span>
+                                                    }@else {
+                                                        <span class="blink-smooth text-white">Halftime</span>
+                                                    }
                                                 }@else if (footballDataEvent.status.type.state==='post') {
                                                     <span>Full time</span>
                                                 }@else {
@@ -2238,7 +2242,9 @@
                 <div class="d-flex flex-column align-items-center justify-content-center gap-3">
                     <div class="btn-group mb-2" role="group" aria-label="Stats">
                         <button type="button" class="btn btn-sm btn-wirt btn-sm" (click)="footballDataLiveDetailTab='STATS'" [ngClass]="{'active': footballDataLiveDetailTab==='STATS'}">Stats</button>
-                        <button type="button" class="btn btn-sm btn-wirt btn-sm" (click)="footballDataLiveDetailTab='DETAILS'" [ngClass]="{'active': footballDataLiveDetailTab==='DETAILS'}">Details</button>
+                        @if(displayConfig.detail.footballDataLive.competitions[0].details && displayConfig.detail.footballDataLive.competitions[0].details.length>0) {
+                            <button type="button" class="btn btn-sm btn-wirt btn-sm" (click)="footballDataLiveDetailTab='DETAILS'" [ngClass]="{'active': footballDataLiveDetailTab==='DETAILS'}">Details ({{displayConfig.detail.footballDataLive.competitions[0].details.length}})</button>
+                        }
                     </div>
                     @if(footballDataLiveDetailTab==='STATS') {
                         <div class="table-container w-60 d-flex flex-column justify-content-start align-items-start" style="height: 280px;overflow: auto;">

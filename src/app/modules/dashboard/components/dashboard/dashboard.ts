@@ -1167,6 +1167,16 @@ export class Dashboard implements OnInit, OnDestroy {
         res.push(commonEvent);
       }
     });
+    this.filteredFootballDataLive.filter((_event) => {
+      const minuteEventDetail = (_event.competitions[0].details && _event.competitions[0].details.length>0) ? Number(_event.competitions[0].details[0].clock.displayValue.replace('\'', '')) : undefined;
+      const minuteEvent = _event.competitions[0].status.displayClock ? Number(_event.competitions[0].status.displayClock.replace('\'', '')) : undefined;
+      const withinMins = this.withinTimeHours * 60;
+      if (minuteEventDetail!=undefined && minuteEvent!==undefined && (minuteEvent-minuteEventDetail<=withinMins) && _event.status.type.state==='in') {
+        const commonEvent = FootballDataService.toCommonEvent(_event);
+        res.push(commonEvent);
+      }
+      return false;
+    });
     
     return res.sort((a,b) => {
       let append = 1;
