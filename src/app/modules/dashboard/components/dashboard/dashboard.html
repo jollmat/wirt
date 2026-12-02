@@ -2276,8 +2276,8 @@
                                         <tr>
                                             <td class="w-10 text-end">{{detailItem.clock.displayValue}}</td>
                                             <td class="w-80">
-                                                @if(['Goal', 'Goal - Volley', 'Goal - Header', 'Penalty - Scored', 'Goal - Free-kick'].includes(detailItem.type.text)) {
-                                                    <i class="fas fa-futbol text-light me-2"></i>
+                                                @if(['Goal', 'Goal - Volley', 'Goal - Header', 'Penalty - Scored', 'Goal - Free-kick', 'Own Goal'].includes(detailItem.type.text)) {
+                                                    <i class="fas fa-futbol me-2" [ngClass]="{'text-danger': detailItem.type.text==='Own Goal', 'text-light': detailItem.type.text!=='Own Goal'}"></i>
                                                 }
                                                 @if(detailItem.yellowCard) {
                                                     <i class="fas fa-square text-warning me-2"></i>
@@ -2289,7 +2289,10 @@
                                                 <span>
                                                     {{detailItem.type.text}}
                                                     @if(detailItem.athletesInvolved && detailItem.athletesInvolved.length>0) {
-                                                        , <a target="_blank" [href]="detailItem.athletesInvolved[0].links[0].href" class="text-link cursor-pointer" >{{detailItem.athletesInvolved[0].displayName}}</a> ({{FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.shortDisplayName || '?'}})
+                                                        , <a target="_blank" [href]="detailItem.athletesInvolved[0].links[0].href" class="text-link cursor-pointer" >{{detailItem.athletesInvolved[0].displayName}}</a> 
+                                                        @if(detailItem.type.text!=='Own Goal') {
+                                                            ({{FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.shortDisplayName || '?'}})
+                                                        }
                                                     }
                                                 </span>
                                             </td>
