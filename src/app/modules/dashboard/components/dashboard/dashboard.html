@@ -72,7 +72,7 @@
                         <table class="table table-hover table-sm w-100">
                             <thead>
                                 <tr>
-                                    <th class="time-column">
+                                    <th class="time-column text-center">
                                         <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'time')">
                                         Time
                                         @if(recentEventsSortConfig.field==='time') {
@@ -141,8 +141,14 @@
                                         'urgent': isWithinTime(recentEvent.time, withinTimeHours) && isWithinRadius(recentEvent.lat, recentEvent.lon), 
                                         'today-event': isToday(recentEvent.time)
                                     }">
-                                        <td class="ps-2">
-                                            <span [ngClass]="{'blink-smooth': isWithinTime(recentEvent.time, withinTimeHours) && isWithinRadius(recentEvent.lat, recentEvent.lon)}">{{recentEvent.time | date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                        <td class="ps-2 text-center">
+                                            <span [ngClass]="{'blink-smooth': isWithinTime(recentEvent.time, withinTimeHours) && isWithinRadius(recentEvent.lat, recentEvent.lon)}">
+                                                @if(isToday(recentEvent.time)) {
+                                                {{recentEvent.time | date: 'HH:mm'}} h.
+                                                }@else {
+                                                {{recentEvent.time | date: 'dd.MM.yyyy - HH:mm'}}
+                                                }
+                                            </span>
                                         </td>
                                         <td class="text-end">
                                             @if(recentEvent.lat!==0 && recentEvent.lon!==0){
@@ -230,7 +236,7 @@
                         <table class="table table-hover table-sm w-100">
                             <thead>
                                 <tr>
-                                    <th class="time-column">
+                                    <th class="time-column text-center">
                                         <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'time')">
                                         Time
                                         @if(nearEventsSortConfig.field==='time') {
@@ -299,8 +305,14 @@
                                         'urgent': isWithinTime(nearEvent.time, withinTimeHours) && isWithinRadius(nearEvent.lat, nearEvent.lon), 
                                         'today-event': isToday(nearEvent.time)
                                         }">
-                                        <td class="ps-2">
-                                            <span [ngClass]="{'blink-smooth': isWithinTime(nearEvent.time, withinTimeHours) && isWithinRadius(nearEvent.lat, nearEvent.lon)}">{{nearEvent.time | date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                        <td class="ps-2 text-center">
+                                            <span [ngClass]="{'blink-smooth': isWithinTime(nearEvent.time, withinTimeHours) && isWithinRadius(nearEvent.lat, nearEvent.lon)}">
+                                                @if(isToday(nearEvent.time)) {
+                                                {{nearEvent.time | date: 'HH:mm'}} h.
+                                                }@else {
+                                                {{nearEvent.time | date: 'dd.MM.yyyy - HH:mm'}}
+                                                }
+                                            </span>
                                         </td>
                                         <td class="text-end">
                                             @if(nearEvent.lat!==0 && nearEvent.lon!==0) {
@@ -369,7 +381,7 @@
                             <table class="table table-hover table-sm w-100">
                                 <thead>
                                     <tr>
-                                        <th class="time-column">
+                                        <th class="time-column text-center">
                                             <span class="cursor-pointer" (click)="toggleSort(earthQuakesSortConfig, 'time')">
                                                 Time
                                                 @if(earthQuakesSortConfig.field==='time') {
@@ -419,8 +431,14 @@
                                 <tbody>
                                     @for (earthQuake of filteredEarthquakes; track $index) {
                                         <tr [ngClass]="isToday(earthQuake.properties.time) ? 'today-event' : ''">
-                                            <td class="ps-2">
-                                                <span [ngClass]="{'blink-smooth': isWithinTime(earthQuake.properties.time, withinTimeHours)}">{{earthQuake.properties.time | date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                            <td class="text-center">
+                                                <span [ngClass]="{'blink-smooth': isWithinTime(earthQuake.properties.time, withinTimeHours)}">
+                                                    @if(isToday(earthQuake.properties.time)) {
+                                                    {{earthQuake.properties.time | date: 'HH:mm'}} h.
+                                                    }@else {
+                                                    {{earthQuake.properties.time | date: 'dd.MM.yyyy - HH:mm'}}
+                                                    }
+                                                </span>
                                             </td>
                                             <td class="text-end">
                                                <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat:earthQuake.geometry.coordinates[1], lng: earthQuake.geometry.coordinates[0], cssClass: isWithinTime(earthQuake.properties.time, withinTimeHours) && isWithinRadius(earthQuake.geometry.coordinates[1], earthQuake.geometry.coordinates[0])?'blink-smooth':''}"></ng-container>
@@ -500,7 +518,7 @@
                             <table class="table table-hover table-sm w-100">
                                 <thead>
                                     <tr>
-                                        <th class="time-column">
+                                        <th class="time-column text-center">
                                             <span class="cursor-pointer" (click)="toggleSort(seismicPortalEearthquakesSortConfig, 'time')">
                                                 Last modified
                                                 @if(seismicPortalEearthquakesSortConfig.field==='time') {
@@ -559,8 +577,14 @@
                                                 'urgent': isWithinTime(seismicPortalEvent.data.properties.lastupdate, withinTimeHours) && isWithinRadius(seismicPortalEvent.data.properties.lat, seismicPortalEvent.data.properties.lon), 
                                                 'today-event': isToday(seismicPortalEvent.data.properties.lastupdate)
                                             }">
-                                            <td class="nowrap ps-2">
-                                                <span [ngClass]="{'blink-slow': isWithinTime(seismicPortalEvent.data.properties.lastupdate, withinTimeHours)}">{{seismicPortalEvent.data.properties.lastupdate | date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                            <td class="nowrap text-center">
+                                                <span [ngClass]="{'blink-slow': isWithinTime(seismicPortalEvent.data.properties.lastupdate, withinTimeHours)}">
+                                                    @if(isToday(seismicPortalEvent.data.properties.lastupdate)) {
+                                                    {{seismicPortalEvent.data.properties.lastupdate | date: 'HH:mm'}} h.
+                                                    }@else {
+                                                    {{seismicPortalEvent.data.properties.lastupdate | date: 'dd.MM.yyyy - HH:mm'}}
+                                                    }
+                                                </span>
                                             </td>
                                             <td class="text-end">
                                                <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: seismicPortalEvent.data.properties.lat, lng: seismicPortalEvent.data.properties.lon, cssClass: isWithinTime(seismicPortalEvent.data.properties.lastupdate, withinTimeHours) && isWithinRadius(seismicPortalEvent.data.properties.lat, seismicPortalEvent.data.properties.lon)?'blink-smooth':''}"></ng-container>
@@ -641,7 +665,7 @@
                                 <table class="table table-hover table-sm">
                                     <thead>
                                         <tr>
-                                            <th class="time-column">
+                                            <th class="time-column text-center">
                                                 <span class="cursor-pointer" (click)="toggleSort(alertsLiveSortConfig, 'time')">
                                                     Time
                                                     @if(alertsLiveSortConfig.field==='time') {
@@ -679,8 +703,14 @@
                                     <tbody>
                                         @for (alertLive of filteredAlertsLiveEvents; track $index) {
                                             <tr [ngClass]="{'urgent': isWithinTime(alertLive.last_seen, withinTimeHours) && isWithinRadius(alertLive.lat, alertLive.lon), 'today-event': isToday(alertLive.last_seen)}">
-                                                <td class="nowrap ps-2">
-                                                    <span [ngClass]="{'blink-smooth': isWithinTime(alertLive.last_seen, withinTimeHours)}">{{alertLive.last_seen | date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                                <td class="nowrap text-center">
+                                                    <span [ngClass]="{'blink-smooth': isWithinTime(alertLive.last_seen, withinTimeHours)}">
+                                                        @if(isToday(alertLive.last_seen)) {
+                                                        {{alertLive.last_seen | date: 'HH:mm'}} h.
+                                                        }@else {
+                                                        {{alertLive.last_seen | date: 'dd.MM.yyyy - HH:mm'}}
+                                                        }
+                                                    </span>
                                                 </td>
                                                 <td class="text-end">
                                                     <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: alertLive.lat, lng: alertLive.lon, cssClass: isWithinTime(alertLive.last_seen, withinTimeHours) && isWithinRadius(alertLive.lat, alertLive.lon)?'blink-smooth':''}"></ng-container>
@@ -759,7 +789,7 @@
                             <table class="table table-hover table-sm w-100">
                                 <thead>
                                     <tr>
-                                        <th class="time-column">
+                                        <th class="time-column text-center">
                                             <span class="cursor-pointer" (click)="toggleSort(cityAlertSortConfig, 'time')">
                                                 Time
                                                 @if(cityAlertSortConfig.field==='time') {
@@ -805,8 +835,14 @@
                                 <tbody>
                                     @for (cityAlertLiveIncident of filteredCityAlertLiveIncidents; track $index) {
                                         <tr [ngClass]="{'urgent': isWithinTime(cityAlertLiveIncident.time, withinTimeHours) && isWithinRadius(cityAlertLiveIncident.lat, cityAlertLiveIncident.lon), 'today-event': isToday(cityAlertLiveIncident.time)}">
-                                            <td class="nowrap ps-2">
-                                                <span [ngClass]="{'blink-slow': isWithinTime(cityAlertLiveIncident.time, withinTimeHours)}">{{cityAlertLiveIncident.time| date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                            <td class="nowrap text-center">
+                                                <span [ngClass]="{'blink-slow': isWithinTime(cityAlertLiveIncident.time, withinTimeHours)}">
+                                                    @if(isToday(cityAlertLiveIncident.time)) {
+                                                    {{cityAlertLiveIncident.time | date: 'HH:mm'}} h.
+                                                    }@else {
+                                                    {{cityAlertLiveIncident.time | date: 'dd.MM.yyyy - HH:mm'}}
+                                                    }
+                                                </span>
                                             </td>
                                             <td class="text-end">
                                                 <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: cityAlertLiveIncident.lat, lng: cityAlertLiveIncident.lon, cssClass: isWithinTime(cityAlertLiveIncident.time, withinTimeHours) && isWithinRadius(cityAlertLiveIncident.lat, cityAlertLiveIncident.lon)?'blink-smooth':''}"></ng-container>
@@ -864,7 +900,7 @@
                             <table class="table table-hover table-sm w-100">
                                 <thead>
                                     <tr>
-                                        <th>
+                                        <th class="time-column text-center">
                                             <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'time')">
                                             Time
                                             @if(openMeteoSortConfig.field==='time') {
@@ -938,8 +974,14 @@
                                 <tbody>
                                     @for (openMeteoLocation of filteredOpenMeteoLocations; track $index) {
                                         <tr [ngClass]="isToday(null) ? 'today-event' : ''">
-                                            <td>
-                                                <span [ngClass]="{'blink-slow': isWithinTime(getStringToDate(openMeteoLocation.forecast.current.time), withinTimeHours)}">{{getStringToDate(openMeteoLocation.forecast.current.time) | date: 'dd.MM.yyyy HH:mm'}}</span>
+                                            <td class="text-center">
+                                                <span [ngClass]="{'blink-slow': isWithinTime(getStringToDate(openMeteoLocation.forecast.current.time), withinTimeHours)}">
+                                                    @if(isToday(openMeteoLocation.forecast.current.time)) {
+                                                    {{openMeteoLocation.forecast.current.time | date: 'HH:mm'}} h.
+                                                    }@else {
+                                                    {{openMeteoLocation.forecast.current.time | date: 'dd.MM.yyyy - HH:mm'}}
+                                                    }
+                                                </span>
                                             </td>
                                             <td class="text-end">
                                                 <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: openMeteoLocation.location.lat, lng: openMeteoLocation.location.lon}"></ng-container>
@@ -1020,7 +1062,7 @@
                             <table class="table table-hover table-sm w-100">
                                 <thead>
                                     <tr>
-                                        <th class="text-center">
+                                        <th class="time-column text-center">
                                             <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'startDate')">
                                             Start
                                             @if(footballDataLiveSortConfig.field==='startDate') {
@@ -1077,7 +1119,7 @@
                                 <tbody>
                                     @for (footballDataEvent of filteredFootballDataLive; track $index) {
                                         <tr [ngClass]="isToday(footballDataEvent.date) ? 'today-event' : ''">
-                                            <td class="text-center">
+                                            <td class="text-center" [ngClass]="{'blink-smooth': isWithinTime( footballDataEvent.competitions[0].date, withinTimeHours)}">
                                                 @if(isToday(footballDataEvent.competitions[0].date)) {
                                                     <span>{{footballDataEvent.competitions[0].date | date: 'HH:mm'}} h.</span>
                                                 }@else {
@@ -1157,7 +1199,7 @@
                             <table class="table table-hover table-sm w-100">
                                 <thead>
                                     <tr>
-                                        <th class="text-center">
+                                        <th class="time-column text-center">
                                             <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'lastModified')">
                                             Last modified
                                             @if(footballDataNewsSortConfig.field==='lastModified') {
@@ -1181,6 +1223,16 @@
                                             }
                                             </span>
                                         </th>
+                                        @if(maximizedWidgetId==='footballDataNews' || displayConfig.widget.footballDataNews.widthClass==='w-100'){
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'description')">
+                                                Description
+                                                @if(footballDataNewsSortConfig.field==='description') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataNewsSortConfig.dir==='DESC','fa-caret-up':footballDataNewsSortConfig.dir==='ASC'}"></i>
+                                                }
+                                                </span>
+                                            </th>
+                                        }
                                         <th>
                                             <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'byline')">
                                             Author
@@ -1189,13 +1241,14 @@
                                             }
                                             </span>
                                         </th>
+                                        <th></th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @for (footballDataNews of filteredFootballNews; track $index) {
                                         @if (footballDataNews.lastModified) {
                                             <tr [ngClass]="isToday(footballDataNews.lastModified) ? 'today-event' : ''">
-                                                <td class="text-center">
+                                                <td class="text-center" [ngClass]="{'blink-smooth': isWithinTime( footballDataNews.lastModified, withinTimeHours)}">
                                                     @if(isToday(footballDataNews.lastModified)) {
                                                         <span>{{footballDataNews.lastModified | date: 'HH:mm'}} h.</span>
                                                     }@else {
@@ -1212,8 +1265,16 @@
                                                         {{footballDataNews.headline}}
                                                     }
                                                 </td>
+                                                @if(maximizedWidgetId==='footballDataNews' || displayConfig.widget.footballDataNews.widthClass==='w-100'){
+                                                    <td class="wrap-200px">
+                                                        {{footballDataNews.description}}
+                                                    </td>
+                                                }
                                                 <td>
                                                     <span>{{footballDataNews.byline}}</span>
+                                                </td>
+                                                <td>
+                                                    <ng-container [ngTemplateOutlet]="moreInfoLinkTemplate" [ngTemplateOutletContext]="{widgetId:'footballDataNews', itemId: footballDataNews, templateElement: footballDataNewsPopupTemplate}"></ng-container>
                                                 </td>
                                             </tr>
                                         }
@@ -1263,7 +1324,7 @@
                             <table class="table table-hover table-sm w-100">
                                 <thead>
                                     <tr>
-                                        <th>
+                                        <th class="time-column text-center">
                                             Request time
                                         </th>
                                         <th class="title-column">
@@ -1291,8 +1352,14 @@
                                 <tbody>
                                     @for (apiStatus of filteredApiStatus; track $index) {
                                         <tr [ngClass]="isToday(apiStatus.requestedAt) ? 'today-event' : ''">
-                                            <td>
-                                                <span [ngClass]="{'blink-slow': isWithinTime(apiStatus.requestedAt, withinTimeHours)}">{{apiStatus.requestedAt | date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                            <td class="text-center">
+                                                <span [ngClass]="{'blink-slow': isWithinTime(apiStatus.requestedAt, withinTimeHours)}">
+                                                    @if(isToday(apiStatus.requestedAt)) {
+                                                    {{apiStatus.requestedAt | date: 'HH:mm'}} h.
+                                                    }@else {
+                                                    {{apiStatus.requestedAt | date: 'dd.MM.yyyy - HH:mm'}}
+                                                    }
+                                                </span>
                                             </td>
                                             <td>
                                                 <img src="https://apistatus.watch/api/badge/{{apiStatus.slug}}.svg?label=" />
@@ -1348,7 +1415,7 @@
                             <table class="table table-hover table-sm w-100">
                                 <thead>
                                     <tr>
-                                        <th class="time-column">
+                                        <th class="time-column text-center">
                                             <span class="cursor-pointer" (click)="toggleSort(volcanoesSortConfig, 'time')">
                                                 Date
                                                 @if(volcanoesSortConfig.field==='time') {
@@ -1403,8 +1470,14 @@
                                 <tbody>
                                     @for (volcano of filteredVolcanoes; track $index) {
                                         <tr [ngClass]="isToday(volcano.date) ? 'today-event' : ''">
-                                            <td class="nowrap ps-2">
-                                                <span [ngClass]="{'blink-slow': isWithinTime(volcano.date)}">{{volcano.date| date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                            <td class="nowrap text-center">
+                                                <span [ngClass]="{'blink-slow': isWithinTime(volcano.date)}">
+                                                    @if(isToday(volcano.date)) {
+                                                    {{volcano.date | date: 'HH:mm'}} h.
+                                                    }@else {
+                                                    {{volcano.date | date: 'dd.MM.yyyy - HH:mm'}}
+                                                    }
+                                                </span>
                                             </td>
                                             <td class="text-end">
                                                <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: volcano.lat, lng: volcano.lon}"></ng-container>
@@ -1466,7 +1539,7 @@
                             <table class="table table-hover table-sm w-100">
                                 <thead>
                                     <tr>
-                                        <th class="time-column short">
+                                        <th class="time-column text-center">
                                             <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'time')">
                                                 Time
                                                 @if(natureEventsSortConfig.field==='time') {
@@ -1512,9 +1585,15 @@
                                 <tbody>
                                     @for (naturalEvent of filteredNatureEvents; track $index) {
                                         <tr [ngClass]="{'today-event': isToday(naturalEvent.date)}">
-                                            <td class="nowrap ps-2">
+                                            <td class="nowrap text-center">
                                                 @if (naturalEvent.date) {
-                                                    <span [ngClass]="{'blink-slow': isWithinTime(naturalEvent.date, withinTimeHours)}">{{naturalEvent.date | date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                                    <span [ngClass]="{'blink-slow': isWithinTime(naturalEvent.date, withinTimeHours)}">
+                                                        @if(isToday(naturalEvent.date)) {
+                                                        {{naturalEvent.date | date: 'HH:mm'}} h.
+                                                        }@else {
+                                                        {{naturalEvent.date | date: 'dd.MM.yyyy - HH:mm'}}
+                                                        }
+                                                    </span>
                                                 }
                                             </td>
                                             <td class="text-end">
@@ -1567,7 +1646,7 @@
                             <table class="table table-hover table-sm w-100">
                                 <thead>
                                     <tr>
-                                        <th class="time-column">
+                                        <th class="time-column text-center">
                                             <span class="cursor-pointer" (click)="toggleSort(whoDiseaseNewsSortConfig, 'time')">
                                                 Last modified
                                                 @if(whoDiseaseNewsSortConfig.field==='time') {
@@ -1597,8 +1676,14 @@
                                 <tbody>
                                     @for (whoDiseaseNewsItem of filteredWhoDiseaseNews; track $index) {
                                         <tr [ngClass]="{'today-event': isToday(whoDiseaseNewsItem.LastModified)}">
-                                            <td class="nowrap ps-2">
-                                                <span [ngClass]="{'blink-slow': isWithinTime(whoDiseaseNewsItem.LastModified, withinTimeHours)}">{{whoDiseaseNewsItem.LastModified| date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                            <td class="nowrap text-center">
+                                                <span [ngClass]="{'blink-slow': isWithinTime(whoDiseaseNewsItem.LastModified, withinTimeHours)}">
+                                                    @if(isToday(whoDiseaseNewsItem.LastModified)) {
+                                                    {{whoDiseaseNewsItem.LastModified | date: 'HH:mm'}} h.
+                                                    }@else {
+                                                    {{whoDiseaseNewsItem.LastModified | date: 'dd.MM.yyyy - HH:mm'}}
+                                                    }
+                                                </span>
                                             </td>
                                             <td class="nowrap">
                                                 <span [ngClass]="{'blink-slow': isWithinTime(whoDiseaseNewsItem.DateCreated, withinTimeHours)}">{{whoDiseaseNewsItem.DateCreated| date: 'dd.MM.yyyy - HH:mm'}}</span>
@@ -1652,7 +1737,7 @@
                             <table class="table table-hover table-sm w-100">
                                 <thead>
                                     <tr>
-                                        <th class="time-column">
+                                        <th class="time-column text-center">
                                             <span class="cursor-pointer" (click)="toggleSort(gNewsSortConfig, 'time')">
                                                 Published
                                                 @if(gNewsSortConfig.field==='time') {
@@ -1689,8 +1774,14 @@
                                 <tbody>
                                     @for (gNewsItem of filteredGNews; track $index) {
                                         <tr [ngClass]="isToday(gNewsItem.publishedAt) ? 'today-event' : ''">
-                                            <td class="nowrap ps-2">
-                                                <span [ngClass]="{'blink-slow': isWithinTime(gNewsItem.publishedAt, withinTimeHours)}">{{gNewsItem.publishedAt | date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                            <td class="nowrap text-center">
+                                                <span [ngClass]="{'blink-slow': isWithinTime(gNewsItem.publishedAt, withinTimeHours)}">
+                                                    @if(isToday(gNewsItem.publishedAt)) {
+                                                    {{gNewsItem.publishedAt | date: 'HH:mm'}} h.
+                                                    }@else {
+                                                    {{gNewsItem.publishedAt | date: 'dd.MM.yyyy - HH:mm'}}
+                                                    }
+                                                </span>
                                             </td>
                                             <td class="w-25">
                                                 <a href="gNewsItem.source.url" ngbTooltip="{{gNewsItem.title}}" [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="top" target="_blank">{{gNewsItem.title}}</a>
@@ -2204,6 +2295,41 @@
                             }
                         </div>
                     }
+                </div>
+            </div>
+            <div class="w-100 d-flex align-items-center justify-content-end popup-footer px-2 mt-3 mb-1">
+                <button class="btn btn-sm btn-wirt" (click)="closeDialogPopup()">Close</button>
+            </div>
+        </div>
+    }
+</ng-template>
+
+<ng-template #footballDataNewsPopupTemplate>
+    @if(displayConfig.detail.footballDataNews) {
+        <div class="popup d-flex flex-column px-3 py-2">
+            <div class="w-100 popup-header pb-2">
+                <div class="d-flex align-items-top justify-content-end w-100">
+                    <i class="fas fa-close cursor-pointer fs-5" (click)="closeDialogPopup()"></i>
+                </div>
+                <div class="d-flex flex-column align-items-top justify-content-between w-100">
+                    <h5 class="p-2">[{{displayConfig.detail.footballDataNews.competition}}]</h5>
+                    <h2 class="d-flex align-items-center justify-content-center p-2 w-100">
+                        {{displayConfig.detail.footballDataNews.headline}}
+                    </h2>
+                </div>
+            </div>
+            <div class="w-100 popup-content py-2 mt-1 d-flex flex-column">
+                <div class="d-flex flex-column align-items-center justify-content-center gap-3">
+                    <div class="w-100 d-flex justify-content-between align-items-center pe-2 mb-3">
+                        <span>{{displayConfig.detail.footballDataNews.lastModified | date: 'yyyy.MM.dd - HH:mm'}} h.</span>
+                        <span>{{displayConfig.detail.footballDataNews.byline}}</span>
+                    </div>
+                    <div class="w-100 d-flex gap-3">
+                        @if(displayConfig.detail.footballDataNews.images && displayConfig.detail.footballDataNews.images.length>0) {
+                            <img style="width: 330px;" [src]="displayConfig.detail.footballDataNews.images[0].url" />
+                        }
+                        {{displayConfig.detail.footballDataNews.description}}
+                    </div>
                 </div>
             </div>
             <div class="w-100 d-flex align-items-center justify-content-end popup-footer px-2 mt-3 mb-1">

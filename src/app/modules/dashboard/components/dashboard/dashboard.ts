@@ -1834,6 +1834,17 @@ export class Dashboard implements OnInit, OnDestroy {
             }
           }
           break;
+        case 'description':
+          if (a.description && b.description) {
+            const aValue = a.description;
+            const bValue = b.description;
+            if (sortConfig.dir==='ASC') {
+              sortRes = aValue>bValue ? 1 : -1;
+            } else {
+              sortRes = aValue>bValue ? -1 : 1;
+            }
+          }
+          break;
         case 'byline':
           if (a.byline && b.byline) {
             const aValue = a.byline;
