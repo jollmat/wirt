@@ -83,7 +83,7 @@ export class FootballDataService {
     return {
       id: footballData.id,
       title: `${footballData.competitions[0].competitors[0].team.shortDisplayName} - ${footballData.competitions[0].competitors[1].team.shortDisplayName}`,
-      description: (footballData.competitions[0].details) ? `${footballData.competitions[0].details[0].type} - ${footballData.competitions[0].details[0].athletesInvolved[0].displayName}` : ``,
+      description: (footballData.competitions && footballData.competitions.length>0 && footballData.competitions[0].details && footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved && footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved.length>0) ? `${footballData.competitions[0].details[footballData.competitions[0].details.length-1].type} - ${footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved[0].displayName}` : ``,
       lat: 0,
       lon: 0,
       dist: 0,
@@ -91,7 +91,7 @@ export class FootballDataService {
       time: new Date(),
       origin: 'ESPN Soccer data',
       originIconId: 'football-data',
-      link: 'https://www.espn.com/'
+      link: footballData.links && footballData.links.length>0 ? footballData.links[0].href : 'https://www.espn.com/'
     };
   }
 

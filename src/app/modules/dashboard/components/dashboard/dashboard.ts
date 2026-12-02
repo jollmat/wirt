@@ -1146,13 +1146,13 @@ export class Dashboard implements OnInit, OnDestroy {
     this.filteredAlertsLiveEvents.forEach((_event) => {
       const commonEvent = AlertsLiveService.toCommonEvent(_event);
       if (this.isWithinTime(commonEvent.time, this.withinTimeHours)) {
-        res.push(commonEvent);
+        //res.push(commonEvent);
       }
     });
     this.filteredCityAlertLiveIncidents.forEach((_event) => {
       const commonEvent = CityAlertLiveService.toCommonEvent(_event);
       if (this.isWithinTime(commonEvent.time, this.withinTimeHours)) {
-        res.push(commonEvent);
+        //res.push(commonEvent);
       }
     });
     this.filteredSeismicPortalEearthquakes.forEach((_event) => {
@@ -1167,15 +1167,14 @@ export class Dashboard implements OnInit, OnDestroy {
         res.push(commonEvent);
       }
     });
-    this.filteredFootballDataLive.filter((_event) => {
-      const minuteEventDetail = (_event.competitions[0].details && _event.competitions[0].details.length>0) ? Number(_event.competitions[0].details[0].clock.displayValue.replace('\'', '')) : undefined;
+    this.filteredFootballDataLive.forEach((_event) => {
+      const minuteEventDetail = (_event.competitions[0].details && _event.competitions[0].details.length>0) ? Number(_event.competitions[0].details[_event.competitions[0].details.length-1].clock.displayValue.replace('\'', '')) : undefined;
       const minuteEvent = _event.competitions[0].status.displayClock ? Number(_event.competitions[0].status.displayClock.replace('\'', '')) : undefined;
       const withinMins = this.withinTimeHours * 60;
-      if (minuteEventDetail!=undefined && minuteEvent!==undefined && (minuteEvent-minuteEventDetail<=withinMins) && _event.status.type.state==='in') {
+      if ((minuteEventDetail!=undefined && minuteEvent!==undefined && (minuteEvent-minuteEventDetail<=withinMins) && _event.status.type.state==='in') || (_event.status.type.state!=='in' && this.isWithinTime(_event.competitions[0].date, this.withinTimeHours))) {
         const commonEvent = FootballDataService.toCommonEvent(_event);
         res.push(commonEvent);
       }
-      return false;
     });
     
     return res.sort((a,b) => {
@@ -1801,7 +1800,7 @@ export class Dashboard implements OnInit, OnDestroy {
     const sortConfig = this.footballDataNewsSortConfig;
     return results.filter((_footallArticle) => {
       if (!_footallArticle.lastModified) {
-        return true;
+        return false;
       }
       const dateModified = new Date(_footallArticle.lastModified);
       if (this.realTimeMode()) {
