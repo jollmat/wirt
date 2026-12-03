@@ -10,6 +10,8 @@ import { CommonEventInterface } from '../model/common/interfaces/common-event.in
 })
 export class FootballDataService {
   private baseUrl = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
+
+  public static goalTypes = ['Goal', 'Goal - Volley', 'Goal - Header', 'Penalty - Scored', 'Goal - Free-kick', 'Own Goal'];
   
   private competitions = [
     { name: 'Premier League', id: 'eng.1' },
@@ -27,7 +29,7 @@ export class FootballDataService {
     private http: HttpClient
   ) {}
 
-  getLiveMatches(): Observable<MatchEventWithCompetition[]> {
+  getMatches(): Observable<MatchEventWithCompetition[]> {
     const requests: Observable<MatchEventWithCompetition[]>[] =
       this.competitions.map((competition) =>
         this.http
@@ -37,9 +39,6 @@ export class FootballDataService {
           .pipe(
             map((response: FootballResponse) =>
               (response.events ?? [])
-                .filter(
-                  (event: MatchEvent) => true || event.status?.type?.state === 'in'// || event.status?.type?.state === 'post'
-                )
                 .map((event: MatchEvent) => ({
                   ...event,
                   competition: competition.name,
@@ -82,7 +81,7 @@ export class FootballDataService {
   static toCommonEvent(footballData: MatchEventWithCompetition): CommonEventInterface {
     return {
       id: footballData.id,
-      title: `${footballData.competitions[0].competitors[0].team.shortDisplayName} - ${footballData.competitions[0].competitors[1].team.shortDisplayName}`,
+      title: FootballDataService.getMatchTitle(footballData),
       description: (footballData.competitions && footballData.competitions.length>0 && footballData.competitions[0].details && footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved && footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved.length>0) ? `${footballData.competitions[0].details[footballData.competitions[0].details.length-1].type} - ${footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved[0].displayName}` : ``,
       lat: 0,
       lon: 0,
@@ -93,6 +92,32 @@ export class FootballDataService {
       originIconId: 'football-data',
       link: footballData.links && footballData.links.length>0 ? footballData.links[0].href : 'https://www.espn.com/'
     };
+  }
+
+  static isGoal(footballData: MatchEventWithCompetition): boolean {
+    return footballData.competitions[0].details && footballData.competitions[0].details.length>0 && FootballDataService.goalTypes.includes(footballData.competitions[0].details[footballData.competitions[0].details.length-1].type.text);
+  }
+
+  static isNotOwnGoal(footballData: MatchEventWithCompetition): boolean {
+    return footballData.competitions[0].details && footballData.competitions[0].details.length>0 && FootballDataService.goalTypes.includes(footballData.competitions[0].details[footballData.competitions[0].details.length-1].type.text) && footballData.competitions[0].details[footballData.competitions[0].details.length-1].type.text !== 'Own Goal';
+  }
+
+  static isOwnGoal(footballData: MatchEventWithCompetition): boolean {
+    return footballData.competitions[0].details && footballData.competitions[0].details.length>0 && FootballDataService.goalTypes.includes(footballData.competitions[0].details[footballData.competitions[0].details.length-1].type.text) && footballData.competitions[0].details[footballData.competitions[0].details.length-1].type.text === 'Own Goal';
+  }
+
+  static getMatchTitle(footballData: MatchEventWithCompetition) {
+    const homeTeamId = footballData.competitions[0].competitors[0].id;
+    const awayTeamId = footballData.competitions[0].competitors[1].id;
+    if (footballData.competitions[0].details && footballData.competitions[0].details.length>0) {
+      if (FootballDataService.isGoal(footballData)) {
+        const homeScore = footballData.competitions[0].details[footballData.competitions[0].details.length-1].team.id===homeTeamId ? `<span class="blink-smooth">${footballData.competitions[0].competitors[0].score}</span>` : footballData.competitions[0].competitors[0].score;
+        const awayScore = footballData.competitions[0].details[footballData.competitions[0].details.length-1].team.id===awayTeamId ? `<span class="blink-smooth">${footballData.competitions[0].competitors[1].score}</span>` : footballData.competitions[0].competitors[1].score;
+        return `${footballData.competitions[0].competitors[0].team.shortDisplayName} ${homeScore} - ${awayScore} ${footballData.competitions[0].competitors[1].team.shortDisplayName}`;  
+      }
+      return `${footballData.competitions[0].competitors[0].team.shortDisplayName} ${footballData.competitions[0].competitors[0].score} - ${footballData.competitions[0].competitors[1].score} ${footballData.competitions[0].competitors[1].team.shortDisplayName}`;
+    }
+    return `${footballData.competitions[0].competitors[0].team.shortDisplayName} ${footballData.competitions[0].competitors[0].score} - ${footballData.competitions[0].competitors[1].score} ${footballData.competitions[0].competitors[1].team.shortDisplayName}`;;
   }
 
   static getTeam(match: MatchEventWithCompetition, teamId: string): Team | undefined {

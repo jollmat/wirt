@@ -34,9 +34,9 @@
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <div class="d-flex align-items-center">
                             @if(filteredRecentEvents && filteredRecentEvents.length>0) {
-                                <i class="fas fa-exclamation-circle text-warning me-1 blink-smooth"></i>
+                                <i class="fas fa-exclamation-circle text-warning blink-smooth me-1"></i>
                             }
-                            Recent events
+                             Recent events
                             @if (filteredRecentEvents) {
                                 <span class="badge ms-2">{{filteredRecentEvents.length}}</span>
                             }
@@ -197,7 +197,7 @@
                 @if(displayConfig.widget.nearEvents.display && ((!realTimeMode() && !displayConfig.widget.nearEvents.realTimeOnly)  || (realTimeMode() && displayConfig.widget.nearEvents.realTime))){
                 <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.nearEvents.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='nearEvents', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='nearEvents', 'collapsed': displayConfig.widget.nearEvents.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
-                        <span>
+                        <div class="d-flex align-items-center">
                             @if(filteredNearEvents.length>0) {
                                 <i class="fas fa-exclamation-circle text-warning me-1 blink-smooth"></i>
                             }
@@ -205,7 +205,7 @@
                             @if (filteredNearEvents) {
                             <span class="badge ms-2">{{filteredNearEvents.length}}</span>
                             }
-                        </span>
+                        </div>
                         <div class="d-flex align-items-center gap-1">
                             @if(!deviceInfo.isMobile){
                             <ng-select
@@ -2276,7 +2276,7 @@
                                         <tr>
                                             <td class="w-10 text-end">{{detailItem.clock.displayValue}}</td>
                                             <td class="w-80">
-                                                @if(['Goal', 'Goal - Volley', 'Goal - Header', 'Penalty - Scored', 'Goal - Free-kick', 'Own Goal'].includes(detailItem.type.text)) {
+                                                @if(FootballDataService.goalTypes.includes(detailItem.type.text)) {
                                                     <i class="fas fa-futbol me-2" [ngClass]="{'text-danger': detailItem.type.text==='Own Goal', 'text-light': detailItem.type.text!=='Own Goal'}"></i>
                                                 }
                                                 @if(detailItem.yellowCard) {

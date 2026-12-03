@@ -926,7 +926,6 @@ export class Dashboard implements OnInit, OnDestroy {
       this.footballDataNewsSubscription = this.footballDataService.getAllCompetitionNews().subscribe({
         next: (_footballNewsData) => {
           this.footballDataNews = _footballNewsData;
-          console.log(this.footballDataNews);
           if (this.footballDataNews.length>0 && this.displayConfig.detail.footballDataNews) {
             this.footballDataNews.forEach((_footballDataNews) => {
               _footballDataNews.articles.forEach((_article) => {
@@ -948,7 +947,7 @@ export class Dashboard implements OnInit, OnDestroy {
     this.resetErrors15s();
 
     if (this.displayConfig.widget.footballDataLive.display && !this.displayConfig.widget.footballDataLive.paused && ((!this.realTimeMode() && !this.displayConfig.widget.footballDataLive.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.footballDataLive.realTime))){
-      this.footballDataLiveSubscription = this.footballDataService.getLiveMatches().subscribe({
+      this.footballDataLiveSubscription = this.footballDataService.getMatches().subscribe({
         next: (_liveMatchesData) => {
           this.footballDataLiveCompetitions = _liveMatchesData;
           if (this.footballDataLiveCompetitions.length>0 && this.displayConfig.detail.footballDataLive) {
@@ -1146,13 +1145,13 @@ export class Dashboard implements OnInit, OnDestroy {
     this.filteredAlertsLiveEvents.forEach((_event) => {
       const commonEvent = AlertsLiveService.toCommonEvent(_event);
       if (this.isWithinTime(commonEvent.time, this.withinTimeHours)) {
-        //res.push(commonEvent);
+        res.push(commonEvent);
       }
     });
     this.filteredCityAlertLiveIncidents.forEach((_event) => {
       const commonEvent = CityAlertLiveService.toCommonEvent(_event);
       if (this.isWithinTime(commonEvent.time, this.withinTimeHours)) {
-        //res.push(commonEvent);
+        res.push(commonEvent);
       }
     });
     this.filteredSeismicPortalEearthquakes.forEach((_event) => {
@@ -1720,6 +1719,7 @@ export class Dashboard implements OnInit, OnDestroy {
     return this.footballDataLiveCompetitions.filter((_match) => {
       const matchDate = new Date(_match.date);
       if (!this.realTimeMode()) {
+        
         return matchDate.getTime()>=this.dateFrom.getTime() && matchDate.getTime()<=this.dateTo.getTime();
       }
       return _match.status.type.state==='in';
@@ -2100,7 +2100,6 @@ export class Dashboard implements OnInit, OnDestroy {
       case 'footballDataLive':
         this.footballDataLiveDetailTab = 'STATS';
         this.displayConfig.detail.footballDataLive = itemRef as MatchEventWithCompetition;
-        console.log(this.displayConfig.detail.footballDataLive);
         if (templateElement) {
           this.dialogService.open(templateElement, {
             width: '750px'
@@ -2109,7 +2108,6 @@ export class Dashboard implements OnInit, OnDestroy {
         break;
       case 'footballDataNews':
         this.displayConfig.detail.footballDataNews = itemRef as EspnArticle;
-        console.log(this.displayConfig.detail.footballDataNews);
         if (templateElement) {
           this.dialogService.open(templateElement, {
             width: '750px'
