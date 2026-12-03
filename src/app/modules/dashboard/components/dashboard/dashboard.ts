@@ -1596,6 +1596,17 @@ export class Dashboard implements OnInit, OnDestroy {
     });
   }
 
+  get seismicPortalEarthquakesMagAvg(): number {
+    const earthquakes = this.filteredSeismicPortalEearthquakes;
+    let mags = 0;
+    earthquakes.forEach((_earthquake) => {
+      if (_earthquake.data.properties.mag!==undefined) {
+        mags+=Math.abs(_earthquake.data.properties.mag);
+      }
+    });
+    return mags/earthquakes.length;
+  }
+
   get filteredGNews(): GNewsArticle[] {
     const sortConfig = this.gNewsSortConfig;
     return this.gNews.filter((_newsItem) => {
