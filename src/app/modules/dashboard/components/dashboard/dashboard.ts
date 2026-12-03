@@ -1596,15 +1596,33 @@ export class Dashboard implements OnInit, OnDestroy {
     });
   }
 
+  get seismicPortalEarthquakesMagMax(): number {
+    return this.filteredSeismicPortalEearthquakes.reduce(
+      (maxMag, earthquake) => {
+        const magnitude = earthquake.data.properties.mag;
+        return magnitude != null ? Math.max(maxMag, magnitude) : maxMag;
+      },
+      0
+    );
+  }
+
   get seismicPortalEarthquakesMagAvg(): number {
     const earthquakes = this.filteredSeismicPortalEearthquakes;
-    let mags = 0;
-    earthquakes.forEach((_earthquake) => {
-      if (_earthquake.data.properties.mag!==undefined) {
-        mags+=Math.abs(_earthquake.data.properties.mag);
-      }
-    });
-    return mags/earthquakes.length;
+    const { total, count } = earthquakes.reduce(
+      (acc, earthquake) => {
+        const magnitude = earthquake.data.properties.mag;
+
+        if (magnitude != null) {
+          acc.total += Math.abs(magnitude);
+          acc.count++;
+        }
+
+        return acc;
+      },
+      { total: 0, count: 0 }
+    );
+
+    return count > 0 ? total / count : 0;
   }
 
   get filteredGNews(): GNewsArticle[] {

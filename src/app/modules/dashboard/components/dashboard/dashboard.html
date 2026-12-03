@@ -490,12 +490,13 @@
                 <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.seismicPortalEvents.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='seismicPortal', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='seismicPortal', 'collapsed': displayConfig.widget.seismicPortalEvents.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
-                            Seismic Portal Events
+                            Seismic Portal
                             @if(filteredSeismicPortalEearthquakes) {
                             <span class="badge ms-2">{{filteredSeismicPortalEearthquakes.length}}</span>
                             }
                         </span>
                         <div class="d-flex table-hover align-items-center gap-1">
+                            <small class="me-2">Max: <span class="text-danger">{{seismicPortalEarthquakesMagMax | number:'1.1-1'}}</span></small>
                             <small class="me-2">Avg: <span class="text-warning">{{seismicPortalEarthquakesMagAvg | number:'1.1-1'}}</span></small>
                             <ng-container [ngTemplateOutlet]="dateRangesContainer"></ng-container>
                             @if(displayConfig.widget.seismicPortalEvents.soundAlert){
