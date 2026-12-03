@@ -1347,8 +1347,8 @@
                                                 }
                                             </span>
                                         </th>
-                                        @if(maximizedWidgetId==='apiStatus') {
-                                            <th></th>
+                                        @if(maximizedWidgetId==='apiStatus' || displayConfig.widget.apiStatus.widthClass==='w-100') {
+                                            <th>Status description</th>
                                         }
                                         <th></th>
                                     </tr>
@@ -1371,7 +1371,7 @@
                                             <td>
                                                 {{apiStatus.category}}
                                             </td>
-                                            @if(maximizedWidgetId==='apiStatus') {
+                                            @if(maximizedWidgetId==='apiStatus' || displayConfig.widget.apiStatus.widthClass==='w-100') {
                                                 <td>{{ApiStatusService.getApiStatusTypeDescription(apiStatus.current_status)}}</td>
                                             }
                                             <td>
@@ -2075,6 +2075,12 @@
                                 <td>Current status</td>
                                 <td class="text-start">
                                     <ng-container [ngTemplateOutlet]="apiStatusTextTemplate" [ngTemplateOutletContext]="{status: displayConfig.detail.apiStatus.current_status}"></ng-container>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Status description</td>
+                                <td class="text-start">
+                                    {{ApiStatusService.getApiStatusTypeDescriptionByStatus(displayConfig.detail.apiStatus.current_status)}}
                                 </td>
                             </tr>
                             <tr>

@@ -90,6 +90,10 @@ export class ApiStatusService {
     return this.http.get<ApiServiceStatus>(`https://apistatus.watch/api/status/public/${slug}`);
   }
 
+  public static getApiStatusTypeDescriptionByStatus(status: any): string {
+    return ApiStatusService.getApiStatusTypeDescription(status);
+  }
+
   public static getApiStatusTypeDescription(currentStatus: ApiStatusType): string {
     let desc = '';
     switch(currentStatus) {
