@@ -33,7 +33,6 @@ import { OpenMeteoLocation, OpenMeteoService, WeatherResponse } from '../../../.
 import { WEATHER_ICONS } from '../../../../model/common/interfaces/weather-icon.interface';
 import { NominatimResponse, OpenStreetmapService, OSMLocation } from '../../../../services/open-streetmap-service';
 import { LocationSelect } from '../../../shared/components/location-select/location-select';
-import { DisplayConfigComponent } from '../../../shared/components/display-config/display-config';
 import { Dialog } from '@angular/cdk/dialog';
 import { FootballDataService } from '../../../../services/football-data-service';
 import { MatchEventWithCompetition } from '../../../../model/espn-football/espn-football-matches.interface';
@@ -86,7 +85,7 @@ export interface DeviceInfo {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [Header, DatePipe, DecimalPipe, NgClass, LeafletMap, FormsModule, NgSelectModule, NgbTooltip, NgTemplateOutlet, DeviceDirective, Footer, LocationSelect, DisplayConfigComponent],
+  imports: [Header, DatePipe, DecimalPipe, NgClass, LeafletMap, FormsModule, NgSelectModule, NgbTooltip, NgTemplateOutlet, DeviceDirective, Footer, LocationSelect],
   providers: [DatePipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
@@ -240,16 +239,16 @@ export class Dashboard implements OnInit, OnDestroy {
         collapsed: false,
         realTime: false,
         realTimeOnly: false,
-        paused: false,
+        paused: true,
         soundAlert: {enabled: false, speaking: false}
       },
       natureEvents: {
-        display: true,
+        display: false,
         widthClass: 'w-50',
         collapsed: false,
         realTime: true,
         realTimeOnly: false,
-        paused: false,
+        paused: true,
         soundAlert: {enabled: false, speaking: false}
       },
       alertsLive: {
@@ -288,7 +287,7 @@ export class Dashboard implements OnInit, OnDestroy {
         collapsed: false,
         realTime: false,
         realTimeOnly: false,
-        paused: false,
+        paused: true,
         soundAlert: {enabled: false, speaking: false}
       },
       gNews: {
@@ -297,16 +296,16 @@ export class Dashboard implements OnInit, OnDestroy {
         collapsed: false,
         realTime: false,
         realTimeOnly: false,
-        paused: false,
+        paused: true,
         soundAlert: {enabled: false, speaking: false}
       },
       volcanoes: {
-        display: true,
+        display: false,
         widthClass: 'w-50',
         collapsed: false,
         realTime: false,
         realTimeOnly: false,
-        paused: false,
+        paused: true,
         soundAlert: {enabled: false, speaking: false}
       },
       apiStatus: {
@@ -2059,7 +2058,7 @@ export class Dashboard implements OnInit, OnDestroy {
 
   showWidgetConfigurationPopupTemplate(templateElement: TemplateRef<unknown>) {
     this.dialogService.open(templateElement, {
-      width: '650px'
+      width: '450px'
     });
   }
 

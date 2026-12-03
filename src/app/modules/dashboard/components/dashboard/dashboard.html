@@ -879,7 +879,7 @@
                 <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.footballDataLive.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='footballDataLive', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='footballDataLive', 'collapsed': displayConfig.widget.footballDataLive.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
-                            Football data 
+                            ESPN Football matches data
                             @if(liveFootballMatches) {
                                 <span class="text-warning ms-1 blink-smooth">live</span>
                             }
@@ -2368,9 +2368,77 @@
                 </div>
             </div>
             <div class="w-100 popup-content py-2 mt-1 d-flex flex-column">
-                <div class="d-flex align-items-start justify-content-start gap-3 w-100">
-                    
-                    <app-display-config [widgetsConfig]="displayConfig.widget" (onSave)="updateDisplayConfig($event)"></app-display-config>
+                <div class="d-flex flex-column align-items-center justify-content-start gap-3 p-3 w-100">
+                    <!--
+                    <button class="btn btn-wirt btn-sm" 
+                        style="width:200px"
+                        [disabled]="true"
+                        [ngClass]="{'active': displayConfig.widget.recentEvents.display}" 
+                        (click)="displayConfig.widget.recentEvents.display=!displayConfig.widget.recentEvents.display;displayConfig.widget.recentEvents.paused=displayConfig.widget.recentEvents.display">
+                        Recent events
+                    </button>
+                    <button class="btn btn-wirt btn-sm" 
+                        style="width:200px"
+                        [disabled]="true"
+                        [ngClass]="{'active': displayConfig.widget.nearEvents.display}" 
+                        (click)="displayConfig.widget.nearEvents.display=!displayConfig.widget.nearEvents.display;displayConfig.widget.nearEvents.paused=displayConfig.widget.nearEvents.display">
+                        Near events
+                    </button>
+                    -->
+                    <button class="btn btn-wirt btn-sm" 
+                        style="width:200px"
+                        [ngClass]="{'active': displayConfig.widget.seismicPortalEvents.display}" 
+                        (click)="displayConfig.widget.seismicPortalEvents.display=!displayConfig.widget.seismicPortalEvents.display;displayConfig.widget.seismicPortalEvents.paused=displayConfig.widget.seismicPortalEvents.display">
+                        Seismic Portal events
+                    </button>
+                    <button class="btn btn-wirt btn-sm" 
+                        style="width:200px"
+                        [ngClass]="{'active': displayConfig.widget.cityAlertLiveIncidents.display}" 
+                        (click)="displayConfig.widget.cityAlertLiveIncidents.display=!displayConfig.widget.cityAlertLiveIncidents.display;displayConfig.widget.cityAlertLiveIncidents.paused=displayConfig.widget.cityAlertLiveIncidents.display">
+                        City Alert Live incidents
+                    </button>
+                    <button class="btn btn-wirt btn-sm" 
+                        style="width:200px"
+                        [ngClass]="{'active': displayConfig.widget.footballDataLive.display}" 
+                        (click)="displayConfig.widget.footballDataLive.display=!displayConfig.widget.footballDataLive.display;displayConfig.widget.footballDataLive.paused=displayConfig.widget.footballDataLive.display">
+                        ESPN Football matches data
+                    </button>
+                    <button class="btn btn-wirt btn-sm" 
+                        style="width:200px"
+                        [ngClass]="{'active': displayConfig.widget.footballDataNews.display}" 
+                        (click)="displayConfig.widget.footballDataNews.display=!displayConfig.widget.footballDataNews.display;displayConfig.widget.footballDataNews.paused=displayConfig.widget.footballDataNews.display">
+                        ESPN Football news
+                    </button>
+                    <button class="btn btn-wirt btn-sm" 
+                        style="width:200px"
+                        [ngClass]="{'active': displayConfig.widget.openMeteoLocations.display}" 
+                        (click)="displayConfig.widget.openMeteoLocations.display=!displayConfig.widget.openMeteoLocations.display;displayConfig.widget.openMeteoLocations.paused=displayConfig.widget.openMeteoLocations.display">
+                        Open Meteo
+                    </button>
+                    <button class="btn btn-wirt btn-sm" 
+                        style="width:200px"
+                        [ngClass]="{'active': displayConfig.widget.apiStatus.display}" 
+                        (click)="displayConfig.widget.apiStatus.display=!displayConfig.widget.apiStatus.display;displayConfig.widget.apiStatus.paused=displayConfig.widget.apiStatus.display">
+                        API Status
+                    </button>
+                    <button class="btn btn-wirt btn-sm" 
+                        style="width:200px"
+                        [ngClass]="{'active': displayConfig.widget.volcanoes.display}" 
+                        (click)="displayConfig.widget.volcanoes.display=!displayConfig.widget.volcanoes.display;displayConfig.widget.volcanoes.paused=displayConfig.widget.volcanoes.display">
+                        Volcanoes
+                    </button>
+                    <button class="btn btn-wirt btn-sm" 
+                        style="width:200px"
+                        [ngClass]="{'active': displayConfig.widget.natureEvents.display}" 
+                        (click)="displayConfig.widget.natureEvents.display=!displayConfig.widget.natureEvents.display;displayConfig.widget.natureEvents.paused=displayConfig.widget.natureEvents.display">
+                        Nature events
+                    </button>
+                    <button class="btn btn-wirt btn-sm" 
+                        style="width:200px"
+                        [ngClass]="{'active': displayConfig.widget.earthQuakes.display}" 
+                        (click)="displayConfig.widget.earthQuakes.display=!displayConfig.widget.earthQuakes.display;displayConfig.widget.earthQuakes.paused=displayConfig.widget.earthQuakes.display">
+                        Earthquakes
+                    </button>
                     
                 </div>
             </div>
