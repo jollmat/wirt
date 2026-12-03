@@ -261,7 +261,7 @@
                                         }
                                         </span>
                                     </th>
-                                    @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
+                                    @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.nearEvents.widthClass==='w-100') {
                                     <th class="type-column" *appDevice="'desktop'; deviceInfo: deviceInfo">
                                         <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'category')">
                                         Category
@@ -279,7 +279,7 @@
                                             }
                                         </span>
                                     </th>
-                                    @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
+                                    @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.nearEvents.widthClass==='w-100') {
                                     <th *appDevice="'desktop'; deviceInfo: deviceInfo">
                                         <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'description')">
                                             Description / Place
@@ -323,7 +323,7 @@
                                             <span [innerHTML]="sanitizeHtml(getItemDisplayConfig(nearEvent.originIconId, nearEvent.type).iconTag)"></span>
                                         </td>
                                         <td class="wrap-100px"><span ngbTooltip="{{nearEvent.type}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{nearEvent.type}}</span></td>
-                                        @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
+                                        @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.nearEvents.widthClass==='w-100') {
                                         <td class="wrap-100px" *appDevice="'desktop'; deviceInfo: deviceInfo"><span ngbTooltip="{{nearEvent.category}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{nearEvent.category}}</span></td>
                                         }
                                         <td class="wrap-200px">
