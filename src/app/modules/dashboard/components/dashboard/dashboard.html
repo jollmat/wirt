@@ -1029,6 +1029,7 @@
                             }
                         </span>
                         <div class="d-flex table-hover align-items-center gap-1">
+                            <ng-container [ngTemplateOutlet]="dateRangesContainer"></ng-container>
                             @if(filteredFootballNews) {
                                 <ng-container [ngTemplateOutlet]="widgetOptionsTemplate" [ngTemplateOutletContext]="{listItems: filteredFootballNews, widgetId: 'footballDataNews', widgetConfig: displayConfig.widget.footballDataNews}"></ng-container>
                             }
