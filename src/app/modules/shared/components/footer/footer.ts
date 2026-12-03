@@ -4,11 +4,12 @@ import { NominatimResponse, OpenStreetmapService } from '../../../../services/op
 import { OpenMeteoService, WeatherResponse } from '../../../../services/open-meteo-service';
 import { WEATHER_ICONS } from '../../../../model/common/interfaces/weather-icon.interface';
 import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [NgbTooltip],
+  imports: [NgbTooltip, DatePipe],
   templateUrl: './footer.html',
   styleUrl: './footer.scss',
 })
@@ -29,6 +30,10 @@ export class Footer implements OnInit, OnDestroy {
     private readonly openStreetmapService: OpenStreetmapService,
     private readonly openMeteoService: OpenMeteoService
   ) {}
+
+  get now(): Date {
+    return new Date();
+  }
 
   getUserCoords(): Observable<{latitude: number, longitude: number} | undefined> {
     return new Observable<{latitude: number, longitude: number} | undefined>((observer) => {
