@@ -1573,20 +1573,20 @@ export class Dashboard implements OnInit, OnDestroy {
   get filteredSeismicPortalEearthquakes(): SeismicPortalEvent[] {
     const sortConfig = this.seismicPortalEearthquakesSortConfig;
     let res = this.seismicPortalEearthquakes.map((_seismEvent) => {
-      if (typeof _seismEvent.data.properties.lastupdate === 'string') {
-        _seismEvent.data.properties.lastupdate = new Date(_seismEvent.data.properties.lastupdate);
+      if (typeof _seismEvent.data.properties.receptionDate === 'string') {
+        _seismEvent.data.properties.receptionDate = new Date(_seismEvent.data.properties.lastupdate);
       }
       return _seismEvent;
     });
     return res.filter((_event) => {
-      return _event.data.properties.lastupdate.getTime()>=this.dateFrom.getTime() && _event.data.properties.lastupdate.getTime() <= this.dateTo.getTime();
+      return _event.data.properties.receptionDate.getTime()>=this.dateFrom.getTime() && _event.data.properties.receptionDate.getTime() <= this.dateTo.getTime();
     }).sort((a,b) => {
       let append = 1;
       if (sortConfig.field==='time') {
         if (sortConfig.dir==='DESC') {
-          append = a.data.properties.lastupdate.getTime() > b.data.properties.lastupdate.getTime() ? -1 : 1;
+          append = a.data.properties.receptionDate.getTime() > b.data.properties.receptionDate.getTime() ? -1 : 1;
         } else {
-          append = a.data.properties.lastupdate.getTime() > b.data.properties.lastupdate.getTime() ? 1 : -1;
+          append = a.data.properties.receptionDate.getTime() > b.data.properties.receptionDate.getTime() ? 1 : -1;
         }
       }
       if (sortConfig.field==='dist') {

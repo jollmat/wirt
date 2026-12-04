@@ -605,11 +605,11 @@
                                                 'today-event': isToday(seismicPortalEvent.data.properties.lastupdate)
                                             }">
                                             <td class="nowrap text-center">
-                                                <span [ngClass]="{'blink-slow': isWithinTime(seismicPortalEvent.data.properties.lastupdate, withinTimeHours)}">
-                                                    @if(isToday(seismicPortalEvent.data.properties.lastupdate)) {
-                                                    {{seismicPortalEvent.data.properties.lastupdate | date: 'HH:mm'}} h.
+                                                <span [ngClass]="{'blink-slow': isWithinTime(seismicPortalEvent.data.properties.receptionDate, withinTimeHours)}">
+                                                    @if(isToday(seismicPortalEvent.data.properties.receptionDate)) {
+                                                    {{seismicPortalEvent.data.properties.receptionDate | date: 'HH:mm'}} h.
                                                     }@else {
-                                                    {{seismicPortalEvent.data.properties.lastupdate | date: 'dd.MM.yyyy - HH:mm'}}
+                                                    {{seismicPortalEvent.data.properties.receptionDate | date: 'dd.MM.yyyy - HH:mm'}}
                                                     }
                                                 </span>
                                             </td>

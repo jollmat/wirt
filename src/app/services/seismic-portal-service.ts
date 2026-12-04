@@ -164,7 +164,7 @@ export class SeismicPortalService implements OnDestroy {
       lon: event.data.properties.lon,
       type: 'earthquake',
       category: event.data.properties.magtype || '-',
-      time: event.data.properties.lastupdate,
+      time: event.data.properties.receptionDate,
       receptionDate: event.data.properties.receptionDate,
       origin: 'Seismic Portal',
       originIconId: 'earthQuakes',
