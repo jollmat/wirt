@@ -1,44 +1,55 @@
 import { Component, DestroyRef, effect, HostListener, inject, OnDestroy, OnInit, SecurityContext, signal, TemplateRef } from '@angular/core';
-import { Header } from '../../../shared/components/header/header';
-import { Footer } from '../../../shared/components/footer/footer';
-import { EarthquakeUsgsService } from '../../../../services/earthquake-usgs-service';
-import { EarthquakeFeatureUsgsInterface } from '../../../../model/earthquake-usgs/interfaces/earthquake-feature-usgs.interface';
-import { DatePipe, DecimalPipe, NgClass, NgTemplateOutlet, KeyValuePipe, KeyValue } from '@angular/common';
+import { DatePipe, DecimalPipe, NgClass, NgTemplateOutlet } from '@angular/common';
+import { Dialog } from '@angular/cdk/dialog';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { interval, last, Observable, of, startWith, Subscription } from 'rxjs';
-import { NasaNatureEventInterface } from '../../../../model/nasa-eonet/interfaces/nasa-eonet-event.interface';
-import { NasaEonetService } from '../../../../services/nasa-eonet-service';
-import { LeafletMap, MapLocation } from '../../../shared/components/leaflet-map/leaflet-map';
-import { DateRangeConverted } from '../../../shared/components/date-range-picker/date-range-picker';
-import { AlertsLiveService } from '../../../../services/alerts-live-service';
-import { AlertsLiveEventInterface } from '../../../../model/alerts-live/alerts-live-event.interface';
-import { CityAlertLiveService } from '../../../../services/city-alert-live-service';
-import { CityAlertIncidentInterface } from '../../../../model/city-alert/city-alert-incident.interface';
-import { CommonEventInterface } from '../../../../model/common/interfaces/common-event.interface';
-import { DomSanitizer } from '@angular/platform-browser';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { WhoDiseaseNewsService } from '../../../../services/who-disease-news-service';
-import { WhoDiseaseNewsInterface } from '../../../../model/who-disease-news/interfaces/who-disease-news.interface';
+
 import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
-import { SeismicPortalEvent, SeismicPortalService } from '../../../../services/seismic-portal-service';
+
 import moment from 'moment';
+import isEqual from 'lodash/isEqual';
+
+import { interval, Observable, startWith, Subscription } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+import { DomSanitizer } from '@angular/platform-browser';
+
+import { LeafletMap, MapLocation } from '../../../shared/components/leaflet-map/leaflet-map';
+import { LeafletMapService } from '../../../../services/leaflet-map-service';
+
+import { Header } from '../../../shared/components/header/header';
+import { Footer } from '../../../shared/components/footer/footer';
+import { DateRangeConverted } from '../../../shared/components/date-range-picker/date-range-picker';
+import { LocationSelect } from '../../../shared/components/location-select/location-select';
+
+import { DeviceDirective } from '../../../shared/directives/device-directive';
+
+import { AppConfigService } from '../../../../services/app-config-service';
+import { EarthquakeUsgsService } from '../../../../services/earthquake-usgs-service';
+import { NasaEonetService } from '../../../../services/nasa-eonet-service';
+import { AlertsLiveService } from '../../../../services/alerts-live-service';
+import { CityAlertLiveService } from '../../../../services/city-alert-live-service';
+import { WhoDiseaseNewsService } from '../../../../services/who-disease-news-service';
+import { SeismicPortalEvent, SeismicPortalService } from '../../../../services/seismic-portal-service';
 import { EarthquakePerception, SeismicMetricsService } from '../../../../services/seismic-metrics-service';
 import { GNewsArticle, GNewsService } from '../../../../services/gnews-service';
-import { DeviceDirective } from '../../../shared/directives/device-directive';
-import { LeafletMapService } from '../../../../services/leaflet-map-service';
 import { VolcanoActivityReportInterface, VolcanoesService } from '../../../../services/volcanoes-service';
-import { ApiServiceStatus, ApiStatusInterface, ApiStatusService } from '../../../../services/api-status-service';
+import { ApiStatusInterface, ApiStatusService } from '../../../../services/api-status-service';
 import { OpenMeteoLocation, OpenMeteoService, WeatherResponse } from '../../../../services/open-meteo-service';
-import { WEATHER_ICONS } from '../../../../model/common/interfaces/weather-icon.interface';
 import { NominatimResponse, OpenStreetmapService, OSMLocation } from '../../../../services/open-streetmap-service';
-import { LocationSelect } from '../../../shared/components/location-select/location-select';
-import { Dialog } from '@angular/cdk/dialog';
 import { FootballDataService } from '../../../../services/football-data-service';
+
+import { EarthquakeFeatureUsgsInterface } from '../../../../model/earthquake-usgs/interfaces/earthquake-feature-usgs.interface';
+import { NasaNatureEventInterface } from '../../../../model/nasa-eonet/interfaces/nasa-eonet-event.interface';
+import { AlertsLiveEventInterface } from '../../../../model/alerts-live/alerts-live-event.interface';
+import { CityAlertIncidentInterface } from '../../../../model/city-alert/city-alert-incident.interface';
+import { CommonEventInterface } from '../../../../model/common/interfaces/common-event.interface';
+import { WhoDiseaseNewsInterface } from '../../../../model/who-disease-news/interfaces/who-disease-news.interface';
 import { MatchEventWithCompetition } from '../../../../model/espn-football/espn-football-matches.interface';
 import { CompetitionNews, EspnArticle } from '../../../../model/espn-football/espn-football-news.interface';
-import { DisplayConfigInterface, WidgetDisplayConfig, WidgetsDisplayConfig, WidgetWidthClasses, WidgetWidthClassType } from '../../../../model/display-config/display-config.interface';
-import { AppConfigService } from '../../../../services/app-config-service';
+import { DisplayConfigInterface, WidgetDisplayConfig, WidgetWidthClasses, WidgetWidthClassType } from '../../../../model/display-config/display-config.interface';
+
+import { WEATHER_ICONS } from '../../../../model/common/interfaces/weather-icon.interface';
 
 export interface DeviceInfo {
   isTablet: boolean,
@@ -310,6 +321,7 @@ export class Dashboard implements OnInit, OnDestroy {
       footballDataLive: undefined
     }
   };*/
+  displayConfigEditing!: DisplayConfigInterface;
   locations: MapLocation[] = [];
 
   maximizedWidgetId?: string;
@@ -2106,9 +2118,20 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   showWidgetConfigurationPopupTemplate(templateElement: TemplateRef<unknown>) {
+    this.displayConfigEditing = JSON.parse(JSON.stringify(this.displayConfig));
     this.dialogService.open(templateElement, {
       width: '450px'
     });
+  }
+
+  isWidgetConfigurationModified(): boolean {
+    return isEqual(this.displayConfigEditing, this.displayConfig);
+  }
+
+  saveWidgetConfiguration() {
+    this.appConfigService.storeDisplayConfig(this.displayConfigEditing);
+    this.displayConfig = JSON.parse(JSON.stringify(this.displayConfigEditing));
+    this.closeDialogPopup()
   }
 
   viewMoreInfo(widgetId: string, itemRef: unknown, templateElement?: TemplateRef<unknown>) {

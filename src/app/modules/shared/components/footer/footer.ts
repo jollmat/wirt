@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, signal } from '@angular/core';
 import { interval, Observable, Subscription } from 'rxjs';
 import { NominatimResponse, OpenStreetmapService } from '../../../../services/open-streetmap-service';
 import { OpenMeteoService, WeatherResponse } from '../../../../services/open-meteo-service';
@@ -14,7 +14,7 @@ import { DatePipe } from '@angular/common';
   styleUrl: './footer.scss',
 })
 export class Footer implements OnInit, OnDestroy {
-
+  
   @Output()
   onGoToCoords = new EventEmitter<{lat: number, lng: number}>();
   

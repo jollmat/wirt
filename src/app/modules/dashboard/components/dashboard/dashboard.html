@@ -10,19 +10,27 @@
     @if(true) {
     <div class="layout-container d-flex w-100 flex-grow-1">
 
-        <div class="sidebar d-flex flex-column align-items-center py-3 ps-1 sticky-top h-100">
-            <span class="p-2 fs-5 cursor-pointer" (click)="showWidgetConfigurationPopupTemplate(widgetConfigurationPopupTemplate)" ngbTooltip="Config" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="right">
-                <i class="fas fa-gear"></i>
-            </span>
+        <div class="sidebar d-flex flex-column align-items-center justify-content-between py-3 ps-1 sticky-top">
+            <div class="sidebar-top d-flex flex-column justify-content-start align-items-center gap-2 w-100">
+                <div class="sidebar-button w-100 p-2 text-center" (click)="showWidgetConfigurationPopupTemplate(widgetConfigurationPopupTemplate)" ngbTooltip="Config" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="right">
+                    <i class="fs-5 fas fa-gear"></i>
+                </div>
 
-            <div class="separator vertical"></div>
-            
-            <span class="view-type-button p-2" ngbTooltip="Grid" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="right" [ngClass]="{'active': viewType()==='GRID'}" (click)="setViewType('GRID')">
-                <i class="bi bi-grid"></i>
-            </span>
-            <span class="view-type-button p-2" ngbTooltip="Map" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="right" [ngClass]="{'active': viewType()==='MAP'}" (click)="setViewType('MAP')">
-                <i class="bi bi-map"></i>
-            </span>
+                <div class="separator vertical my-1"></div>
+                @if (viewType()!=='GRID') {
+                    <div class="sidebar-button w-100 p-2 text-center" ngbTooltip="Grid" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="right" [ngClass]="{'active': viewType()==='GRID'}" (click)="setViewType('GRID')">
+                        <i class="bi bi-grid"></i>
+                    </div>
+                }
+                @if (viewType()!=='MAP') {
+                    <div class="sidebar-button w-100 p-2 text-center" ngbTooltip="Map" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="right" [ngClass]="{'active': viewType()==='MAP'}" (click)="setViewType('MAP')">
+                        <i class="bi bi-map"></i>
+                    </div>
+                }
+            </div>
+            <div class="sidebar-bottom d-flex flex-column justify-content-center align-items-center w-100 gap-2">
+                <app-footer (onGoToCoords)="goToMapCoords($event)"></app-footer>
+            </div>
         </div>
 
         <div class="content d-flex justify-content-start align-items-start flex-wrap gap-3 px-2 py-3">
@@ -1973,10 +1981,11 @@
 
     </div>
     }
-
+    <!--
     <div class="sticky-footer w-100">
         <app-footer (onGoToCoords)="goToMapCoords($event)"></app-footer>
     </div>
+    -->
 </div>
 
 <ng-template let-lat="lat" let-lng="lng" let-showUnits="showUnits" let-cssClass="cssClass" #distanceTemplate>
@@ -2403,56 +2412,56 @@
                     -->
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
-                        [ngClass]="{'active': displayConfig.widget.seismicPortalEvents.display}" 
-                        (click)="displayConfig.widget.seismicPortalEvents.display=!displayConfig.widget.seismicPortalEvents.display;updateDisplayConfig();">
+                        [ngClass]="{'active': displayConfigEditing.widget.seismicPortalEvents.display}" 
+                        (click)="displayConfigEditing.widget.seismicPortalEvents.display=!displayConfigEditing.widget.seismicPortalEvents.display;">
                         Seismic Portal events
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
-                        [ngClass]="{'active': displayConfig.widget.cityAlertLiveIncidents.display}" 
-                        (click)="displayConfig.widget.cityAlertLiveIncidents.display=!displayConfig.widget.cityAlertLiveIncidents.display;updateDisplayConfig();">
+                        [ngClass]="{'active': displayConfigEditing.widget.cityAlertLiveIncidents.display}" 
+                        (click)="displayConfigEditing.widget.cityAlertLiveIncidents.display=!displayConfigEditing.widget.cityAlertLiveIncidents.display;">
                         City Alert Live incidents
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
-                        [ngClass]="{'active': displayConfig.widget.footballDataLive.display}" 
-                        (click)="displayConfig.widget.footballDataLive.display=!displayConfig.widget.footballDataLive.display;updateDisplayConfig();">
+                        [ngClass]="{'active': displayConfigEditing.widget.footballDataLive.display}" 
+                        (click)="displayConfigEditing.widget.footballDataLive.display=!displayConfigEditing.widget.footballDataLive.display;">
                         ESPN Football matches data
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
-                        [ngClass]="{'active': displayConfig.widget.footballDataNews.display}" 
-                        (click)="displayConfig.widget.footballDataNews.display=!displayConfig.widget.footballDataNews.display;updateDisplayConfig();">
+                        [ngClass]="{'active': displayConfigEditing.widget.footballDataNews.display}" 
+                        (click)="displayConfigEditing.widget.footballDataNews.display=!displayConfigEditing.widget.footballDataNews.display;">
                         ESPN Football news
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
-                        [ngClass]="{'active': displayConfig.widget.openMeteoLocations.display}" 
-                        (click)="displayConfig.widget.openMeteoLocations.display=!displayConfig.widget.openMeteoLocations.display;updateDisplayConfig();">
+                        [ngClass]="{'active': displayConfigEditing.widget.openMeteoLocations.display}" 
+                        (click)="displayConfigEditing.widget.openMeteoLocations.display=!displayConfigEditing.widget.openMeteoLocations.display;">
                         Open Meteo
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
-                        [ngClass]="{'active': displayConfig.widget.apiStatus.display}" 
-                        (click)="displayConfig.widget.apiStatus.display=!displayConfig.widget.apiStatus.display;updateDisplayConfig();">
+                        [ngClass]="{'active': displayConfigEditing.widget.apiStatus.display}" 
+                        (click)="displayConfigEditing.widget.apiStatus.display=!displayConfigEditing.widget.apiStatus.display;">
                         API Status
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
-                        [ngClass]="{'active': displayConfig.widget.volcanoes.display}" 
-                        (click)="displayConfig.widget.volcanoes.display=!displayConfig.widget.volcanoes.display;updateDisplayConfig();">
+                        [ngClass]="{'active': displayConfigEditing.widget.volcanoes.display}" 
+                        (click)="displayConfigEditing.widget.volcanoes.display=!displayConfigEditing.widget.volcanoes.display;">
                         Volcanoes
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
-                        [ngClass]="{'active': displayConfig.widget.natureEvents.display}" 
-                        (click)="displayConfig.widget.natureEvents.display=!displayConfig.widget.natureEvents.display;updateDisplayConfig();">
+                        [ngClass]="{'active': displayConfigEditing.widget.natureEvents.display}" 
+                        (click)="displayConfigEditing.widget.natureEvents.display=!displayConfigEditing.widget.natureEvents.display;">
                         Nature events
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
-                        [ngClass]="{'active': displayConfig.widget.earthQuakes.display}" 
-                        (click)="displayConfig.widget.earthQuakes.display=!displayConfig.widget.earthQuakes.display;updateDisplayConfig();">
+                        [ngClass]="{'active': displayConfigEditing.widget.earthQuakes.display}" 
+                        (click)="displayConfigEditing.widget.earthQuakes.display=!displayConfigEditing.widget.earthQuakes.display;">
                         Earthquakes
                     </button>
                     
@@ -2460,6 +2469,7 @@
             </div>
             <div class="w-100 d-flex align-items-center justify-content-end popup-footer px-2 mt-3 mb-1">
                 <button class="btn btn-sm btn-wirt" (click)="closeDialogPopup()">Close</button>
+                <button class="btn btn-sm btn-wirt" [disabled]="isWidgetConfigurationModified()" (click)="saveWidgetConfiguration()">Save</button>
             </div>
         </div>
 

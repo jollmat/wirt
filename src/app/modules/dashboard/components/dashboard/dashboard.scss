@@ -13,7 +13,7 @@ $bg-color-widget-title: #1e1c1c;
 
         display: flex;
         flex-direction: column;
-        height: 235px;
+        height: 228px;
         min-height: 0;
 
         &.collapsed {
@@ -55,13 +55,13 @@ $bg-color-widget-title: #1e1c1c;
         }
 
         .title {
-            padding: 10px 5px;
             margin: 0;
+            background-color: $bg-color-widget-title;
+            padding: 8px 5px;
             width: 100%;
             font-size: 16px;
             z-index: 1000;
-            background-color: $bg-color-widget-title;
-            height: 60px;
+            height: 45px;
         }
 
         table {
@@ -71,16 +71,17 @@ $bg-color-widget-title: #1e1c1c;
 }
 
 .sidebar {
-    width: calc(30px);
-    span {
-        &.view-type-button  {
-            font-size: 16px;
-            cursor: pointer;
-            opacity: 1;
-            &.active {
-                cursor: default;
-                opacity: .4;
-            }
+    width: calc(80px);
+    height: calc(100vh - 105px);
+    
+    .sidebar-button  {
+        width: 100%;
+        font-size: 14px;
+        cursor: pointer;
+        opacity: 1;
+        &.active {
+            cursor: default;
+            opacity: .4;
         }
     }
 }
@@ -95,7 +96,7 @@ $bg-color-widget-title: #1e1c1c;
 }
 
 .layout-container {
-    max-height: calc(100vh - 135px);
+    max-height: calc(100vh - 100px);
     overflow: auto;
 }
 
