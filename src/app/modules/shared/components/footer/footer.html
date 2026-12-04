@@ -1,16 +1,18 @@
 <div class="d-flex justify-content-between w-100">
     @if(userLocation && locationForecast && userCoords()) {
-        <div class="d-flex flex-column align-items-center justify-content-start gap-3 w-100">
-            <div class="d-flex flex-column align-items-center justify-content-start gap-2">
+        <div class="d-flex flex-column align-items-center justify-content-start gap-2 w-100">
+            <div class="d-flex flex-column align-items-center justify-content-start">
                 <span class="text-link" (click)="goToUserCoords()">{{userLocation.address.town}}</span>
-                <span>{{now | date: 'HH'}}<span class="blink-smooth mx-1">:</span>{{now | date: 'mm'}}</span>
             </div>
             
-            <div class="d-flex flex-column align-items-center justify-content-start gap-2 w-100">
+            <div class="d-flex flex-column align-items-center justify-content-start gap-1 w-100">
                 <span class="cursor-default fs-3" ngbTooltip="{{getWeatherDescription(locationForecast.current.weather_code)}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{ getWeatherIcon(locationForecast.current.weather_code,locationForecast.current.is_day) }}</span>
                 <span>{{locationForecast.current.temperature_2m}}ºC</span>
             </div>
-            
+
+            <div class="d-flex flex-column align-items-center justify-content-start pt-2">
+                <span class="btn btn-wirt">{{now | date: 'HH'}}<span class="blink-smooth mx-1">:</span>{{now | date: 'mm'}}</span>
+            </div>
         </div>
     }
 </div>
