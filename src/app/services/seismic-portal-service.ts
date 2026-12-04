@@ -1,4 +1,4 @@
-import { Injectable, NgZone, OnDestroy, inject } from '@angular/core';
+import { Injectable, NgZone, OnDestroy, inject, signal } from '@angular/core';
 import SockJS from 'sockjs-client';
 import { Observable, of, Subject, Subscription } from 'rxjs';
 import { CommonEventInterface } from '../model/common/interfaces/common-event.interface';
@@ -39,6 +39,7 @@ export interface SeismicPortalEvent {
 export class SeismicPortalService implements OnDestroy {
 
   STORED_SEISMIC_PORTAL_EVENTS_KEY = 'WIRT_STORED_SEISMIC_PORTAL_EVENTS_KEY';
+  maxStoredEvents = signal(1000);
 
   private zone = inject(NgZone);
   private socket: WebSocket | null = null;
@@ -113,7 +114,7 @@ export class SeismicPortalService implements OnDestroy {
         _events.push(e);
         _events = [...new Set(_events.sort((a,b) => {
           return a.data.properties.lastupdate>b.data.properties.lastupdate ? 1 : -1;
-        }).slice(0, 1000))];
+        }).slice(0, this.maxStoredEvents()))];
         localStorage.setItem(this.STORED_SEISMIC_PORTAL_EVENTS_KEY, JSON.stringify(_events));
         console.log(`${_events.length} Stored seismic portal events (size:`, (new Blob([JSON.stringify(_events)]).size / 1024).toFixed(2), 'KB)');
       }
@@ -140,7 +141,7 @@ export class SeismicPortalService implements OnDestroy {
         return _event;
       }).sort((a,b) => {
         return a.data.properties.lastupdate>b.data.properties.lastupdate ? 1 : -1;
-      }).slice(0, 1000);
+      }).slice(0, this.maxStoredEvents());
     }
     return of(events);
   }
