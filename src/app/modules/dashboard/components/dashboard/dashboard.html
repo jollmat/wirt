@@ -172,9 +172,13 @@
                                         <td class="wrap-100px" *appDevice="'desktop'; deviceInfo: deviceInfo"><span ngbTooltip="{{recentEvent.category}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{recentEvent.category}}</span></td>
                                         }
                                         <td class="wrap-200px">
-                                            <a [href]="sanitizeUrl(recentEvent.link)" target="_blank">
+                                            @if (recentEvent.link) {
+                                                <a [href]="sanitizeUrl(recentEvent.link)" target="_blank">
+                                                    <span [ngbTooltip]="recentCommonEventTitleDescTemplate" [tooltipContext]="{title: recentEvent.title, description: recentEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top" [innerHTML]="sanitizeHtml(recentEvent.title)"></span>
+                                                </a>
+                                            }@else {
                                                 <span [ngbTooltip]="recentCommonEventTitleDescTemplate" [tooltipContext]="{title: recentEvent.title, description: recentEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top" [innerHTML]="sanitizeHtml(recentEvent.title)"></span>
-                                            </a>
+                                            }
                                             <ng-template let-title="title" let-description="description" #recentCommonEventTitleDescTemplate>
                                                 <div class="w-100 d-flex flex-column">
                                                     <h6>{{title}}</h6>

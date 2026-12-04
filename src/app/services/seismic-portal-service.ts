@@ -116,7 +116,7 @@ export class SeismicPortalService implements OnDestroy {
           return a.data.properties.lastupdate>b.data.properties.lastupdate ? 1 : -1;
         }).slice(0, this.maxStoredEvents()))];
         localStorage.setItem(this.STORED_SEISMIC_PORTAL_EVENTS_KEY, JSON.stringify(_events));
-        console.log(`${_events.length} Stored seismic portal events (size:`, (new Blob([JSON.stringify(_events)]).size / 1024).toFixed(2), 'KB)');
+        console.log(`${_events.length} Stored seismic portal events (size:`, (new Blob([JSON.stringify(_events)]).size / 1024).toFixed(2), 'KB)', {_events});
       }
     });
   }
