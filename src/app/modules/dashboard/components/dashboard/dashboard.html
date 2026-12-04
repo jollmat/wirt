@@ -39,7 +39,7 @@
                             }
                              Recent events
                             @if (filteredRecentEvents) {
-                                <span class="badge ms-2">{{filteredRecentEvents.length}}</span>
+                                <span class="badge ms-2">{{filteredRecentEvents?.length}}</span>
                             }
                         </div>
                         <div class="d-flex align-items-center gap-1">
@@ -303,7 +303,7 @@
                             <tbody>
                                 @for (nearEvent of filteredNearEvents; track $index) {
                                     <tr [ngClass]="{
-                                        'urgent': isWithinTime(nearEvent.time, withinTimeHours) && isWithinRadius(nearEvent.lat, nearEvent.lon), 
+                                        'urgent': nearEvent.type!=='weather-forecast' && isWithinTime(nearEvent.time, withinTimeHours) && isWithinRadius(nearEvent.lat, nearEvent.lon), 
                                         'today-event': isToday(nearEvent.time)
                                         }">
                                         <td class="ps-2 text-center">
@@ -839,7 +839,7 @@
                                     @for (cityAlertLiveIncident of filteredCityAlertLiveIncidents; track $index) {
                                         <tr [ngClass]="{'urgent': isWithinTime(cityAlertLiveIncident.time, withinTimeHours) && isWithinRadius(cityAlertLiveIncident.lat, cityAlertLiveIncident.lon), 'today-event': isToday(cityAlertLiveIncident.time)}">
                                             <td class="nowrap text-center">
-                                                <span [ngClass]="{'blink-slow': isWithinTime(cityAlertLiveIncident.time, withinTimeHours)}">
+                                                <span [ngClass]="{'blink-slow': cityAlertLiveIncident.time && isWithinTime(cityAlertLiveIncident.time, withinTimeHours)}">
                                                     @if(isToday(cityAlertLiveIncident.time)) {
                                                     {{cityAlertLiveIncident.time | date: 'HH:mm'}} h.
                                                     }@else {

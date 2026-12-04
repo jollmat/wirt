@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { forkJoin, map, Observable } from 'rxjs';
 import { FootballResponse, MatchEvent, MatchEventWithCompetition, Team } from '../model/espn-football/espn-football-matches.interface';
-import { CompetitionNews, EspnNewsResponse } from '../model/espn-football/espn-football-news.interface';
+import { CompetitionNews, EspnArticle, EspnNewsResponse } from '../model/espn-football/espn-football-news.interface';
 import { CommonEventInterface } from '../model/common/interfaces/common-event.interface';
 
 @Injectable({
@@ -78,7 +78,7 @@ export class FootballDataService {
     return forkJoin(requests);
   }
 
-  static toCommonEvent(footballData: MatchEventWithCompetition): CommonEventInterface {
+  static toCompetitionCommonEvent(footballData: MatchEventWithCompetition): CommonEventInterface {
     return {
       id: footballData.id,
       title: FootballDataService.getMatchTitle(footballData),
@@ -91,6 +91,22 @@ export class FootballDataService {
       origin: 'ESPN Soccer data',
       originIconId: 'football-data',
       link: footballData.links && footballData.links.length>0 ? footballData.links[0].href : 'https://www.espn.com/'
+    };
+  }
+
+  static toNewsCommonEvent(newsData: EspnArticle): CommonEventInterface {
+    return {
+      id: newsData.id,
+      title: newsData.headline,
+      description: newsData.description || '',
+      lat: 0,
+      lon: 0,
+      dist: 0,
+      type: 'football-news',
+      time: newsData.lastModified ? new Date(newsData.lastModified) : new Date(),
+      origin: 'ESPN Soccer news',
+      originIconId: 'football-news',
+      link: newsData.links && newsData.links.web ? newsData.links.web.href : 'https://www.espn.com/'
     };
   }
 
