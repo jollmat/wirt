@@ -39,7 +39,7 @@
                             }
                              Recent events
                             @if (filteredRecentEvents) {
-                                <span class="badge ms-2">{{filteredRecentEvents?.length}}</span>
+                                <span class="badge ms-2">{{filteredRecentEvents.length}}</span>
                             }
                         </div>
                         <div class="d-flex align-items-center gap-1">
@@ -165,8 +165,14 @@
                                         }
                                         <td class="wrap-200px">
                                             <a [href]="sanitizeUrl(recentEvent.link)" target="_blank">
-                                            <span ngbTooltip="{{recentEvent.title}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top" [innerHTML]="sanitizeHtml(recentEvent.title)"></span>
+                                                <span [ngbTooltip]="recentCommonEventTitleDescTemplate" [tooltipContext]="{title: recentEvent.title, description: recentEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top" [innerHTML]="sanitizeHtml(recentEvent.title)"></span>
                                             </a>
+                                            <ng-template let-title="title" let-description="description" #recentCommonEventTitleDescTemplate>
+                                                <div class="w-100 d-flex flex-column">
+                                                    <h6>{{title}}</h6>
+                                                    <p>{{description}}</p>
+                                                </div>
+                                            </ng-template>
                                         </td>
                                         @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
                                         <td *appDevice="'desktop'; deviceInfo: deviceInfo" class="wrap-150px"><span ngbTooltip="{{recentEvent.description}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{recentEvent.description}}</span></td>
@@ -329,8 +335,14 @@
                                         }
                                         <td class="wrap-200px">
                                             <a [href]="sanitizeUrl(nearEvent.link)" target="_blank">
-                                            <span ngbTooltip="{{nearEvent.title}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{nearEvent.title}}</span>
+                                                <span [ngbTooltip]="nearCommonEventTitleDescTemplate" [tooltipContext]="{title: nearEvent.title, description: nearEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top" [innerHTML]="sanitizeHtml(nearEvent.title)"></span>
                                             </a>
+                                            <ng-template let-title="title" let-description="description" #nearCommonEventTitleDescTemplate>
+                                                <div class="w-100 d-flex flex-column">
+                                                    <h6>{{title}}</h6>
+                                                    <p>{{description}}</p>
+                                                </div>
+                                            </ng-template>
                                         </td>
                                         @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
                                         <td class="wrap-150px" *appDevice="'desktop'; deviceInfo: deviceInfo"><span ngbTooltip="{{nearEvent.description}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{nearEvent.description}}</span></td>
