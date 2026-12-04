@@ -25,7 +25,7 @@ export class AppConfigService {
 
     const storedDisplayConfig: string | null = localStorage.getItem(this.STORED_APP_DISPLAY_CONFIG_SERVICE_KEY);
     if (storedDisplayConfig) {
-      console.log('Stored display config size:', (new Blob([storedDisplayConfig]).size / 1024).toFixed(2), 'KB');
+      console.log('Stored display config (size:', (new Blob([storedDisplayConfig]).size / 1024).toFixed(2), 'KB)');
       this.displayConfig$.next(JSON.parse(storedDisplayConfig) as DisplayConfigInterface);
     } else {
       this.loadDefaults();

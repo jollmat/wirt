@@ -124,7 +124,7 @@ export class SeismicPortalService implements OnDestroy {
     let events:  SeismicPortalEvent[] = [];
     if (eventsStr) {
       events = JSON.parse(eventsStr) as SeismicPortalEvent[];
-      console.log('Stored seismis portal events size:', (new Blob([eventsStr]).size / 1024).toFixed(2), 'KB');
+      console.log(`${events.length} Stored seismic portal events (size:`, (new Blob([eventsStr]).size / 1024).toFixed(2), 'KB)');
       const hasDuplicates = events.length !== new Set(events).size;
       if (hasDuplicates) {
         events = [...new Set(events)];
