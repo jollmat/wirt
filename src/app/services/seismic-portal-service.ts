@@ -111,18 +111,20 @@ export class SeismicPortalService implements OnDestroy {
     this.storeEventSubscription = this.getStoredEvents().subscribe({
       next: (_events) => {
         _events.push(e);
-        _events = [...new Set(_events)];
+        _events = [...new Set(_events.sort((a,b) => {
+          return a.data.properties.lastupdate>b.data.properties.lastupdate ? 1 : -1;
+        }).slice(0, 1000))];
         localStorage.setItem(this.STORED_SEISMIC_PORTAL_EVENTS_KEY, JSON.stringify(_events));
       }
     });
   }
 
   getStoredEvents(): Observable<SeismicPortalEvent[]> {
-
     const eventsStr = localStorage.getItem(this.STORED_SEISMIC_PORTAL_EVENTS_KEY);
     let events:  SeismicPortalEvent[] = [];
     if (eventsStr) {
       events = JSON.parse(eventsStr) as SeismicPortalEvent[];
+      console.log('Stored seismis portal events size:', (new Blob([eventsStr]).size / 1024).toFixed(2), 'KB');
       const hasDuplicates = events.length !== new Set(events).size;
       if (hasDuplicates) {
         events = [...new Set(events)];
@@ -138,7 +140,7 @@ export class SeismicPortalService implements OnDestroy {
         return _event;
       }).sort((a,b) => {
         return a.data.properties.lastupdate>b.data.properties.lastupdate ? 1 : -1;
-      });
+      }).slice(0, 1000);
     }
     return of(events);
   }
