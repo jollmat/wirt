@@ -37,42 +37,8 @@ import { Dialog } from '@angular/cdk/dialog';
 import { FootballDataService } from '../../../../services/football-data-service';
 import { MatchEventWithCompetition } from '../../../../model/espn-football/espn-football-matches.interface';
 import { CompetitionNews, EspnArticle } from '../../../../model/espn-football/espn-football-news.interface';
-
-export const WidgetWidthClasses = [
-  'w-50',
-  'w-100',
-] as const;
-
-export type WidgetWidthClassType = typeof WidgetWidthClasses[number];
-export interface WidgetDisplayConfig { 
-  display: boolean; 
-  widthClass: string; 
-  collapsed: boolean; 
-  soundAlert: {enabled: boolean, speaking: boolean},
-  realTime: boolean,
-  realTimeOnly: boolean,
-  paused: boolean
-};
-export interface WidgetsDisplayConfig {
-  nearEvents: WidgetDisplayConfig,
-  recentEvents: WidgetDisplayConfig,
-  earthQuakes: WidgetDisplayConfig,
-  natureEvents: WidgetDisplayConfig,
-  alertsLive: WidgetDisplayConfig,
-  cityAlertLiveIncidents: WidgetDisplayConfig,
-  seismicPortalEvents: WidgetDisplayConfig,
-  whoDiseaseNews: WidgetDisplayConfig,
-  gNews: WidgetDisplayConfig,
-  volcanoes: WidgetDisplayConfig,
-  apiStatus: WidgetDisplayConfig,
-  openMeteoLocations: WidgetDisplayConfig,
-  footballDataLive: WidgetDisplayConfig,
-  footballDataNews: WidgetDisplayConfig,
-
-  alertsLiveType: string,
-  cityAlertLiveCategory: string,
-  cityAlertLiveType: string
-}
+import { DisplayConfigInterface, WidgetDisplayConfig, WidgetsDisplayConfig, WidgetWidthClasses, WidgetWidthClassType } from '../../../../model/display-config/display-config.interface';
+import { AppConfigService } from '../../../../services/app-config-service';
 
 export interface DeviceInfo {
   isTablet: boolean,
@@ -116,6 +82,7 @@ export class Dashboard implements OnInit, OnDestroy {
   OpenMeteoService = OpenMeteoService;
   FootballDataService = FootballDataService;
 
+  private appConfigService = inject(AppConfigService);
   private leafletMapsService = inject(LeafletMapService);
   private earthquakeUsgsService = inject(EarthquakeUsgsService);
   private nasaEonetService = inject(NasaEonetService);
@@ -196,24 +163,7 @@ export class Dashboard implements OnInit, OnDestroy {
   footballDataNewsSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'lastModified', dir:'DESC'};
 
   /* Map & Widgets display config */
-  displayConfig: {
-    widget: WidgetsDisplayConfig,
-    map: {
-      earhQuakes: boolean,
-      natureEvents: boolean,
-      alertsLive: boolean,
-      cityAlertLiveIncidents: boolean,
-      seismicPortalEvents: boolean,
-      volcanoes: boolean,
-      openMeteoLocations: boolean
-    }, 
-    detail: {
-      apiStatus?: ApiServiceStatus,
-      openMeteo?: {location: OpenMeteoLocation, forecast: WeatherResponse, openStreetmapLocation?: NominatimResponse, openStreetmapLocationPath?: string},
-      footballDataLive?: MatchEventWithCompetition,
-      footballDataNews?: EspnArticle
-    }
-  } = {
+  displayConfig!: DisplayConfigInterface;/* = {
     widget: {
       nearEvents: {
         display: true,
@@ -359,7 +309,7 @@ export class Dashboard implements OnInit, OnDestroy {
       openMeteo: undefined,
       footballDataLive: undefined
     }
-  };
+  };*/
   locations: MapLocation[] = [];
 
   maximizedWidgetId?: string;
@@ -539,7 +489,11 @@ export class Dashboard implements OnInit, OnDestroy {
     }
   }
 
-  udateWidgetWidth(widgetId: string, widgetDisplayConf: WidgetDisplayConfig, widthClass: WidgetWidthClassType) {
+  updateDisplayConfig() {
+    this.appConfigService.storeDisplayConfig(this.displayConfig);
+  }
+
+  updateWidgetWidth(widgetId: string, widgetDisplayConf: WidgetDisplayConfig, widthClass: WidgetWidthClassType) {
     widgetDisplayConf.widthClass = widthClass;
     switch(widgetId) {
       case 'nearEvents':
@@ -573,6 +527,7 @@ export class Dashboard implements OnInit, OnDestroy {
         this.displayConfig.widget.volcanoes = widgetDisplayConf;
         break;
     }
+    this.updateDisplayConfig();
   }
 
   sanitizeHtml(html: string): string {
@@ -765,155 +720,157 @@ export class Dashboard implements OnInit, OnDestroy {
   requestData1m() {
 
     this.resetErrors1m();
-    
-    if (this.displayConfig.widget.earthQuakes.display && !this.displayConfig.widget.earthQuakes.paused && ((!this.realTimeMode() && !this.displayConfig.widget.earthQuakes.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.earthQuakes.realTime))) {
-      this.earthQuakeUsgsSubscription = this.earthquakeUsgsService.getEarthQuakes(this.dateFrom, this.dateTo).subscribe({
-        next: (_earthquakesLast24h) => {
-          this.displayConfig.widget.earthQuakes.display = true;
-          this.earthQuakes = _earthquakesLast24h.sort((a,b) => a.properties.time>b.properties.time? -1 : 1);
-        },
-        error: (_error) => {
-          this.earthQuakesError = _error.error.error;
-          this.displayConfig.widget.earthQuakes.display = false;
-        }
-      });
-    }
 
-    if (this.displayConfig.widget.natureEvents.display && !this.displayConfig.widget.natureEvents.paused && ((!this.realTimeMode() && !this.displayConfig.widget.natureEvents.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.natureEvents.realTime))) {
-      this.nasaEonetSubscription = this.nasaEonetService.getNaturalEvents(this.dateFrom, this.dateTo).subscribe({
-        next: (_naturalEvents) => {
-          this.displayConfig.widget.natureEvents.display = true;
-          this.natureEvents = [];
-          _naturalEvents.forEach((_naturalEvent) => {
-            _naturalEvent.geometry.forEach((_naturalEventItem) => {
-              _naturalEventItem.title = _naturalEvent.title;
-              _naturalEventItem.description = _naturalEvent.description || (`${_naturalEventItem.magnitudeValue} ${_naturalEventItem.magnitudeUnit}`);
-              _naturalEventItem.url = _naturalEvent.link;
-              _naturalEventItem.type = _naturalEvent.categories.map(category => category.title).join(", ");
-              this.natureEvents.push(_naturalEventItem);
+    if (this.displayConfig) {
+      if (this.displayConfig.widget.earthQuakes.display && !this.displayConfig.widget.earthQuakes.paused && ((!this.realTimeMode() && !this.displayConfig.widget.earthQuakes.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.earthQuakes.realTime))) {
+        this.earthQuakeUsgsSubscription = this.earthquakeUsgsService.getEarthQuakes(this.dateFrom, this.dateTo).subscribe({
+          next: (_earthquakesLast24h) => {
+            this.displayConfig.widget.earthQuakes.display = true;
+            this.earthQuakes = _earthquakesLast24h.sort((a,b) => a.properties.time>b.properties.time? -1 : 1);
+          },
+          error: (_error) => {
+            this.earthQuakesError = _error.error.error;
+            this.displayConfig.widget.earthQuakes.display = false;
+          }
+        });
+      }
+
+      if (this.displayConfig.widget.natureEvents.display && !this.displayConfig.widget.natureEvents.paused && ((!this.realTimeMode() && !this.displayConfig.widget.natureEvents.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.natureEvents.realTime))) {
+        this.nasaEonetSubscription = this.nasaEonetService.getNaturalEvents(this.dateFrom, this.dateTo).subscribe({
+          next: (_naturalEvents) => {
+            this.displayConfig.widget.natureEvents.display = true;
+            this.natureEvents = [];
+            _naturalEvents.forEach((_naturalEvent) => {
+              _naturalEvent.geometry.forEach((_naturalEventItem) => {
+                _naturalEventItem.title = _naturalEvent.title;
+                _naturalEventItem.description = _naturalEvent.description || (`${_naturalEventItem.magnitudeValue} ${_naturalEventItem.magnitudeUnit}`);
+                _naturalEventItem.url = _naturalEvent.link;
+                _naturalEventItem.type = _naturalEvent.categories.map(category => category.title).join(", ");
+                this.natureEvents.push(_naturalEventItem);
+              });
             });
-          });
-          this.natureEvents.sort((a,b) => {
-            const aDate = new Date(a.date);
-            const bDate = new Date(b.date)
-            return (aDate && bDate && aDate.getTime()>bDate.getTime()) ? -1 : 1;
-          });
-        },
-        error: (_error) => {
-          this.natureEventsError = _error.error.error;
-          this.displayConfig.widget.natureEvents.display = false;
-        }
-      });
-    }
-
-    if (this.displayConfig.widget.alertsLive.display && !this.displayConfig.widget.alertsLive.paused && ((!this.realTimeMode() && !this.displayConfig.widget.alertsLive.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.alertsLive.realTime))) {
-      this.alertsLiveSubscription = this.alertsLiveService.getAlertsLiveEvents(this.dateFrom, this.dateTo).subscribe({
-        next: (_alertsLiveEvents) => {
-          this.displayConfig.widget.alertsLive.display = true;
-          // Categories filter
-          function getUniqueTypes(
-            events: AlertsLiveEventInterface[]
-          ): string[] {
-            return [...new Set(events.map(event => event.type))].sort((a,b) => a>b?1:-1);
-          }
-          this.alertsLiveTypes = getUniqueTypes(_alertsLiveEvents);
-          this.alertsLiveTypes.unshift('all');
-          this.alertsLiveEvents = _alertsLiveEvents.sort((a,b) => a.last_seen>b.last_seen? -1 : 1);
-        },
-        error: (_error) => {
-          this.alertsLiveError = _error.error.error;
-          this.alertsLiveEvents = this.alertsLiveService.getStoredAlertLiveEvents();
-          this.displayConfig.widget.alertsLive.display = false;
-        }
-      });
-    }
-
-    if (this.displayConfig.widget.cityAlertLiveIncidents.display && !this.displayConfig.widget.cityAlertLiveIncidents.paused && ((!this.realTimeMode() && !this.displayConfig.widget.cityAlertLiveIncidents.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.cityAlertLiveIncidents.realTime))){
-      this.cityAlertLiveSubscription = this.cityAlertLiveService.getCityAlertIncidents(this.dateFrom, this.dateTo).subscribe({
-        next: (_cityAlertLiveIncidents) => {
-          this.displayConfig.widget.cityAlertLiveIncidents.display = true;
-          function getUniqueCategories(
-            incidents: CityAlertIncidentInterface[]
-          ): string[] {
-            return [...new Set(incidents.map(incident => incident.category))].sort((a,b) => a>b?1:-1);
-          }
-          this.cityAlertLiveCategories = getUniqueCategories(_cityAlertLiveIncidents);
-          this.cityAlertLiveCategories.unshift('all');
-          function getUniqueTypes(
-            incidents: CityAlertIncidentInterface[]
-          ): string[] {
-            return [...new Set(incidents.map(incident => incident.type))].sort((a,b) => a>b?1:-1);
-          }
-          this.cityAlertLiveTypes = getUniqueTypes(_cityAlertLiveIncidents);
-          this.cityAlertLiveTypes.unshift('all');
-          this.cityAlertLiveIncidents = _cityAlertLiveIncidents.sort((a,b) => a.time>b.time? -1 : 1);
-        },
-        error: (_error) => {
-          this.cityAlertLiveError = _error.error.error;
-          this.displayConfig.widget.cityAlertLiveIncidents.display = false;
-        }
-      });
-    }
-
-    if (this.displayConfig.widget.whoDiseaseNews.display && !this.displayConfig.widget.whoDiseaseNews.paused && ((!this.realTimeMode() && !this.displayConfig.widget.whoDiseaseNews.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.whoDiseaseNews.realTime))){
-      this.whoDiseaseNewsSubscription = this.whoDiseaseNewsService.getWhoDiseaseNews(this.dateFrom, this.dateTo).subscribe({
-        next: (_whoDiseaseNews) => {
-          this.displayConfig.widget.whoDiseaseNews.display = true;
-          this.whoDiseaseNews = _whoDiseaseNews;
-        }, 
-        error: (_error) => {
-          this.whoDiseaseNewsError = _error.error.error;
-          this.displayConfig.widget.whoDiseaseNews.display = false;
-        }
-      });
-    }
-
-    if (this.displayConfig.widget.gNews.display && !this.displayConfig.widget.gNews.paused && ((!this.realTimeMode() && !this.displayConfig.widget.gNews.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.gNews.realTime))){
-      this.gNewsServiceSubscription = this.gNewsService.obtenerNoticias().subscribe({
-        next: (_gNews) => {
-          this.displayConfig.widget.gNews.display = true;
-          this.gNews = _gNews.articles;
-        }, 
-        error: (_error) => {
-          this.gNewsError = _error.error.error;
-          this.displayConfig.widget.gNews.display = false;
-        }
-      });
-    }
-
-    if (this.displayConfig.widget.volcanoes.display && !this.displayConfig.widget.volcanoes.paused && ((!this.realTimeMode() && !this.displayConfig.widget.volcanoes.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.volcanoes.realTime))){
-      this.volcanoesServiceSubscription = this.volcanoesService.getVolcanoes().subscribe({
-        next: (_volcanosInfo) => {
-          this.displayConfig.widget.volcanoes.display = true;
-          this.volcanoesReports = [];
-          _volcanosInfo.forEach((_volcanoInfo) => {
-            _volcanoInfo.reports.forEach((_volcanoReport) => {
-              this.volcanoesReports.push(_volcanoReport);
+            this.natureEvents.sort((a,b) => {
+              const aDate = new Date(a.date);
+              const bDate = new Date(b.date)
+              return (aDate && bDate && aDate.getTime()>bDate.getTime()) ? -1 : 1;
             });
-          });
-        },
-        error: (_error) => {
-          this.volcanoesError = _error.error.error;
-          this.displayConfig.widget.volcanoes.display = false;
-        }
-      });
-    }
+          },
+          error: (_error) => {
+            this.natureEventsError = _error.error.error;
+            this.displayConfig.widget.natureEvents.display = false;
+          }
+        });
+      }
 
-    if (this.displayConfig.widget.apiStatus.display && !this.displayConfig.widget.apiStatus.paused && ((!this.realTimeMode() && !this.displayConfig.widget.apiStatus.realTimeOnly) || ((this.isToday(this.dateFrom) && this.isToday(this.dateTo)) || (this.realTimeMode() && this.displayConfig.widget.apiStatus.realTime)))){
-      this.apiStatusServiceSubscription = this.apiStatusService.getApis().subscribe({
-        next: (_apiStatus) => {
-          this.displayConfig.widget.apiStatus.display = true;
-          this.apiStatus = _apiStatus;
-        },
-        error: (_error) => {
-          this.apiStatusError = _error.error.error;
-          this.displayConfig.widget.apiStatus.display = false;
-        }
-      });
-    }
+      if (this.displayConfig.widget.alertsLive.display && !this.displayConfig.widget.alertsLive.paused && ((!this.realTimeMode() && !this.displayConfig.widget.alertsLive.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.alertsLive.realTime))) {
+        this.alertsLiveSubscription = this.alertsLiveService.getAlertsLiveEvents(this.dateFrom, this.dateTo).subscribe({
+          next: (_alertsLiveEvents) => {
+            this.displayConfig.widget.alertsLive.display = true;
+            // Categories filter
+            function getUniqueTypes(
+              events: AlertsLiveEventInterface[]
+            ): string[] {
+              return [...new Set(events.map(event => event.type))].sort((a,b) => a>b?1:-1);
+            }
+            this.alertsLiveTypes = getUniqueTypes(_alertsLiveEvents);
+            this.alertsLiveTypes.unshift('all');
+            this.alertsLiveEvents = _alertsLiveEvents.sort((a,b) => a.last_seen>b.last_seen? -1 : 1);
+          },
+          error: (_error) => {
+            this.alertsLiveError = _error.error.error;
+            this.alertsLiveEvents = this.alertsLiveService.getStoredAlertLiveEvents();
+            this.displayConfig.widget.alertsLive.display = false;
+          }
+        });
+      }
 
-    if (this.displayConfig.widget.openMeteoLocations.display && !this.displayConfig.widget.openMeteoLocations.paused && ((!this.realTimeMode() && !this.displayConfig.widget.openMeteoLocations.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.openMeteoLocations.realTime))){
-      this.requestOpenMeteo();
+      if (this.displayConfig.widget.cityAlertLiveIncidents.display && !this.displayConfig.widget.cityAlertLiveIncidents.paused && ((!this.realTimeMode() && !this.displayConfig.widget.cityAlertLiveIncidents.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.cityAlertLiveIncidents.realTime))){
+        this.cityAlertLiveSubscription = this.cityAlertLiveService.getCityAlertIncidents(this.dateFrom, this.dateTo).subscribe({
+          next: (_cityAlertLiveIncidents) => {
+            this.displayConfig.widget.cityAlertLiveIncidents.display = true;
+            function getUniqueCategories(
+              incidents: CityAlertIncidentInterface[]
+            ): string[] {
+              return [...new Set(incidents.map(incident => incident.category))].sort((a,b) => a>b?1:-1);
+            }
+            this.cityAlertLiveCategories = getUniqueCategories(_cityAlertLiveIncidents);
+            this.cityAlertLiveCategories.unshift('all');
+            function getUniqueTypes(
+              incidents: CityAlertIncidentInterface[]
+            ): string[] {
+              return [...new Set(incidents.map(incident => incident.type))].sort((a,b) => a>b?1:-1);
+            }
+            this.cityAlertLiveTypes = getUniqueTypes(_cityAlertLiveIncidents);
+            this.cityAlertLiveTypes.unshift('all');
+            this.cityAlertLiveIncidents = _cityAlertLiveIncidents.sort((a,b) => a.time>b.time? -1 : 1);
+          },
+          error: (_error) => {
+            this.cityAlertLiveError = _error.error.error;
+            this.displayConfig.widget.cityAlertLiveIncidents.display = false;
+          }
+        });
+      }
+
+      if (this.displayConfig.widget.whoDiseaseNews.display && !this.displayConfig.widget.whoDiseaseNews.paused && ((!this.realTimeMode() && !this.displayConfig.widget.whoDiseaseNews.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.whoDiseaseNews.realTime))){
+        this.whoDiseaseNewsSubscription = this.whoDiseaseNewsService.getWhoDiseaseNews(this.dateFrom, this.dateTo).subscribe({
+          next: (_whoDiseaseNews) => {
+            this.displayConfig.widget.whoDiseaseNews.display = true;
+            this.whoDiseaseNews = _whoDiseaseNews;
+          }, 
+          error: (_error) => {
+            this.whoDiseaseNewsError = _error.error.error;
+            this.displayConfig.widget.whoDiseaseNews.display = false;
+          }
+        });
+      }
+
+      if (this.displayConfig.widget.gNews.display && !this.displayConfig.widget.gNews.paused && ((!this.realTimeMode() && !this.displayConfig.widget.gNews.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.gNews.realTime))){
+        this.gNewsServiceSubscription = this.gNewsService.obtenerNoticias().subscribe({
+          next: (_gNews) => {
+            this.displayConfig.widget.gNews.display = true;
+            this.gNews = _gNews.articles;
+          }, 
+          error: (_error) => {
+            this.gNewsError = _error.error.error;
+            this.displayConfig.widget.gNews.display = false;
+          }
+        });
+      }
+
+      if (this.displayConfig.widget.volcanoes.display && !this.displayConfig.widget.volcanoes.paused && ((!this.realTimeMode() && !this.displayConfig.widget.volcanoes.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.volcanoes.realTime))){
+        this.volcanoesServiceSubscription = this.volcanoesService.getVolcanoes().subscribe({
+          next: (_volcanosInfo) => {
+            this.displayConfig.widget.volcanoes.display = true;
+            this.volcanoesReports = [];
+            _volcanosInfo.forEach((_volcanoInfo) => {
+              _volcanoInfo.reports.forEach((_volcanoReport) => {
+                this.volcanoesReports.push(_volcanoReport);
+              });
+            });
+          },
+          error: (_error) => {
+            this.volcanoesError = _error.error.error;
+            this.displayConfig.widget.volcanoes.display = false;
+          }
+        });
+      }
+
+      if (this.displayConfig.widget.apiStatus.display && !this.displayConfig.widget.apiStatus.paused && ((!this.realTimeMode() && !this.displayConfig.widget.apiStatus.realTimeOnly) || ((this.isToday(this.dateFrom) && this.isToday(this.dateTo)) || (this.realTimeMode() && this.displayConfig.widget.apiStatus.realTime)))){
+        this.apiStatusServiceSubscription = this.apiStatusService.getApis().subscribe({
+          next: (_apiStatus) => {
+            this.displayConfig.widget.apiStatus.display = true;
+            this.apiStatus = _apiStatus;
+          },
+          error: (_error) => {
+            this.apiStatusError = _error.error.error;
+            this.displayConfig.widget.apiStatus.display = false;
+          }
+        });
+      }
+
+      if (this.displayConfig.widget.openMeteoLocations.display && !this.displayConfig.widget.openMeteoLocations.paused && ((!this.realTimeMode() && !this.displayConfig.widget.openMeteoLocations.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.openMeteoLocations.realTime))){
+        this.requestOpenMeteo();
+      }
     }
     
   }
@@ -2091,10 +2048,6 @@ export class Dashboard implements OnInit, OnDestroy {
     });
   }
 
-  updateDisplayConfig(widgetsDisplayConfig: WidgetsDisplayConfig) {
-    console.log('updateDisplayConfig()', widgetsDisplayConfig);
-  }
-
   viewMoreInfo(widgetId: string, itemRef: unknown, templateElement?: TemplateRef<unknown>) {
     switch(widgetId) {
       case 'apiStatus':
@@ -2161,6 +2114,12 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+
+    this.appConfigService.displayConfig$.subscribe((_displayConfig) => {
+      if (_displayConfig) {
+        this.displayConfig = _displayConfig;
+      }
+    });
 
     window.speechSynthesis.addEventListener(
       'voiceschanged',

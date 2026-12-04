@@ -1,3 +1,4 @@
+@if(displayConfig) {
 <div class="d-flex flex-column w-100 min-vh-100">
     @if(true) {
     <div class="sticky-header w-100">
@@ -1997,7 +1998,7 @@
     @if(!deviceInfo.isMobile && maximizedWidgetId!==widgetId){
         <div class="btn-group wirt-btn-group">
             @for (item of widgetWidthClasses; track $index) {
-            <button [ngClass]="{'active': widgetConfig.widthClass===item}" (click)="udateWidgetWidth(widgetId, widgetConfig, item)" type="button" class="btn cursor-pointer">
+            <button [ngClass]="{'active': widgetConfig.widthClass===item}" (click)="updateWidgetWidth(widgetId, widgetConfig, item)" type="button" class="btn cursor-pointer">
                 {{item.replace('w-','')}}%
             </button>
             }
@@ -2009,7 +2010,7 @@
     }
     <i class="far me-2 cursor-pointer" 
     ngbTooltip="{{widgetConfig.paused?'Paused':'Pause'}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top"
-    (click)="widgetConfig.paused=!widgetConfig.paused" 
+    (click)="widgetConfig.paused=!widgetConfig.paused;updateDisplayConfig()" 
     [ngClass]="{'fa-circle-pause': !widgetConfig.paused, 'fa-circle-play blink-smooth': widgetConfig.paused}">
     </i>
 </ng-template>
@@ -2391,55 +2392,55 @@
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
                         [ngClass]="{'active': displayConfig.widget.seismicPortalEvents.display}" 
-                        (click)="displayConfig.widget.seismicPortalEvents.display=!displayConfig.widget.seismicPortalEvents.display;">
+                        (click)="displayConfig.widget.seismicPortalEvents.display=!displayConfig.widget.seismicPortalEvents.display;updateDisplayConfig();">
                         Seismic Portal events
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
                         [ngClass]="{'active': displayConfig.widget.cityAlertLiveIncidents.display}" 
-                        (click)="displayConfig.widget.cityAlertLiveIncidents.display=!displayConfig.widget.cityAlertLiveIncidents.display;">
+                        (click)="displayConfig.widget.cityAlertLiveIncidents.display=!displayConfig.widget.cityAlertLiveIncidents.display;updateDisplayConfig();">
                         City Alert Live incidents
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
                         [ngClass]="{'active': displayConfig.widget.footballDataLive.display}" 
-                        (click)="displayConfig.widget.footballDataLive.display=!displayConfig.widget.footballDataLive.display;">
+                        (click)="displayConfig.widget.footballDataLive.display=!displayConfig.widget.footballDataLive.display;updateDisplayConfig();">
                         ESPN Football matches data
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
                         [ngClass]="{'active': displayConfig.widget.footballDataNews.display}" 
-                        (click)="displayConfig.widget.footballDataNews.display=!displayConfig.widget.footballDataNews.display;">
+                        (click)="displayConfig.widget.footballDataNews.display=!displayConfig.widget.footballDataNews.display;updateDisplayConfig();">
                         ESPN Football news
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
                         [ngClass]="{'active': displayConfig.widget.openMeteoLocations.display}" 
-                        (click)="displayConfig.widget.openMeteoLocations.display=!displayConfig.widget.openMeteoLocations.display;">
+                        (click)="displayConfig.widget.openMeteoLocations.display=!displayConfig.widget.openMeteoLocations.display;updateDisplayConfig();">
                         Open Meteo
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
                         [ngClass]="{'active': displayConfig.widget.apiStatus.display}" 
-                        (click)="displayConfig.widget.apiStatus.display=!displayConfig.widget.apiStatus.display;">
+                        (click)="displayConfig.widget.apiStatus.display=!displayConfig.widget.apiStatus.display;updateDisplayConfig();">
                         API Status
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
                         [ngClass]="{'active': displayConfig.widget.volcanoes.display}" 
-                        (click)="displayConfig.widget.volcanoes.display=!displayConfig.widget.volcanoes.display;">
+                        (click)="displayConfig.widget.volcanoes.display=!displayConfig.widget.volcanoes.display;updateDisplayConfig();">
                         Volcanoes
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
                         [ngClass]="{'active': displayConfig.widget.natureEvents.display}" 
-                        (click)="displayConfig.widget.natureEvents.display=!displayConfig.widget.natureEvents.display;">
+                        (click)="displayConfig.widget.natureEvents.display=!displayConfig.widget.natureEvents.display;updateDisplayConfig();">
                         Nature events
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
                         [ngClass]="{'active': displayConfig.widget.earthQuakes.display}" 
-                        (click)="displayConfig.widget.earthQuakes.display=!displayConfig.widget.earthQuakes.display;">
+                        (click)="displayConfig.widget.earthQuakes.display=!displayConfig.widget.earthQuakes.display;updateDisplayConfig();">
                         Earthquakes
                     </button>
                     
@@ -2451,3 +2452,4 @@
         </div>
 
 </ng-template>
+}
