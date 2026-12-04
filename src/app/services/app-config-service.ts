@@ -68,7 +68,7 @@ export class AppConfigService {
           collapsed: false,
           realTime: false,
           realTimeOnly: false,
-          paused: true,
+          paused: false,
           soundAlert: {enabled: false, speaking: false}
         },
         natureEvents: {
@@ -77,7 +77,7 @@ export class AppConfigService {
           collapsed: false,
           realTime: true,
           realTimeOnly: false,
-          paused: true,
+          paused: false,
           soundAlert: {enabled: false, speaking: false}
         },
         alertsLive: {
@@ -116,7 +116,7 @@ export class AppConfigService {
           collapsed: false,
           realTime: false,
           realTimeOnly: false,
-          paused: true,
+          paused: false,
           soundAlert: {enabled: false, speaking: false}
         },
         gNews: {
@@ -125,7 +125,7 @@ export class AppConfigService {
           collapsed: false,
           realTime: false,
           realTimeOnly: false,
-          paused: true,
+          paused: false,
           soundAlert: {enabled: false, speaking: false}
         },
         volcanoes: {
@@ -134,7 +134,7 @@ export class AppConfigService {
           collapsed: false,
           realTime: false,
           realTimeOnly: false,
-          paused: true,
+          paused: false,
           soundAlert: {enabled: false, speaking: false}
         },
         apiStatus: {
