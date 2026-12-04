@@ -1271,8 +1271,11 @@
                                             <td>
                                                 {{openMeteoLocation.location.name}}
                                             </td>
-                                            <td class="text-center">
+                                            <td [ngClass]="{'text-start':maximizedWidgetId==='openWeatherLocations' || displayConfig.widget.openMeteoLocations.widthClass==='w-100','text-center':!(maximizedWidgetId==='openWeatherLocations' || displayConfig.widget.openMeteoLocations.widthClass==='w-100')}" class="text-center">
                                                 <span class="cursor-default" ngbTooltip="{{getWeatherDescription(openMeteoLocation.forecast.current.weather_code)}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{ getWeatherIcon(openMeteoLocation.forecast.current.weather_code,openMeteoLocation.forecast.current.is_day) }}</span>
+                                                @if (maximizedWidgetId==='openWeatherLocations' || displayConfig.widget.openMeteoLocations.widthClass==='w-100') {
+                                                    <span class="ms-3">{{getWeatherDescription(openMeteoLocation.forecast.current.weather_code)}}</span>
+                                                }
                                             </td>
                                             <td class="text-end">
                                                 {{openMeteoLocation.forecast.current.temperature_2m}}{{openMeteoLocation.forecast.current_units.temperature_2m}}
@@ -2467,7 +2470,7 @@
                     
                 </div>
             </div>
-            <div class="w-100 d-flex align-items-center justify-content-end popup-footer px-2 mt-3 mb-1">
+            <div class="w-100 d-flex align-items-center justify-content-end popup-footer px-2 mt-3 mb-1 gap-2">
                 <button class="btn btn-sm btn-wirt" (click)="closeDialogPopup()">Close</button>
                 <button class="btn btn-sm btn-wirt" [disabled]="isWidgetConfigurationModified()" (click)="saveWidgetConfiguration()">Save</button>
             </div>
