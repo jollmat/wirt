@@ -201,7 +201,7 @@ export class OpenMeteoService implements OnDestroy {
         lon: event.location.lon,
         type: 'weather-forecast',
         time: new Date(event.forecast.current.time),
-        origin: 'NASA EONET',
+        origin: 'OPEN METEO',
         originIconId: 'natureEvents',
         link: 'https://open-meteo.com/'
       } as CommonEventInterface;
