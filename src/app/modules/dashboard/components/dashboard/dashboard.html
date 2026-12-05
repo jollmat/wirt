@@ -147,7 +147,7 @@
                             <tbody>
                                 @for (recentEvent of filteredRecentEvents; track $index) {
                                     <tr [ngClass]="{
-                                        'urgent': isWithinTime(recentEvent.time, withinTimeHours) && isWithinRadius(recentEvent.lat, recentEvent.lon), 
+                                        'urgent': recentEvent.type!=='weather-forecast' && isWithinTime(recentEvent.time, withinTimeHours) && isWithinRadius(recentEvent.lat, recentEvent.lon), 
                                         'today-event': isToday(recentEvent.time)
                                     }">
                                         <td class="ps-2 text-center">
