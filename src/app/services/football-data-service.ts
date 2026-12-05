@@ -86,7 +86,7 @@ export class FootballDataService {
 
   static getDescriptionHTMLIcon(footballEvent: MatchEventWithCompetition): string {
     if (footballEvent.competitions[0].details.length>0) {
-      const detailItem: MatchDetail = footballEvent.competitions[0].details.sort((a,b) => a.clock.displayValue > b.clock.displayValue ? 1 : -1)[footballEvent.competitions[0].details.length-1];
+      const detailItem: MatchDetail = footballEvent.competitions[0].details.sort((a,b) => Number(a.clock.displayValue.replace('\'', '')) > Number(b.clock.displayValue.replace('\'', '')) ? 1 : -1)[footballEvent.competitions[0].details.length-1];
       if(FootballDataService.goalTypes.includes(detailItem.type.text)) {
           return `<i class="fas fa-futbol me-2 ${detailItem.ownGoal?'text-danger':'text-light'}"></i>`;
       }

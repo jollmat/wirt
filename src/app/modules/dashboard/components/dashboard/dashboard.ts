@@ -2226,7 +2226,7 @@ export class Dashboard implements OnInit, OnDestroy {
 
   isRecentGoal(footballEvent: MatchEventWithCompetition, competitor: Competitor): boolean {
     if (FootballDataService.isGoal(footballEvent)) {
-      const detail: MatchDetail = footballEvent.competitions[0].details.sort((a,b) => a.clock.displayValue > b.clock.displayValue ? 1 : -1)[footballEvent.competitions[0].details.length-1];
+      const detail: MatchDetail = footballEvent.competitions[0].details.sort((a,b) => Number(a.clock.displayValue.replace('\'', '')) > Number(b.clock.displayValue.replace('\'', '')) ? 1 : -1)[footballEvent.competitions[0].details.length-1];
       const minuteEventDetail = (footballEvent.competitions[0].details && footballEvent.competitions[0].details.length>0) ? Number(footballEvent.competitions[0].details[footballEvent.competitions[0].details.length-1].clock.displayValue.replace('\'', '')) : undefined;
       const minuteEvent = footballEvent.competitions[0].status.displayClock ? Number(footballEvent.competitions[0].status.displayClock.replace('\'', '')) : undefined;
       const withinMins = this.withinTimeHours * 60;
