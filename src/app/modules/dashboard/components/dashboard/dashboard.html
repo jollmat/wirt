@@ -2204,13 +2204,13 @@
                     </table>
                 </div>
                 <div class="table-container my-3">
-                    <h6 class="px-1">By day</h6>
+                    <h6 class="px-1">Forecast</h6>
                     <table class="table table-hover day-by-day">
                         <thead>
                             <tr>
                                 <th style="background-color: transparent !important;"></th>
                                 @for (date of displayConfig.detail.openMeteo.forecast.daily.time; track $index) {
-                                    <th class="daily-col text-end" [ngClass]="{'today': isToday(date), 'first-col': $index===0, 'last-col': $index===displayConfig.detail.openMeteo.forecast.daily.time.length-1}">{{date}}</th>
+                                    <th class="daily-col text-end" [ngClass]="{'today': isToday(date), 'first-col': $index===0, 'last-col': $index===displayConfig.detail.openMeteo.forecast.daily.time.length-1}"><span>{{date}}</span><br /><span>{{date | date: 'EEE'}}</span></th>
                                 }
                             </tr>
                         </thead>
