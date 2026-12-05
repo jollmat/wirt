@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { forkJoin, map, Observable } from 'rxjs';
-import { Competitor, EspnRosterResponse, FootballResponse, MatchEvent, MatchEventWithCompetition, Team } from '../model/espn-football/espn-football-matches.interface';
+import { Athlete, Competitor, EspnRosterResponse, FootballResponse, MatchDetail, MatchEvent, MatchEventWithCompetition, Team } from '../model/espn-football/espn-football-matches.interface';
 import { CompetitionNews, EspnArticle, EspnNewsResponse } from '../model/espn-football/espn-football-news.interface';
 import { CommonEventInterface } from '../model/common/interfaces/common-event.interface';
 
@@ -84,11 +84,30 @@ export class FootballDataService {
     return this.http.get<EspnRosterResponse>(url);
   }
 
+  static getDescriptionHTMLIcon(footballEvent: MatchEventWithCompetition): string {
+    if (footballEvent.competitions[0].details.length>0) {
+      const detailItem: MatchDetail = footballEvent.competitions[0].details.sort((a,b) => a.clock.displayValue > b.clock.displayValue ? 1 : -1)[footballEvent.competitions[0].details.length-1];
+      if(FootballDataService.goalTypes.includes(detailItem.type.text)) {
+          return `<i class="fas fa-futbol me-2 ${detailItem.ownGoal?'text-danger':'text-light'}"></i>`;
+      }
+      if(detailItem.yellowCard) {
+          return '<i class="fas fa-square text-warning me-2"></i>';
+      }
+      if(detailItem.redCard) {
+          return '<i class="fas fa-square text-danger me-2"></i>';
+      }
+    }
+    return '';
+  }
+
   static toCompetitionCommonEvent(footballData: MatchEventWithCompetition): CommonEventInterface {
+    let athlete: Athlete | undefined = footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved && footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved.length>0 ? footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved[footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved.length-1] : undefined;
+    let description = (footballData.competitions && footballData.competitions.length>0 && footballData.competitions[0].details && footballData.competitions[0].details.length>0) ? `${FootballDataService.getDescriptionHTMLIcon(footballData)}${footballData.competitions[0].details[footballData.competitions[0].details.length-1].type.text} - ${athlete?footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved[0].displayName:''}` : ``;
+    
     return {
       id: footballData.id,
       title: FootballDataService.getMatchTitle(footballData),
-      description: (footballData.competitions && footballData.competitions.length>0 && footballData.competitions[0].details && footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved && footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved.length>0) ? `${footballData.competitions[0].details[footballData.competitions[0].details.length-1].type} - ${footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved[0].displayName}` : ``,
+      description,
       lat: 0,
       lon: 0,
       dist: 0,
@@ -133,8 +152,8 @@ export class FootballDataService {
     const awayTeamId = footballData.competitions[0].competitors[1].id;
     if (footballData.competitions[0].details && footballData.competitions[0].details.length>0) {
       if (FootballDataService.isGoal(footballData)) {
-        const homeScore = footballData.competitions[0].details[footballData.competitions[0].details.length-1].team.id===homeTeamId ? `<span class="blink-smooth">${footballData.competitions[0].competitors[0].score}</span>` : footballData.competitions[0].competitors[0].score;
-        const awayScore = footballData.competitions[0].details[footballData.competitions[0].details.length-1].team.id===awayTeamId ? `<span class="blink-smooth">${footballData.competitions[0].competitors[1].score}</span>` : footballData.competitions[0].competitors[1].score;
+        const homeScore = footballData.competitions[0].details[footballData.competitions[0].details.length-1].team.id===homeTeamId ? `<span class="blink-smooth text-warning">${footballData.competitions[0].competitors[0].score}</span>` : footballData.competitions[0].competitors[0].score;
+        const awayScore = footballData.competitions[0].details[footballData.competitions[0].details.length-1].team.id===awayTeamId ? `<span class="blink-smooth text-warning">${footballData.competitions[0].competitors[1].score}</span>` : footballData.competitions[0].competitors[1].score;
         return `${footballData.competitions[0].competitors[0].team.shortDisplayName} ${homeScore} - ${awayScore} ${footballData.competitions[0].competitors[1].team.shortDisplayName}`;  
       }
       return `${footballData.competitions[0].competitors[0].team.shortDisplayName} ${footballData.competitions[0].competitors[0].score} - ${footballData.competitions[0].competitors[1].score} ${footballData.competitions[0].competitors[1].team.shortDisplayName}`;

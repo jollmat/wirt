@@ -169,7 +169,9 @@
                                         </td>
                                         <td class="wrap-100px"><span ngbTooltip="{{recentEvent.type}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{recentEvent.type}}</span></td>
                                         @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
-                                        <td class="wrap-100px" *appDevice="'desktop'; deviceInfo: deviceInfo"><span ngbTooltip="{{recentEvent.category}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{recentEvent.category}}</span></td>
+                                            <td class="wrap-100px" *appDevice="'desktop'; deviceInfo: deviceInfo">
+                                                <span ngbTooltip="{{recentEvent.category}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{recentEvent.category}}</span>
+                                            </td>
                                         }
                                         <td class="wrap-200px">
                                             @if (recentEvent.link) {
@@ -187,7 +189,9 @@
                                             </ng-template>
                                         </td>
                                         @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
-                                        <td *appDevice="'desktop'; deviceInfo: deviceInfo" class="wrap-150px"><span ngbTooltip="{{recentEvent.description}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{recentEvent.description}}</span></td>
+                                            <td *appDevice="'desktop'; deviceInfo: deviceInfo" class="wrap-150px">
+                                                <span ngbTooltip="{{recentEvent.description}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top" [innerHtml]="recentEvent.description">{{recentEvent.description}}</span>
+                                            </td>
                                         }
                                         <td class="wrap-150px">{{recentEvent.origin}}</td>
                                     </tr>
@@ -1015,9 +1019,9 @@
                                                 </span>
                                             </td>
                                             <td class="text-center">
-                                                <span class="me-1" [ngClass]="{'text-success': footballDataEvent.competitions[0].competitors[0].score>footballDataEvent.competitions[0].competitors[1].score}">{{footballDataEvent.competitions[0].competitors[0].score}}</span>
+                                                <span class="me-1" [ngClass]="{'blink-smooth': isRecentGoal(footballDataEvent, footballDataEvent.competitions[0].competitors[0]), 'text-success': footballDataEvent.competitions[0].competitors[0].score>footballDataEvent.competitions[0].competitors[1].score}">{{footballDataEvent.competitions[0].competitors[0].score}}</span>
                                                 - 
-                                                <span class="ms-1" [ngClass]="{'text-success': footballDataEvent.competitions[0].competitors[1].score>footballDataEvent.competitions[0].competitors[0].score}">{{footballDataEvent.competitions[0].competitors[1].score}}</span>
+                                                <span class="ms-1" [ngClass]="{'blink-smooth': isRecentGoal(footballDataEvent, footballDataEvent.competitions[0].competitors[1]), 'text-success': footballDataEvent.competitions[0].competitors[1].score>footballDataEvent.competitions[0].competitors[0].score}">{{footballDataEvent.competitions[0].competitors[1].score}}</span>
                                             </td>
                                             <td>
                                                 <span class="text-link" (click)="openFootballDataTeamRoster(footballDataEvent.competitions[0].competitors[1], footballDataEvent.competitionId,footballDataTeamRosterTemplate )">
@@ -2318,15 +2322,7 @@
                                         <tr>
                                             <td class="w-10 text-end">{{detailItem.clock.displayValue}}</td>
                                             <td class="w-80">
-                                                @if(FootballDataService.goalTypes.includes(detailItem.type.text)) {
-                                                    <i class="fas fa-futbol me-2" [ngClass]="{'text-danger': detailItem.type.text==='Own Goal', 'text-light': detailItem.type.text!=='Own Goal'}"></i>
-                                                }
-                                                @if(detailItem.yellowCard) {
-                                                    <i class="fas fa-square text-warning me-2"></i>
-                                                }
-                                                @if(detailItem.redCard) {
-                                                    <i class="fas fa-square text-danger me-2"></i>
-                                                }
+                                                <ng-template [ngTemplateOutlet]="footballDetailTypeIcon" [ngTemplateOutletContext]="{detailItem}"></ng-template>
                                                 <img class="logo-mini" [src]="FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.logo || '?'" />
                                                 <span>
                                                     {{detailItem.type.text}}
@@ -2354,6 +2350,18 @@
                 <button class="btn btn-sm btn-wirt" (click)="closeDialogPopup()">Close</button>
             </div>
         </div>
+    }
+</ng-template>
+
+<ng-template let-detailItem="detailItem" #footballDetailTypeIcon>
+    @if(FootballDataService.goalTypes.includes(detailItem.type.text)) {
+        <i class="fas fa-futbol me-2" [ngClass]="{'text-danger': detailItem.type.text==='Own Goal', 'text-light': detailItem.type.text!=='Own Goal'}"></i>
+    }
+    @if(detailItem.yellowCard) {
+        <i class="fas fa-square text-warning me-2"></i>
+    }
+    @if(detailItem.redCard) {
+        <i class="fas fa-square text-danger me-2"></i>
     }
 </ng-template>
 
