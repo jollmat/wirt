@@ -1155,6 +1155,14 @@ export class Dashboard implements OnInit, OnDestroy {
           }
         });
       }
+      if (this.displayConfig.widget.openMeteoLocations.display) {
+        this.filteredOpenMeteoLocations.forEach((_event) => {
+          const commonEvent = OpenMeteoService.toCommonEvent(_event);
+          if (this.isWithinTime(commonEvent.time)) {
+            res.push(commonEvent);
+          }
+        });
+      }
       if (this.displayConfig.widget.alertsLive.display) {
         this.filteredAlertsLiveEvents.forEach((_event) => {
           const commonEvent = AlertsLiveService.toCommonEvent(_event);
