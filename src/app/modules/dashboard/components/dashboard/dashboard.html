@@ -151,7 +151,7 @@
                                         'today-event': isToday(recentEvent.time)
                                     }">
                                         <td class="ps-2 text-center">
-                                            <span [ngClass]="{'blink-smooth': isWithinTime(recentEvent.time, withinTimeHours) && isWithinRadius(recentEvent.lat, recentEvent.lon)}">
+                                            <span [ngClass]="{'blink-smooth': isWithinTime(recentEvent.time, withinTimeHours)}">
                                                 @if(isToday(recentEvent.time)) {
                                                 {{recentEvent.time | date: 'HH:mm'}} h.
                                                 }@else {
