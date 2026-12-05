@@ -33,6 +33,12 @@ table {
             td {
                 background-color: transparent !important;
                 color: $text-color-soft !important;
+
+                img {
+                    &.flag {
+                        width: 18px;
+                    }
+                }
                 
                 @for $i from 0 through 500 {
                     &.wrap-#{$i * 5}px {
@@ -83,4 +89,7 @@ table {
 }
 .time-column {
     width: 125px !important;
+}
+.player-jersey-column, .player-age-column {
+    width: 40px !important;
 }

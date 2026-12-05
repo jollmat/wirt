@@ -73,7 +73,7 @@ $bg-color-widget-title: #1e1c1c;
 .sidebar {
     width: calc(80px);
     height: calc(100vh - 105px);
-    
+
     .sidebar-button  {
         width: 100%;
         font-size: 14px;
@@ -153,6 +153,10 @@ tr {
 
     &.recent-incidents {
         max-height: 200px;
+        overflow: auto;
+    }
+    &.team-roster {
+        max-height: 600px;
         overflow: auto;
     }
 }
@@ -298,6 +302,10 @@ img {
         width: 20px;
     }
     &.logo-medium {
+        height: 40px;
+        width: 40px;
+    }
+    &.team-popup-logo {
         height: 40px;
         width: 40px;
     }

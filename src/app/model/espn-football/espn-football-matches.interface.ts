@@ -1,5 +1,6 @@
 export interface MatchEventWithCompetition extends MatchEvent {
   competition: string;
+  competitionId: string;
 }
 
 export interface FootballResponse {
@@ -299,4 +300,170 @@ export interface MatchLink {
   isExternal: boolean;
   isPremium: boolean;
   isHidden: boolean;
+}
+
+
+export interface EspnRosterResponse {
+  timestamp: string;
+  status: string;
+  season: EspnSeason;
+  athletes: EspnAthlete[];
+  coach: EspnCoach[];
+  team: EspnTeam;
+}
+
+export interface EspnSeason {
+  year: number;
+  displayName: string;
+  type: number;
+  name: string;
+}
+
+export interface EspnCoach {
+  id: string;
+  firstName: string;
+  lastName: string;
+}
+
+export interface EspnTeam {
+  id: string;
+  abbreviation: string;
+  location: string;
+  name: string;
+  displayName: string;
+  clubhouse: string;
+  color: string;
+  logo: string;
+  logoDark: string;
+  recordSummary: string;
+  seasonSummary: string;
+  standingSummary: string;
+  isNational: boolean;
+}
+
+export interface EspnAthlete {
+  id: string;
+  uid: string;
+  guid: string;
+
+  firstName: string;
+  middleName?: string;
+  lastName?: string;
+  fullName: string;
+  displayName: string;
+  shortName: string;
+
+  weight?: number;
+  displayWeight?: string;
+  height?: number;
+  displayHeight?: string;
+  age: number;
+  dateOfBirth: string;
+  pronunciation?: string;
+  gender: string;
+
+  links: EspnLink[];
+
+  birthPlace: EspnBirthPlace;
+  birthCountry?: EspnCountry;
+
+  citizenship: string;
+  citizenshipCountry: EspnCountry;
+
+  slug: string;
+  jersey?: string;
+
+  flag: EspnFlag;
+  position: EspnPosition;
+
+  injuries: unknown[];
+
+  statistics?: EspnStatistics;
+
+  status: EspnAthleteStatus;
+
+  seasons: EspnReference;
+  leagues: EspnReference;
+  transactions?: EspnReference;
+  defaultLeague: EspnReference;
+  events: EspnReference;
+
+  profiled: boolean;
+  defaultTeam: EspnReference;
+}
+
+export interface EspnLink {
+  language: string;
+  rel: string[];
+  href: string;
+  text: string;
+  shortText: string;
+  isExternal: boolean;
+  isPremium: boolean;
+}
+
+export interface EspnBirthPlace {
+  city?: string;
+  country?: string;
+}
+
+export interface EspnCountry {
+  alternateId: string;
+  abbreviation: string;
+}
+
+export interface EspnFlag {
+  href: string;
+  alt: string;
+  rel: string[];
+}
+
+export interface EspnPosition {
+  id: string;
+  name: string;
+  displayName: string;
+  abbreviation: string;
+  leaf: boolean;
+}
+
+export interface EspnAthleteStatus {
+  id: string;
+  name: string;
+  type: string;
+  abbreviation: string;
+}
+
+export interface EspnReference {
+  $ref: string;
+}
+
+export interface EspnStatistics {
+  splits: EspnStatSplit;
+}
+
+export interface EspnStatSplit {
+  id: string;
+  name: string;
+  abbreviation: string;
+  type: string;
+  categories: EspnStatCategory[];
+}
+
+export interface EspnStatCategory {
+  name: string;
+  displayName: string;
+  shortDisplayName: string;
+  abbreviation: string;
+  summary: string;
+  stats: EspnStat[];
+}
+
+export interface EspnStat {
+  name: string;
+  displayName: string;
+  shortDisplayName: string;
+  description: string;
+  abbreviation: string;
+  value: number;
+  displayValue: string;
 }

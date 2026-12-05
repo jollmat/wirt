@@ -45,7 +45,7 @@ import { AlertsLiveEventInterface } from '../../../../model/alerts-live/alerts-l
 import { CityAlertIncidentInterface } from '../../../../model/city-alert/city-alert-incident.interface';
 import { CommonEventInterface } from '../../../../model/common/interfaces/common-event.interface';
 import { WhoDiseaseNewsInterface } from '../../../../model/who-disease-news/interfaces/who-disease-news.interface';
-import { MatchEventWithCompetition } from '../../../../model/espn-football/espn-football-matches.interface';
+import { Competitor, EspnAthlete, MatchEventWithCompetition } from '../../../../model/espn-football/espn-football-matches.interface';
 import { CompetitionNews, EspnArticle } from '../../../../model/espn-football/espn-football-news.interface';
 import { DisplayConfigInterface, WidgetDisplayConfig, WidgetWidthClasses, WidgetWidthClassType } from '../../../../model/display-config/display-config.interface';
 
@@ -126,6 +126,7 @@ export class Dashboard implements OnInit, OnDestroy {
   openMeteoUserLocationSubscription?: Subscription;
   openMeteoLocationsSubscription?: Subscription;
   footballDataLiveSubscription?: Subscription;
+  footballDataTeamRosterSubscription?: Subscription;
   footballDataNewsSubscription?: Subscription;
   
   earthQuakes: EarthquakeFeatureUsgsInterface[] = [];
@@ -2196,6 +2197,25 @@ export class Dashboard implements OnInit, OnDestroy {
     this.dialogService.closeAll();
   }
 
+  openFootballDataTeamRoster(team: Competitor, competitionId: string, templateElement?: TemplateRef<unknown>) {
+    this.displayConfig.detail.footballDataTeamRoster = undefined;
+    this.footballDataTeamRosterSubscription = this.footballDataService.getTeamRoster(team, competitionId).subscribe({
+      next: (_teamRoster) => {
+        console.log(_teamRoster);
+        this.displayConfig.detail.footballDataTeamRoster = _teamRoster;
+        if (templateElement) {
+          this.dialogService.open(templateElement, {
+            width: '750px'
+          });
+        }
+      }
+    });
+  }
+
+  get filteredRosterPlayers(): EspnAthlete[] {
+    return this.displayConfig.detail.footballDataTeamRoster?.athletes || [];
+  }
+
   toggleMaximizedWidget(widgetId: string) {
     this.maximizedWidgetId = (this.maximizedWidgetId) ? undefined : widgetId;
   }
@@ -2351,6 +2371,7 @@ export class Dashboard implements OnInit, OnDestroy {
     this.openMeteoUserLocationSubscription?.unsubscribe();
     this.openMeteoLocationsSubscription?.unsubscribe();
     this.footballDataLiveSubscription?.unsubscribe();
+    this.footballDataTeamRosterSubscription?.unsubscribe();
     this.footballDataNewsSubscription?.unsubscribe();
 
     window.speechSynthesis.cancel();

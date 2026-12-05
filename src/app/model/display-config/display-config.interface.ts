@@ -1,7 +1,7 @@
 import { ApiServiceStatus } from "../../services/api-status-service"
 import { OpenMeteoLocation, WeatherResponse } from "../../services/open-meteo-service"
 import { NominatimResponse } from "../../services/open-streetmap-service"
-import { MatchEventWithCompetition } from "../espn-football/espn-football-matches.interface"
+import { EspnRosterResponse, MatchEventWithCompetition } from "../espn-football/espn-football-matches.interface"
 import { EspnArticle } from "../espn-football/espn-football-news.interface"
 
 export const WidgetWidthClasses = [
@@ -55,6 +55,7 @@ export interface DisplayConfigInterface {
       apiStatus?: ApiServiceStatus,
       openMeteo?: {location: OpenMeteoLocation, forecast: WeatherResponse, openStreetmapLocation?: NominatimResponse, openStreetmapLocationPath?: string},
       footballDataLive?: MatchEventWithCompetition,
-      footballDataNews?: EspnArticle
+      footballDataNews?: EspnArticle,
+      footballDataTeamRoster?: EspnRosterResponse
     }
   }

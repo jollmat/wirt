@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { forkJoin, map, Observable } from 'rxjs';
-import { FootballResponse, MatchEvent, MatchEventWithCompetition, Team } from '../model/espn-football/espn-football-matches.interface';
+import { Competitor, EspnRosterResponse, FootballResponse, MatchEvent, MatchEventWithCompetition, Team } from '../model/espn-football/espn-football-matches.interface';
 import { CompetitionNews, EspnArticle, EspnNewsResponse } from '../model/espn-football/espn-football-news.interface';
 import { CommonEventInterface } from '../model/common/interfaces/common-event.interface';
 
@@ -42,6 +42,7 @@ export class FootballDataService {
                 .map((event: MatchEvent) => ({
                   ...event,
                   competition: competition.name,
+                  competitionId: competition.id
                 }))
             )
           )
@@ -76,6 +77,11 @@ export class FootballDataService {
 
     });
     return forkJoin(requests);
+  }
+
+  getTeamRoster(team: Competitor, competitionId: string): Observable<EspnRosterResponse> {
+    const url = `${this.baseUrl}/${competitionId}/teams/${team.id}/roster`;
+    return this.http.get<EspnRosterResponse>(url);
   }
 
   static toCompetitionCommonEvent(footballData: MatchEventWithCompetition): CommonEventInterface {
@@ -141,6 +147,21 @@ export class FootballDataService {
       return _team.id === teamId;
     });
     return team?.team || undefined;
+  }
+
+  static getTeamRecordSummaryFormatted(recordSummary: string): string {
+    const classes = [
+      'text-success',
+      'text-warning',
+      'text-danger'
+    ];
+    return recordSummary
+      .split('-')
+      .map((value, index) => {
+        const cssClass = classes[index] ?? '';
+        return `<span class="${cssClass}">${value}</span>`;
+      })
+      .join(' - ');
   }
   
 }
