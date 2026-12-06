@@ -2430,8 +2430,8 @@
                                     <th class="player-age-column text-end">Age</th>
                                     <th>Country</th>
                                     <th>Position</th>
-                                    <th class="text-end">Height</th>
-                                    <th class="text-end">Weight</th>
+                                    <th class="text-end">Height (cm)</th>
+                                    <th class="text-end">Weight (kg)</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -2447,8 +2447,8 @@
                                         }
                                     </td>
                                     <td>{{player.position.displayName}}</td>
-                                    <td class="text-end">{{player.height}}</td>
-                                    <td class="text-end">{{player.weight}}</td>
+                                    <td class="text-end">{{player.height | inchesToCm}}</td>
+                                    <td class="text-end">{{player.weight | poundsToKg}}</td>
                                 </tr>
                                 }
                             </tbody>
