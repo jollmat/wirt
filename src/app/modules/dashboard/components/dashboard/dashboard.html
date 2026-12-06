@@ -2015,7 +2015,7 @@
 
 <ng-template #dateRangesContainer>
     @if (!deviceInfo.isMobile) {
-        <small>
+        <small class="mx-2">
             @if (getFormattedDate(dateFrom)!==getFormattedDate(dateTo)) {
                 {{dateFrom | date: 'dd.MM.yyyy'}} - {{dateTo | date: 'dd.MM.yyyy'}}
             } @else {
