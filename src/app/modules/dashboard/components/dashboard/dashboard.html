@@ -2424,14 +2424,70 @@
                         <table class="table table-sm table-hover table-wirt w-100">
                             <thead>
                                 <tr>
-                                    <th class="player-jersey-column text-end">#</th>
-                                    <th>Name</th>
-                                    <th class="text-center">Birth date</th>
-                                    <th class="player-age-column text-end">Age</th>
-                                    <th>Country</th>
-                                    <th>Position</th>
-                                    <th class="text-end">Height (cm)</th>
-                                    <th class="text-end">Weight (kg)</th>
+                                    <th class="player-jersey-column text-end">
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataRosterSortConfig, 'jersey')">
+                                            #
+                                            @if(footballDataRosterSortConfig.field==='jersey') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataRosterSortConfig.dir==='DESC','fa-caret-up':footballDataRosterSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th>
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataRosterSortConfig, 'displayName')">
+                                            Name
+                                            @if(footballDataRosterSortConfig.field==='displayName') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataRosterSortConfig.dir==='DESC','fa-caret-up':footballDataRosterSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th class="text-center">
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataRosterSortConfig, 'dateOfBirth')">
+                                            Birth date
+                                            @if(footballDataRosterSortConfig.field==='dateOfBirth') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataRosterSortConfig.dir==='DESC','fa-caret-up':footballDataRosterSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th class="player-age-column text-end">
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataRosterSortConfig, 'age')">
+                                            Age
+                                            @if(footballDataRosterSortConfig.field==='age') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataRosterSortConfig.dir==='DESC','fa-caret-up':footballDataRosterSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th>
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataRosterSortConfig, 'country')">
+                                            Country
+                                            @if(footballDataRosterSortConfig.field==='country') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataRosterSortConfig.dir==='DESC','fa-caret-up':footballDataRosterSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th>
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataRosterSortConfig, 'position')">
+                                            Position
+                                            @if(footballDataRosterSortConfig.field==='position') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataRosterSortConfig.dir==='DESC','fa-caret-up':footballDataRosterSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th class="text-end">
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataRosterSortConfig, 'height')">
+                                            Height (cm)
+                                            @if(footballDataRosterSortConfig.field==='height') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataRosterSortConfig.dir==='DESC','fa-caret-up':footballDataRosterSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th class="text-end">
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataRosterSortConfig, 'weight')">
+                                            Weight (kg)
+                                            @if(footballDataRosterSortConfig.field==='weight') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataRosterSortConfig.dir==='DESC','fa-caret-up':footballDataRosterSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
                                     <th></th>
                                 </tr>
                             </thead>

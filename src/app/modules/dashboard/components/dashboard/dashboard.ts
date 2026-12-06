@@ -179,6 +179,7 @@ export class Dashboard implements OnInit, OnDestroy {
   openMeteoSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'name', dir:'ASC'};
   footballDataLiveSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'startDate', dir:'ASC'};
   footballDataNewsSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'lastModified', dir:'DESC'};
+  footballDataRosterSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'position', dir:'ASC'};
 
   /* Map & Widgets display config */
   displayConfig!: DisplayConfigInterface;
@@ -2021,6 +2022,8 @@ export class Dashboard implements OnInit, OnDestroy {
     /* Football data */
   openFootballDataTeamRoster(team: Competitor, competitionId: string, templateElement?: TemplateRef<unknown>) {
     this.displayConfig.detail.footballDataTeamRoster = undefined;
+    this.footballDataRosterSortConfig.dir = 'ASC';
+    this.footballDataRosterSortConfig.field = 'position';
     this.footballDataTeamRosterSubscription = this.footballDataService.getTeamRoster(team, competitionId).subscribe({
       next: (_teamRoster) => {
         this.displayConfig.detail.footballDataTeamRoster = _teamRoster;
@@ -2062,9 +2065,82 @@ export class Dashboard implements OnInit, OnDestroy {
     }
     return false;
   }
-
   get filteredRosterPlayers(): EspnAthlete[] {
-    return this.displayConfig.detail.footballDataTeamRoster?.athletes || [];
+    const sortConfig = this.footballDataRosterSortConfig;
+    const res = this.displayConfig.detail.footballDataTeamRoster?.athletes || [];
+    return res.sort((a,b) => {
+      let append = 1;
+      if (sortConfig.field==='jersey') {
+        if (sortConfig.dir==='DESC') {
+          append = Number(a.jersey || '0') > Number(b.jersey || '0') ? -1 : 1;
+        } else {
+          append = Number(a.jersey || '0') > Number(b.jersey || '0') ? 1 : -1;
+        }
+      }
+      if (sortConfig.field==='displayName') {
+        if (sortConfig.dir==='DESC') {
+          append = a.displayName > b.displayName ? -1 : 1;
+        } else {
+          append = a.displayName > b.displayName ? 1 : -1;
+        }
+      }
+      if (sortConfig.field==='dateOfBirth') {
+        const aValue = a.dateOfBirth ? new Date(a.dateOfBirth).getTime() : 0;
+        const bValue = b.dateOfBirth ? new Date(b.dateOfBirth).getTime() : 0;
+        if (sortConfig.dir==='DESC') {
+          append = aValue > bValue ? -1 : 1;
+        } else {
+          append = aValue > bValue ? 1 : -1;
+        }
+      }
+      if (sortConfig.field==='age') {
+        const aValue = a.age ? a.age : 0;
+        const bValue = b.age ? b.age : 0;
+        if (sortConfig.dir==='DESC') {
+          append = aValue > bValue ? -1 : 1;
+        } else {
+          append = aValue > bValue ? 1 : -1;
+        }
+      }
+      if (sortConfig.field==='country') {
+        const aValue = a.flag.alt ? a.flag.alt : '';
+        const bValue = b.flag.alt ? b.flag.alt : '';
+        if (sortConfig.dir==='DESC') {
+          append = aValue > bValue ? -1 : 1;
+        } else {
+          append = aValue > bValue ? 1 : -1;
+        }
+      }
+      if (sortConfig.field==='position') {
+        const positions = ['Goalkeeper', 'Defender', 'Midfielder', 'Forward'];
+        const aValue = a.position.displayName ? positions.indexOf(a.position.displayName) : '';
+        const bValue = b.position.displayName ? positions.indexOf(b.position.displayName) : '';
+        if (sortConfig.dir==='DESC') {
+          append = aValue > bValue ? -1 : 1;
+        } else {
+          append = aValue > bValue ? 1 : -1;
+        }
+      }
+      if (sortConfig.field==='height') {
+        const aValue = a.height ? a.height : 0;
+        const bValue = b.height ? b.height : 0;
+        if (sortConfig.dir==='DESC') {
+          append = aValue > bValue ? -1 : 1;
+        } else {
+          append = aValue > bValue ? 1 : -1;
+        }
+      }
+      if (sortConfig.field==='weight') {
+        const aValue = a.weight ? a.weight : 0;
+        const bValue = b.weight ? b.weight : 0;
+        if (sortConfig.dir==='DESC') {
+          append = aValue > bValue ? -1 : 1;
+        } else {
+          append = aValue > bValue ? 1 : -1;
+        }
+      }
+      return append;
+    });
   }
   /* End Football data */
 
