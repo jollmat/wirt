@@ -196,7 +196,7 @@ export class OpenMeteoService implements OnDestroy {
       return {
         id: crypto.getRandomValues(new Uint32Array(1))[0],
         title: event.location.name,
-        description: event.location.name || '',
+        description: 'Forecast updated',
         lat: event.location.lat,
         lon: event.location.lon,
         type: 'weather-forecast',

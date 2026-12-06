@@ -183,8 +183,8 @@
                                             }
                                             <ng-template let-title="title" let-description="description" #recentCommonEventTitleDescTemplate>
                                                 <div class="w-100 d-flex flex-column">
-                                                    <h6>{{title}}</h6>
-                                                    <p>{{description}}</p>
+                                                    <h6 [innerHTML]="title"></h6>
+                                                    <p [innerHTML]="description"></p>
                                                 </div>
                                             </ng-template>
                                         </td>
@@ -355,8 +355,8 @@
                                             </a>
                                             <ng-template let-title="title" let-description="description" #nearCommonEventTitleDescTemplate>
                                                 <div class="w-100 d-flex flex-column">
-                                                    <h6>{{title}}</h6>
-                                                    <p>{{description}}</p>
+                                                    <h6 [innerHTML]="title"></h6>
+                                                    <p [innerHTML]="description"></p>
                                                 </div>
                                             </ng-template>
                                         </td>

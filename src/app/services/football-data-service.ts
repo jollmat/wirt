@@ -91,10 +91,19 @@ export class FootballDataService {
     return this.http.get<EspnPlayerStatsResponse>(url);
   }
 
+  static parseMatchMinute(minute: string): number {
+    const match = minute.match(/^(\d+)'(?:\+(\d+)')?$/);
+    if (!match) return 0;
+    return Number(match[1]) + Number(match[2] || 0);
+  }
 
   static getDescriptionHTMLIcon(footballEvent: MatchEventWithCompetition): string {
     if (footballEvent.competitions[0].details.length>0) {
-      const detailItem: MatchDetail = footballEvent.competitions[0].details.sort((a,b) => Number(a.clock.displayValue.replace('\'', '')) > Number(b.clock.displayValue.replace('\'', '')) ? 1 : -1)[footballEvent.competitions[0].details.length-1];
+      const detailItem: MatchDetail = footballEvent.competitions[0].details.sort((a,b) => { 
+        const aValue = FootballDataService.parseMatchMinute(a.clock.displayValue);
+        const bValue = FootballDataService.parseMatchMinute(b.clock.displayValue);
+        return aValue > bValue ? 1 : -1;
+      })[footballEvent.competitions[0].details.length-1];
       if(FootballDataService.goalTypes.includes(detailItem.type.text)) {
           return `<i class="fas fa-futbol me-2 ${detailItem.ownGoal?'text-danger':'text-light'}"></i>`;
       }
@@ -109,7 +118,11 @@ export class FootballDataService {
   }
 
   static toCompetitionCommonEvent(footballData: MatchEventWithCompetition): CommonEventInterface {
-    let athlete: Athlete | undefined = footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved && footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved.length>0 ? footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved[footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved.length-1] : undefined;
+    let athlete: Athlete | undefined = footballData.competitions[0].details.sort((a,b) => {
+        const aValue = FootballDataService.parseMatchMinute(a.clock.displayValue);
+        const bValue = FootballDataService.parseMatchMinute(b.clock.displayValue);
+        return aValue > bValue ? 1 : -1;
+    })[footballData.competitions[0].details.length-1].athletesInvolved && footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved.length>0 ? footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved[footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved.length-1] : undefined;
     let description = (footballData.competitions && footballData.competitions.length>0 && footballData.competitions[0].details && footballData.competitions[0].details.length>0) ? `${FootballDataService.getDescriptionHTMLIcon(footballData)}${footballData.competitions[0].details[footballData.competitions[0].details.length-1].type.text} - ${athlete?footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved[0].displayName:''}` : ``;
     
     return {
