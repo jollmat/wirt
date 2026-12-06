@@ -50,6 +50,7 @@ import { CompetitionNews, EspnArticle } from '../../../../model/espn-football/es
 import { DisplayConfigInterface, WidgetDisplayConfig, WidgetWidthClasses, WidgetWidthClassType } from '../../../../model/display-config/display-config.interface';
 
 import { WEATHER_ICONS } from '../../../../model/common/interfaces/weather-icon.interface';
+import { SwalService } from '../../../../services/swal-service';
 
 export interface DeviceInfo {
   isTablet: boolean,
@@ -94,6 +95,7 @@ export class Dashboard implements OnInit, OnDestroy {
   FootballDataService = FootballDataService;
 
   private appConfigService = inject(AppConfigService);
+  private swal = inject(SwalService);
   private leafletMapsService = inject(LeafletMapService);
   private earthquakeUsgsService = inject(EarthquakeUsgsService);
   private nasaEonetService = inject(NasaEonetService);
@@ -2365,6 +2367,22 @@ export class Dashboard implements OnInit, OnDestroy {
 
   stopSpeaking() {
     window.speechSynthesis.cancel();
+  }
+
+  async resetLocalStorage() {
+    const confirmed = await this.swal.confirm(
+      'Delete all stored data?',
+      'This will delete display configuration, Alerts Live, Open Meteo locations and Seismic ocations stored.',
+      'Yes, delete it',
+      'Cancel'
+    );
+    if (confirmed) {
+      localStorage.removeItem('WIRT_STORED_ALERTSLIVE');
+      localStorage.removeItem('WIRT_STORED_APP_DISPLAY_CONFIG_KEY');
+      localStorage.removeItem('WIRT_STORED_LOCATIONS');
+      localStorage.removeItem('WIRT_STORED_APP_DISPLAY_CONFIG_KEY');
+      location.reload();
+    }
   }
 
   ngOnDestroy(): void {
