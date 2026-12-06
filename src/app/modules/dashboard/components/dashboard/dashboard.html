@@ -2506,6 +2506,12 @@
                     </button>
                     <button class="btn btn-wirt btn-sm" 
                         style="width:200px"
+                        [ngClass]="{'active': displayConfigEditing.widget.alertsLive.display}" 
+                        (click)="displayConfigEditing.widget.alertsLive.display=!displayConfigEditing.widget.alertsLive.display;">
+                        Alerts Live
+                    </button>
+                    <button class="btn btn-wirt btn-sm" 
+                        style="width:200px"
                         [ngClass]="{'active': displayConfigEditing.widget.footballDataLive.display}" 
                         (click)="displayConfigEditing.widget.footballDataLive.display=!displayConfigEditing.widget.footballDataLive.display;">
                         ESPN Football matches data
