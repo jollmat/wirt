@@ -1008,7 +1008,7 @@
                                                     <span class="p-2">-</span>
                                                 }
                                             </td>
-                                            <td>{{footballDataEvent.competition}}</td>
+                                            <td><span class="text-link cursor-pointer" (click)="loadFootballDataLeagueStandings(footballDataEvent.competition, footballDataLeagueStandingsTemplate)">{{footballDataEvent.competition}}</span></td>
                                             <td class="text-end">
                                                 <span class="text-link" (click)="openFootballDataTeamRoster(footballDataEvent.competitions[0].competitors[0], footballDataEvent.competitionId, footballDataTeamRosterTemplate )">
                                                 @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
@@ -2544,6 +2544,144 @@
                                                     <small>No stats data</small>
                                                 }
                                             </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                   </div>
+                </div>
+            </div>
+            <div class="w-100 d-flex align-items-center justify-content-end popup-footer px-2 mt-3 mb-1">
+                <button class="btn btn-sm btn-wirt" (click)="closeDialogPopup()">Close</button>
+            </div>
+        </div>
+    }
+</ng-template>
+
+<ng-template #footballDataLeagueStandingsTemplate>
+    @if(footballDataLeagueStandings) {
+        <div class="popup d-flex flex-column px-3 py-2">
+            <div class="w-100 d-flex flex-column popup-header pb-2">
+                <div class="d-flex align-items-top justify-content-end w-100">
+                    <i class="fas fa-close cursor-pointer fs-5" (click)="closeDialogPopup()"></i>
+                </div>
+                <div class="d-flex flex-column align-items-top justify-content-between w-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <h3 class="m-0">{{footballDataLeagueStandings.name}}</h3>
+                    </div>
+                    <small class="d-flex align-items-center justify-content-between p-2 w-100">
+                        {{footballDataLeagueStandings.season?.displayName}}
+                    </small>
+                </div>
+            </div>
+            <div class="w-100 popup-content py-2 mt-1 d-flex flex-column">
+                <div class="d-flex flex-column align-items-center justify-content-center gap-3 w-100">
+                   <div class="table-container league-standings w-100">
+                        <table class="table table-wirt table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th class="team-rank-column text-end">
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataLeagueStandingsSortConfig, 'rank')">
+                                            Rank
+                                            @if(footballDataLeagueStandingsSortConfig.field==='rank') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLeagueStandingsSortConfig.dir==='DESC','fa-caret-up':footballDataLeagueStandingsSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th>
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataLeagueStandingsSortConfig, 'team')">
+                                            Team
+                                            @if(footballDataLeagueStandingsSortConfig.field==='team') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLeagueStandingsSortConfig.dir==='DESC','fa-caret-up':footballDataLeagueStandingsSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th class="text-end">
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataLeagueStandingsSortConfig, 'gamesPlayed')">
+                                            Played
+                                            @if(footballDataLeagueStandingsSortConfig.field==='gamesPlayed') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLeagueStandingsSortConfig.dir==='DESC','fa-caret-up':footballDataLeagueStandingsSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th class="text-end">
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataLeagueStandingsSortConfig, 'wins')">
+                                            Wins
+                                            @if(footballDataLeagueStandingsSortConfig.field==='wins') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLeagueStandingsSortConfig.dir==='DESC','fa-caret-up':footballDataLeagueStandingsSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th class="text-end">
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataLeagueStandingsSortConfig, 'ties')">
+                                            Draws
+                                            @if(footballDataLeagueStandingsSortConfig.field==='ties') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLeagueStandingsSortConfig.dir==='DESC','fa-caret-up':footballDataLeagueStandingsSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th class="text-end">
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataLeagueStandingsSortConfig, 'losses')">
+                                            Losses
+                                            @if(footballDataLeagueStandingsSortConfig.field==='losses') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLeagueStandingsSortConfig.dir==='DESC','fa-caret-up':footballDataLeagueStandingsSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th class="text-end">
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataLeagueStandingsSortConfig, 'pointsFor')">
+                                            GF
+                                            @if(footballDataLeagueStandingsSortConfig.field==='pointsFor') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLeagueStandingsSortConfig.dir==='DESC','fa-caret-up':footballDataLeagueStandingsSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th class="text-end">
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataLeagueStandingsSortConfig, 'pointsAgainst')">
+                                            GA
+                                            @if(footballDataLeagueStandingsSortConfig.field==='pointsAgainst') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLeagueStandingsSortConfig.dir==='DESC','fa-caret-up':footballDataLeagueStandingsSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th class="text-end">
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataLeagueStandingsSortConfig, 'pointDifferential')">
+                                            GDIFF
+                                            @if(footballDataLeagueStandingsSortConfig.field==='pointDifferential') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLeagueStandingsSortConfig.dir==='DESC','fa-caret-up':footballDataLeagueStandingsSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                    <th class="text-end">
+                                        <span class="cursor-pointer" (click)="toggleSort(footballDataLeagueStandingsSortConfig, 'points')">
+                                            Pts
+                                            @if(footballDataLeagueStandingsSortConfig.field==='points') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLeagueStandingsSortConfig.dir==='DESC','fa-caret-up':footballDataLeagueStandingsSortConfig.dir==='ASC'}"></i>
+                                            }
+                                        </span>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (footballDataLeagueStandings.children && footballDataLeagueStandings.children.length>0 && footballDataLeagueStandings.children[0].standings) {
+                                    @for(standingItem of filteredFootballDataLeagueStandings; track $index) {
+                                        <tr>
+                                            <td class="text-end pe-2">{{getLeagueStatsItemByName('rank', standingItem.stats)?.value || ''}}</td>
+                                            <td>
+                                                @if (standingItem.team.logos && standingItem.team.logos.length>0 && standingItem.team.logos[0].href) {
+                                                    <img class="logo-mini me-2" [src]="standingItem.team.logos[0].href" />
+                                                }
+                                                {{standingItem.team.displayName}}
+                                            </td>
+                                            <td class="text-end">{{getLeagueStatsItemByName('gamesPlayed', standingItem.stats)?.value || 0}}</td>
+                                            <td class="text-end">{{getLeagueStatsItemByName('wins', standingItem.stats)?.value || 0}}</td>
+                                            <td class="text-end">{{getLeagueStatsItemByName('ties', standingItem.stats)?.value || 0}}</td>
+                                            <td class="text-end">{{getLeagueStatsItemByName('losses', standingItem.stats)?.value || 0}}</td>
+                                            <td class="text-end">{{getLeagueStatsItemByName('pointsFor', standingItem.stats)?.value || 0}}</td>
+                                            <td class="text-end">{{getLeagueStatsItemByName('pointsAgainst', standingItem.stats)?.value || 0}}</td>
+                                            <td class="text-end">{{getLeagueStatsItemByName('pointDifferential', standingItem.stats)?.value || 0}}</td>
+                                            <td class="text-end">{{getLeagueStatsItemByName('points', standingItem.stats)?.value || 0}}</td>
                                         </tr>
                                     }
                                 }

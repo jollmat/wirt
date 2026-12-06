@@ -53,6 +53,7 @@ import { WEATHER_ICONS } from '../../../../model/common/interfaces/weather-icon.
 import { SwalService } from '../../../../services/swal-service';
 import { InchesToCmPipe } from '../../../shared/pipes/inches-to-cm-pipe';
 import { PoundsToKgPipe } from '../../../shared/pipes/pounds-to-kg-pipe';
+import { EspnStandingsEntry, EspnStandingsResponse, EspnStandingsStat } from '../../../../model/espn-football/espn-football-standings.interface';
 
 export interface DeviceInfo {
   isTablet: boolean,
@@ -74,6 +75,7 @@ export class Dashboard implements OnInit, OnDestroy {
 
   private datePipe = inject(DatePipe);
 
+  private refreshSubscription5m?: Subscription;
   private refreshSubscription1m?: Subscription;
   private refreshSubscription30s?: Subscription;
   private refreshSubscription15s?: Subscription;
@@ -132,7 +134,7 @@ export class Dashboard implements OnInit, OnDestroy {
   footballDataLiveSubscription?: Subscription;
   footballDataTeamRosterSubscription?: Subscription;
   footballDataNewsSubscription?: Subscription;
-  footballDataPlayerStatsSubscription?: Subscription;
+  footballDataLeagueStandingsSubscription?: Subscription;
   
   earthQuakes: EarthquakeFeatureUsgsInterface[] = [];
   natureEvents: NasaNatureEventInterface[] = [];
@@ -152,6 +154,7 @@ export class Dashboard implements OnInit, OnDestroy {
   footballDataLiveDetailTab: 'STATS' | 'DETAILS' = 'STATS';
   footballDataNews: CompetitionNews[] = [];
   footballDataStatsPlayer?: EspnAthlete;
+  footballDataLeagueStandings?: EspnStandingsResponse;
 
   earthQuakesError?: string;
   natureEventsError?: string;
@@ -180,6 +183,7 @@ export class Dashboard implements OnInit, OnDestroy {
   footballDataLiveSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'startDate', dir:'ASC'};
   footballDataNewsSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'lastModified', dir:'DESC'};
   footballDataRosterSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'position', dir:'ASC'};
+  footballDataLeagueStandingsSortConfig: {field: string, dir: 'ASC' | 'DESC'} = {field:'rank', dir:'ASC'};
 
   /* Map & Widgets display config */
   displayConfig!: DisplayConfigInterface;
@@ -570,6 +574,7 @@ export class Dashboard implements OnInit, OnDestroy {
       this.dateFrom = event.from;
       this.dateTo = event.to;
     }
+    this.requestData5m();
     this.requestData1m();
     this.requestData15s();
     this.requestData30s();
@@ -582,6 +587,12 @@ export class Dashboard implements OnInit, OnDestroy {
     sortConfig.field = field;
   }
 
+  requestData5m() {
+    if (this.displayConfig) {
+      this.loadOpenMeteo();
+    }
+  }
+
   requestData1m() {
     if (this.displayConfig) {
       this.loadEarthquakes();
@@ -590,7 +601,6 @@ export class Dashboard implements OnInit, OnDestroy {
       this.loadCityAlertsLive();
       this.loadVolcanoes();
       this.loadApiStatus();
-      this.loadOpenMeteo();
       this.loadWhoDiseaseNews();
       this.loadGNews();
     }
@@ -2142,6 +2152,59 @@ export class Dashboard implements OnInit, OnDestroy {
       return append;
     });
   }
+  
+  loadFootballDataLeagueStandings(leagueName: string, templateElement?: TemplateRef<unknown>) {
+    this.footballDataLeagueStandings = undefined;
+    this.footballDataLeagueStandingsSortConfig.dir = 'ASC';
+    this.footballDataLeagueStandingsSortConfig.field = 'rank';
+    const competition = FootballDataService.competitions.find((_competition) => _competition.name===leagueName);
+    if (competition) {
+      this.footballDataLeagueStandingsSubscription = this.footballDataService.getLeagueStandings(competition.id).subscribe({
+        next: (_leagueStandings) => {
+          this.footballDataLeagueStandings = _leagueStandings;
+          if (templateElement) {
+            this.dialogService.open(templateElement, {
+              width: '650px',
+              minWidth: '650px',
+              maxWidth: '90vw'
+            });
+          }
+        }
+      });
+    }
+  }
+
+  get filteredFootballDataLeagueStandings(): EspnStandingsEntry[] {
+    if (this.footballDataLeagueStandings && this.footballDataLeagueStandings.children && this.footballDataLeagueStandings.children.length>0 && this.footballDataLeagueStandings.children[0].standings) {
+      const sortConfig = this.footballDataLeagueStandingsSortConfig;
+      return this.footballDataLeagueStandings.children[0].standings.entries.sort((a,b) => {
+        let append = 1;
+        if (sortConfig.field==='team') {
+          const aValue = a.team.displayName;
+          const bValue = b.team.displayName;
+          if (sortConfig.dir==='ASC') {
+            append = aValue > bValue ? -1 : 1;
+          } else {
+            append = aValue > bValue ? 1 : -1;
+          }
+        } else {
+          const aValue = this.getLeagueStatsItemByName(sortConfig.field, a.stats) || 0;
+          const bValue = this.getLeagueStatsItemByName(sortConfig.field, b.stats) || 0;
+          if (sortConfig.dir==='ASC') {
+            append = aValue > bValue ? -1 : 1;
+          } else {
+            append = aValue > bValue ? 1 : -1;
+          }
+        }
+        return append;
+      }) || [];
+    }
+    return this.footballDataLeagueStandings?.entries || [];
+  }
+
+  getLeagueStatsItemByName(statName: string, standingsStat: EspnStandingsStat[]): EspnStandingsStat | undefined {
+    return standingsStat.find((_stat) => _stat.name===statName);
+  }
   /* End Football data */
 
   speakText(textToSpeak: string, soundConfig?: {enabled: boolean, speaking?: boolean}) {
@@ -2291,6 +2354,11 @@ export class Dashboard implements OnInit, OnDestroy {
     this.dateFrom.setHours(0, 0, 0);
     
     // No socket data
+    this.requestData5m();
+    this.refreshSubscription5m = interval((5 * 60) * 1000).subscribe(() => {
+      this.requestData5m();
+    });
+
     this.requestData1m();
     this.refreshSubscription1m = interval(60 * 1000).subscribe(() => {
       this.requestData1m();
@@ -2344,8 +2412,11 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.refreshSubscription5m?.unsubscribe();
     this.refreshSubscription1m?.unsubscribe();
+    this.refreshSubscription15s?.unsubscribe();
     this.refreshSubscription30s?.unsubscribe();
+
     this.userCoordsSubscription?.unsubscribe();
     this.earthQuakeUsgsSubscription?.unsubscribe();
     this.nasaEonetSubscription?.unsubscribe();
@@ -2364,7 +2435,7 @@ export class Dashboard implements OnInit, OnDestroy {
     this.footballDataLiveSubscription?.unsubscribe();
     this.footballDataTeamRosterSubscription?.unsubscribe();
     this.footballDataNewsSubscription?.unsubscribe();
-    this.footballDataPlayerStatsSubscription?.unsubscribe();
+    this.footballDataLeagueStandingsSubscription?.unsubscribe();
 
     window.speechSynthesis.cancel();
     window.speechSynthesis.removeEventListener('voiceschanged',this.handleVoicesChanged);

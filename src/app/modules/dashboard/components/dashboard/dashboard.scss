@@ -159,6 +159,10 @@ tr {
         max-height: 600px;
         overflow: auto;
     }
+    &.league-standings {
+        max-height: 625px;
+        overflow: auto;
+    }
 }
 
 .sticky-header, .sticky-footer {

@@ -4,7 +4,7 @@ import { forkJoin, map, Observable } from 'rxjs';
 import { Athlete, Competitor, EspnRosterResponse, FootballResponse, MatchDetail, MatchEvent, MatchEventWithCompetition, Team } from '../model/espn-football/espn-football-matches.interface';
 import { CompetitionNews, EspnArticle, EspnNewsResponse } from '../model/espn-football/espn-football-news.interface';
 import { CommonEventInterface } from '../model/common/interfaces/common-event.interface';
-import { EspnPlayerStatsResponse } from '../model/espn-football/espn-football-stats.interface';
+import { EspnStandingsResponse } from '../model/espn-football/espn-football-standings.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +14,7 @@ export class FootballDataService {
 
   public static goalTypes = ['Goal', 'Goal - Volley', 'Goal - Header', 'Penalty - Scored', 'Goal - Free-kick', 'Own Goal'];
   
-  private competitions = [
+  static competitions = [
     { name: 'Premier League', id: 'eng.1' },
     { name: 'Premiership', id: 'sco.1' },
     { name: 'La Liga', id: 'esp.1' },
@@ -32,7 +32,7 @@ export class FootballDataService {
 
   getMatches(): Observable<MatchEventWithCompetition[]> {
     const requests: Observable<MatchEventWithCompetition[]>[] =
-      this.competitions.map((competition) =>
+      FootballDataService.competitions.map((competition) =>
         this.http
           .get<FootballResponse>(
             `${this.baseUrl}/${competition.id}/scoreboard`
@@ -63,7 +63,7 @@ export class FootballDataService {
   }
 
   getAllCompetitionNews(): Observable<CompetitionNews[]> {
-    const requests = this.competitions.map(competition => {
+    const requests = FootballDataService.competitions.map(competition => {
       const url = `${this.baseUrl}/${competition.id}/news`;
       return this.http.get<EspnNewsResponse>(url).pipe(
         map(response => ({
@@ -85,10 +85,9 @@ export class FootballDataService {
     return this.http.get<EspnRosterResponse>(url);
   }
 
-
-  getPlayerStats(playerId: string, league = 'eng.1'): Observable<EspnPlayerStatsResponse> {
-    const url = `https://sports.core.api.espn.com/v2/sports/soccer/leagues/${league}/athletes/${playerId}/statistics`;
-    return this.http.get<EspnPlayerStatsResponse>(url);
+  getLeagueStandings(league = 'eng.1'): Observable<EspnStandingsResponse> {
+    const url = `https://site.api.espn.com/apis/v2/sports/soccer/${league}/standings`;
+    return this.http.get<EspnStandingsResponse>(url);
   }
 
   static parseMatchMinute(minute: string): number {
@@ -118,12 +117,17 @@ export class FootballDataService {
   }
 
   static toCompetitionCommonEvent(footballData: MatchEventWithCompetition): CommonEventInterface {
-    let athlete: Athlete | undefined = footballData.competitions[0].details.sort((a,b) => {
+    let description = '';
+    if (footballData.competitions && footballData.competitions.length>0 && footballData.competitions[0].details && footballData.competitions[0].details.length>0) {
+      let athlete: Athlete | undefined = footballData.competitions[0].details.sort((a,b) => {
         const aValue = FootballDataService.parseMatchMinute(a.clock.displayValue);
         const bValue = FootballDataService.parseMatchMinute(b.clock.displayValue);
         return aValue > bValue ? 1 : -1;
-    })[footballData.competitions[0].details.length-1].athletesInvolved && footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved.length>0 ? footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved[footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved.length-1] : undefined;
-    let description = (footballData.competitions && footballData.competitions.length>0 && footballData.competitions[0].details && footballData.competitions[0].details.length>0) ? `${FootballDataService.getDescriptionHTMLIcon(footballData)}${footballData.competitions[0].details[footballData.competitions[0].details.length-1].type.text} - ${athlete?footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved[0].displayName:''}` : ``;
+      })[footballData.competitions[0].details.length-1].athletesInvolved && footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved.length>0 ? footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved[footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved.length-1] : undefined;
+      description = (footballData.competitions && footballData.competitions.length>0 && footballData.competitions[0].details && footballData.competitions[0].details.length>0) ? `${FootballDataService.getDescriptionHTMLIcon(footballData)}${footballData.competitions[0].details[footballData.competitions[0].details.length-1].type.text} - ${athlete?athlete.displayName:''}` : ``;
+    } else {
+      description = (footballData.competitions && footballData.competitions.length>0 && footballData.competitions[0].details && footballData.competitions[0].details.length>0) ? `${FootballDataService.getDescriptionHTMLIcon(footballData)}${footballData.competitions[0].details[footballData.competitions[0].details.length-1].type.text}` : ``;
+    }
     
     return {
       id: footballData.id,
