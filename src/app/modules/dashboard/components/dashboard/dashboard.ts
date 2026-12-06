@@ -2202,6 +2202,17 @@ export class Dashboard implements OnInit, OnDestroy {
     return this.footballDataLeagueStandings?.entries || [];
   }
 
+  get sortedMatchDetails(): any[] {
+    if (this.displayConfig.detail.footballDataLive && this.displayConfig.detail.footballDataLive.competitions && this.displayConfig.detail.footballDataLive.competitions.length>0 && this.displayConfig.detail.footballDataLive.competitions[0].details) {
+      return this.displayConfig.detail.footballDataLive.competitions[0].details.sort((a,b) => {
+        const aValue = FootballDataService.parseMatchMinute(a.clock.displayValue);
+        const bValue = FootballDataService.parseMatchMinute(b.clock.displayValue);
+        return aValue > bValue ? 1 : -1;
+      });
+    }
+    return [];
+  }
+
   getLeagueStatsItemByName(statName: string, standingsStat: EspnStandingsStat[]): EspnStandingsStat | undefined {
     return standingsStat.find((_stat) => _stat.name===statName);
   }

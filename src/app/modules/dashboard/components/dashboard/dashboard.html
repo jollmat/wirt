@@ -2318,7 +2318,7 @@
                             @if(displayConfig.detail.footballDataLive.competitions[0].details) {
                                 <table class="table table-sm table-hover w-100">
                                     <tbody>
-                                        @for (detailItem of displayConfig.detail.footballDataLive.competitions[0].details; track $index) {
+                                        @for (detailItem of sortedMatchDetails; track $index) {
                                         <tr>
                                             <td class="w-10 text-end">{{detailItem.clock.displayValue}}</td>
                                             <td class="w-80">
@@ -2647,7 +2647,7 @@
                                     </th>
                                     <th class="text-end">
                                         <span class="cursor-pointer" (click)="toggleSort(footballDataLeagueStandingsSortConfig, 'pointDifferential')">
-                                            GDIFF
+                                            DIF
                                             @if(footballDataLeagueStandingsSortConfig.field==='pointDifferential') {
                                                 <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLeagueStandingsSortConfig.dir==='DESC','fa-caret-up':footballDataLeagueStandingsSortConfig.dir==='ASC'}"></i>
                                             }
