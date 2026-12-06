@@ -17,4 +17,9 @@
             color: $text-color-dark;
         }
     }
+
+    &.btn-xs {
+        padding: 0.03rem 0.5rem !important;
+        font-size: 0.775rem !important;
+    }
 }

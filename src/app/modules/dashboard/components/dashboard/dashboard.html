@@ -2432,11 +2432,12 @@
                                     <th>Position</th>
                                     <th class="text-end">Height (cm)</th>
                                     <th class="text-end">Weight (kg)</th>
+                                    <th></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @for (player of filteredRosterPlayers; track $index) {
-                                <tr>
+                                <tr [ngClass]="{'currentStatsPlayer': playerStatsId()===player.id}">
                                     <td class="text-end">{{player.jersey}}</td>
                                     <td>{{player.displayName}}</td>
                                     <td class="text-center">{{player.dateOfBirth | date: 'dd.MM.yyyy'}}</td>
@@ -2449,7 +2450,46 @@
                                     <td>{{player.position.displayName}}</td>
                                     <td class="text-end">{{player.height | inchesToCm}}</td>
                                     <td class="text-end">{{player.weight | poundsToKg}}</td>
+                                    <td>
+                                        <span class="text-link cursor-pointer px-2" (click)="loadFootballDataPlayerStats(player)">
+                                            <i class="fas fa-chart-simple"></i>
+                                        </span>
+                                    </td>
                                 </tr>
+                                    @if(playerStatsId()===player.id && footballDataStatsPlayer) {
+                                        <tr class="currentStatsPlayer">
+                                            <td></td>
+                                            <td colspan="8">
+                                                @if (footballDataStatsPlayer.statistics && footballDataStatsPlayer.statistics.splits && footballDataStatsPlayer.statistics.splits.categories && footballDataStatsPlayer.statistics.splits.categories.length>0) {
+                                                    <div class="d-flex w-100 py-2">
+                                                        <ul class="w-15 m-0 p-0" style="list-style-type: none;">
+                                                            @for(cat of footballDataStatsPlayer.statistics.splits.categories; track $index) {
+                                                                <li class="ps-2 w-100" style="padding-top: 1px;padding-bottom: 1px;">
+                                                                    <button class="btn btn-wirt btn-xs w-100" [ngClass]="{'active': playerStatscategoryIndex()===$index}" (click)="playerStatscategoryIndex.set($index)">{{cat.displayName}}</button>
+                                                                </li>
+                                                            }
+                                                        </ul>
+                                                        <div class="w-85 px-3">
+                                                            <div class="table-container" style="height: 210px;">
+                                                                <table class="table table-hover table-sm">
+                                                                    <tbody>
+                                                                        @for (statsItem of footballDataStatsPlayer.statistics.splits.categories[playerStatscategoryIndex()].stats; track $index) {
+                                                                            <tr>
+                                                                                <td>{{statsItem.displayName}}</td>
+                                                                                <td>{{statsItem.value}}</td>
+                                                                            </tr>
+                                                                        }
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                }@else {
+                                                    <small>No stats data</small>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
                                 }
                             </tbody>
                         </table>

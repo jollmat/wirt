@@ -13,7 +13,7 @@ $bg-color-widget-title: #1e1c1c;
 
         display: flex;
         flex-direction: column;
-        height: 228px;
+        height: calc((100vh / 3) - 50px);
         min-height: 0;
 
         &.collapsed {
@@ -292,6 +292,15 @@ table {
                     }
                 }
             }
+        }
+    }
+}
+
+tr {
+    &.currentStatsPlayer {
+        background-color: #272525 !important;
+        td {
+            color: #d5d5d5 !important;
         }
     }
 }

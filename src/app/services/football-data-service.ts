@@ -4,6 +4,7 @@ import { forkJoin, map, Observable } from 'rxjs';
 import { Athlete, Competitor, EspnRosterResponse, FootballResponse, MatchDetail, MatchEvent, MatchEventWithCompetition, Team } from '../model/espn-football/espn-football-matches.interface';
 import { CompetitionNews, EspnArticle, EspnNewsResponse } from '../model/espn-football/espn-football-news.interface';
 import { CommonEventInterface } from '../model/common/interfaces/common-event.interface';
+import { EspnPlayerStatsResponse } from '../model/espn-football/espn-football-stats.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -83,6 +84,13 @@ export class FootballDataService {
     const url = `${this.baseUrl}/${competitionId}/teams/${team.id}/roster`;
     return this.http.get<EspnRosterResponse>(url);
   }
+
+
+  getPlayerStats(playerId: string, league = 'eng.1'): Observable<EspnPlayerStatsResponse> {
+    const url = `https://sports.core.api.espn.com/v2/sports/soccer/leagues/${league}/athletes/${playerId}/statistics`;
+    return this.http.get<EspnPlayerStatsResponse>(url);
+  }
+
 
   static getDescriptionHTMLIcon(footballEvent: MatchEventWithCompetition): string {
     if (footballEvent.competitions[0].details.length>0) {

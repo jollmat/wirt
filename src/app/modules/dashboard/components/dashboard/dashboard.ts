@@ -132,6 +132,7 @@ export class Dashboard implements OnInit, OnDestroy {
   footballDataLiveSubscription?: Subscription;
   footballDataTeamRosterSubscription?: Subscription;
   footballDataNewsSubscription?: Subscription;
+  footballDataPlayerStatsSubscription?: Subscription;
   
   earthQuakes: EarthquakeFeatureUsgsInterface[] = [];
   natureEvents: NasaNatureEventInterface[] = [];
@@ -150,6 +151,7 @@ export class Dashboard implements OnInit, OnDestroy {
   footballDataLiveCompetitions: MatchEventWithCompetition[] = [];
   footballDataLiveDetailTab: 'STATS' | 'DETAILS' = 'STATS';
   footballDataNews: CompetitionNews[] = [];
+  footballDataStatsPlayer?: EspnAthlete;
 
   earthQuakesError?: string;
   natureEventsError?: string;
@@ -2001,56 +2003,6 @@ export class Dashboard implements OnInit, OnDestroy {
     this.closeDialogPopup()
   }
 
-  viewMoreInfo(widgetId: string, itemRef: unknown, templateElement?: TemplateRef<unknown>) {
-    switch(widgetId) {
-      case 'apiStatus':
-        this.apiStatusService.getApiCurrentStatus(itemRef as string).subscribe({
-          next: (_currentStatus) => {
-            this.displayConfig.detail.apiStatus = _currentStatus;
-            if (templateElement) {
-              this.dialogService.open(templateElement, {
-                width: '600px'
-              });
-            }
-          }
-        });
-        break;
-      case 'openWeatherLocations':
-        this.displayConfig.detail.openMeteo = itemRef as {location: OpenMeteoLocation, forecast: WeatherResponse, openStreetmapLocation?: NominatimResponse};
-        if (templateElement) {
-          this.openStreetmapService.getAddress(this.displayConfig.detail.openMeteo.location.lat, this.displayConfig.detail.openMeteo.location.lon).subscribe({
-            next: (_osmItem) => {
-              if (this.displayConfig.detail.openMeteo) {
-                this.displayConfig.detail.openMeteo.openStreetmapLocation = _osmItem;
-                this.displayConfig.detail.openMeteo.openStreetmapLocationPath = this.openStreetmapService.getOSMAddressPath(this.displayConfig.detail.openMeteo.openStreetmapLocation.address);
-                this.dialogService.open(templateElement, {
-                  width: '800px'
-                });
-              }
-            }
-          });
-        }
-        break;
-      case 'footballDataLive':
-        this.footballDataLiveDetailTab = 'STATS';
-        this.displayConfig.detail.footballDataLive = itemRef as MatchEventWithCompetition;
-        if (templateElement) {
-          this.dialogService.open(templateElement, {
-            width: '750px'
-          });
-        }
-        break;
-      case 'footballDataNews':
-        this.displayConfig.detail.footballDataNews = itemRef as EspnArticle;
-        if (templateElement) {
-          this.dialogService.open(templateElement, {
-            width: '750px'
-          });
-        }
-        break;
-    }
-  }
-
   closeDialogPopup() {
     this.dialogService.closeAll();
   }
@@ -2071,15 +2023,31 @@ export class Dashboard implements OnInit, OnDestroy {
     this.displayConfig.detail.footballDataTeamRoster = undefined;
     this.footballDataTeamRosterSubscription = this.footballDataService.getTeamRoster(team, competitionId).subscribe({
       next: (_teamRoster) => {
-        console.log(_teamRoster);
         this.displayConfig.detail.footballDataTeamRoster = _teamRoster;
         if (templateElement) {
           this.dialogService.open(templateElement, {
-            width: '750px'
+            width: '800px',
+            minWidth: '600px',
+            maxWidth: '90vw'
           });
         }
       }
     });
+  }
+
+  playerStatsId = signal('');
+  playerStatscategoryIndex = signal(0);
+  loadFootballDataPlayerStats(player: EspnAthlete, league = 'eng.1') {
+    if (player.id!==this.playerStatsId()) {
+      this.playerStatscategoryIndex.set(0);
+      this.playerStatsId.set(player.id);
+      this.footballDataStatsPlayer = player;
+      console.log(this.footballDataStatsPlayer);
+    } else {
+      this.playerStatscategoryIndex.set(0);
+      this.playerStatsId.set('');
+      this.footballDataStatsPlayer= undefined;
+    }
   }
 
   isRecentGoal(footballEvent: MatchEventWithCompetition, competitor: Competitor): boolean {
@@ -2099,6 +2067,126 @@ export class Dashboard implements OnInit, OnDestroy {
     return this.displayConfig.detail.footballDataTeamRoster?.athletes || [];
   }
   /* End Football data */
+
+  speakText(textToSpeak: string, soundConfig?: {enabled: boolean, speaking?: boolean}) {
+    //console.log('speakText()', textToSpeak);
+
+    const speech = new SpeechSynthesisUtterance(textToSpeak);
+    speech.lang = this.voiceLanguage;
+    speech.rate = 0.75;
+    speech.pitch = 0.5;
+
+    if (this.currentVoice) {
+      speech.voice = this.currentVoice;
+    }
+
+    if (soundConfig) {
+      soundConfig.speaking = true;
+    }
+    window.speechSynthesis.speak(speech);
+
+    // Speech has finished
+    speech.onend = () => {
+      //console.log('Speech finished');
+      if (soundConfig) {
+        soundConfig.speaking = false;
+      }
+    };
+
+    // Handle errors
+    speech.onerror = (event) => {
+      console.error('Speech error:', event.error);
+      if (soundConfig) {
+        soundConfig.speaking = false;
+      }
+      window.speechSynthesis.resume();
+    };
+  }
+
+  handleVoicesChanged() {
+    this.voices = window.speechSynthesis.getVoices();
+    this.voicesAvailable = this.voices.filter((_voice) => _voice.lang===this.voiceLanguage);
+    this.currentVoice = (this.voices.length>0 && this.voicesAvailable.length>0) ? this.voicesAvailable.find((_voice, idx) => idx===0) : undefined;
+    // console.log('Voice config:', {voices: this.voices, voicesAvailable: this.voicesAvailable, currentVoice: this.currentVoice});
+  }
+
+  stopSpeaking() {
+    window.speechSynthesis.cancel();
+  }
+
+  async resetLocalStorage() {
+    const confirmed = await this.swal.confirm(
+      'Delete all stored data?',
+      'This will delete display configuration, Alerts Live, Open Meteo locations and Seismic ocations stored.',
+      'Yes, delete it',
+      'Cancel'
+    );
+    if (confirmed) {
+      localStorage.removeItem('WIRT_STORED_ALERTSLIVE');
+      localStorage.removeItem('WIRT_STORED_APP_DISPLAY_CONFIG_KEY');
+      localStorage.removeItem('WIRT_STORED_LOCATIONS');
+      localStorage.removeItem('WIRT_STORED_APP_DISPLAY_CONFIG_KEY');
+      location.reload();
+    }
+  }
+
+  viewMoreInfo(widgetId: string, itemRef: unknown, templateElement?: TemplateRef<unknown>) {
+    switch(widgetId) {
+      case 'apiStatus':
+        this.apiStatusService.getApiCurrentStatus(itemRef as string).subscribe({
+          next: (_currentStatus) => {
+            this.displayConfig.detail.apiStatus = _currentStatus;
+            if (templateElement) {
+              this.dialogService.open(templateElement, {
+                width: '850px',
+                minWidth: '600px',
+                maxWidth: '90vw'
+              });
+            }
+          }
+        });
+        break;
+      case 'openWeatherLocations':
+        this.displayConfig.detail.openMeteo = itemRef as {location: OpenMeteoLocation, forecast: WeatherResponse, openStreetmapLocation?: NominatimResponse};
+        if (templateElement) {
+          this.openStreetmapService.getAddress(this.displayConfig.detail.openMeteo.location.lat, this.displayConfig.detail.openMeteo.location.lon).subscribe({
+            next: (_osmItem) => {
+              if (this.displayConfig.detail.openMeteo) {
+                this.displayConfig.detail.openMeteo.openStreetmapLocation = _osmItem;
+                this.displayConfig.detail.openMeteo.openStreetmapLocationPath = this.openStreetmapService.getOSMAddressPath(this.displayConfig.detail.openMeteo.openStreetmapLocation.address);
+                this.dialogService.open(templateElement, {
+                  width: '850px',
+                  minWidth: '600px',
+                  maxWidth: '90vw'
+                });
+              }
+            }
+          });
+        }
+        break;
+      case 'footballDataLive':
+        this.footballDataLiveDetailTab = 'STATS';
+        this.displayConfig.detail.footballDataLive = itemRef as MatchEventWithCompetition;
+        if (templateElement) {
+          this.dialogService.open(templateElement, {
+            width: '750px',
+            minWidth: '600px',
+            maxWidth: '90vw'
+          });
+        }
+        break;
+      case 'footballDataNews':
+        this.displayConfig.detail.footballDataNews = itemRef as EspnArticle;
+        if (templateElement) {
+          this.dialogService.open(templateElement, {
+            width: '550px',
+            minWidth: '500px',
+            maxWidth: '90vw'
+          });
+        }
+        break;
+    }
+  }
 
   ngOnInit(): void {
 
@@ -2179,68 +2267,6 @@ export class Dashboard implements OnInit, OnDestroy {
 
   }
 
-  speakText(textToSpeak: string, soundConfig?: {enabled: boolean, speaking?: boolean}) {
-    //console.log('speakText()', textToSpeak);
-
-    const speech = new SpeechSynthesisUtterance(textToSpeak);
-    speech.lang = this.voiceLanguage;
-    speech.rate = 0.75;
-    speech.pitch = 0.5;
-
-    if (this.currentVoice) {
-      speech.voice = this.currentVoice;
-    }
-
-    if (soundConfig) {
-      soundConfig.speaking = true;
-    }
-    window.speechSynthesis.speak(speech);
-
-    // Speech has finished
-    speech.onend = () => {
-      //console.log('Speech finished');
-      if (soundConfig) {
-        soundConfig.speaking = false;
-      }
-    };
-
-    // Handle errors
-    speech.onerror = (event) => {
-      console.error('Speech error:', event.error);
-      if (soundConfig) {
-        soundConfig.speaking = false;
-      }
-      window.speechSynthesis.resume();
-    };
-  }
-
-  handleVoicesChanged() {
-    this.voices = window.speechSynthesis.getVoices();
-    this.voicesAvailable = this.voices.filter((_voice) => _voice.lang===this.voiceLanguage);
-    this.currentVoice = (this.voices.length>0 && this.voicesAvailable.length>0) ? this.voicesAvailable.find((_voice, idx) => idx===0) : undefined;
-    // console.log('Voice config:', {voices: this.voices, voicesAvailable: this.voicesAvailable, currentVoice: this.currentVoice});
-  }
-
-  stopSpeaking() {
-    window.speechSynthesis.cancel();
-  }
-
-  async resetLocalStorage() {
-    const confirmed = await this.swal.confirm(
-      'Delete all stored data?',
-      'This will delete display configuration, Alerts Live, Open Meteo locations and Seismic ocations stored.',
-      'Yes, delete it',
-      'Cancel'
-    );
-    if (confirmed) {
-      localStorage.removeItem('WIRT_STORED_ALERTSLIVE');
-      localStorage.removeItem('WIRT_STORED_APP_DISPLAY_CONFIG_KEY');
-      localStorage.removeItem('WIRT_STORED_LOCATIONS');
-      localStorage.removeItem('WIRT_STORED_APP_DISPLAY_CONFIG_KEY');
-      location.reload();
-    }
-  }
-
   ngOnDestroy(): void {
     this.refreshSubscription1m?.unsubscribe();
     this.refreshSubscription30s?.unsubscribe();
@@ -2262,6 +2288,7 @@ export class Dashboard implements OnInit, OnDestroy {
     this.footballDataLiveSubscription?.unsubscribe();
     this.footballDataTeamRosterSubscription?.unsubscribe();
     this.footballDataNewsSubscription?.unsubscribe();
+    this.footballDataPlayerStatsSubscription?.unsubscribe();
 
     window.speechSynthesis.cancel();
     window.speechSynthesis.removeEventListener('voiceschanged',this.handleVoicesChanged);
