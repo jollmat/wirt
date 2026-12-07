@@ -2234,13 +2234,46 @@
                             <tr>
                                 <td class="text-end">Temp. max</td>
                                 @for (temp_max of displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max; track $index) {
-                                    <td class="text-end" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.daily.time[$index])}">{{temp_max}} {{displayConfig.detail.openMeteo.forecast.current_units.temperature_2m}}</td>
+                                    <td class="text-end" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.daily.time[$index])}">
+                                        {{temp_max}} {{displayConfig.detail.openMeteo.forecast.current_units.temperature_2m}}
+                                        @if($index>0) {
+                                            <i class="ms-1 fas" [ngClass]="{
+                                                'fa-caret-up text-danger':temp_max>displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index-1],
+                                                'fa-caret-down text-info':temp_max<displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index-1],
+                                                'fa-equals':temp_max===displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index-1]
+                                                }"></i>
+                                        }
+                                    </td>
                                 }
                             </tr>
                             <tr>
                                 <td class="text-end">Temp. min</td>
                                 @for (temp_min of displayConfig.detail.openMeteo.forecast.daily.temperature_2m_min; track $index) {
-                                    <td class="text-end" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.daily.time[$index])}">{{temp_min}} {{displayConfig.detail.openMeteo.forecast.current_units.temperature_2m}}</td>
+                                    <td class="text-end" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.daily.time[$index])}">
+                                        {{temp_min}} {{displayConfig.detail.openMeteo.forecast.current_units.temperature_2m}}
+                                        @if($index>0) {
+                                            <i class="ms-1 fas" [ngClass]="{
+                                                'fa-caret-up text-danger':temp_min>displayConfig.detail.openMeteo.forecast.daily.temperature_2m_min[$index-1],
+                                                'fa-caret-down text-info':temp_min<displayConfig.detail.openMeteo.forecast.daily.temperature_2m_min[$index-1],
+                                                'fa-equals':temp_min===displayConfig.detail.openMeteo.forecast.daily.temperature_2m_min[$index-1]
+                                                }"></i>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                            <tr>
+                                <td class="text-end">Avg. Temp</td>
+                                @for (temp_min of displayConfig.detail.openMeteo.forecast.daily.temperature_2m_min; track $index) {
+                                    <td class="text-end" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.daily.time[$index])}">
+                                        {{((temp_min + displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index])/2) | number:'1.1-1'}} {{displayConfig.detail.openMeteo.forecast.current_units.temperature_2m}}
+                                        @if($index>0) {
+                                            <i class="ms-1 fas" [ngClass]="{
+                                                'fa-caret-up text-danger':((temp_min + displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index])/2)>((displayConfig.detail.openMeteo.forecast.daily.temperature_2m_min[$index-1] + displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index-1])/2),
+                                                'fa-caret-down text-info':((temp_min + displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index])/2)<((displayConfig.detail.openMeteo.forecast.daily.temperature_2m_min[$index-1] + displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index-1])/2),
+                                                'fa-equals':((temp_min + displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index])/2)===((displayConfig.detail.openMeteo.forecast.daily.temperature_2m_min[$index-1] + displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index-1])/2)
+                                                }"></i>
+                                        }
+                                    </td>
                                 }
                             </tr>
                         </tbody>
