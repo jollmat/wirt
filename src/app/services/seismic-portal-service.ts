@@ -1,6 +1,6 @@
 import { Injectable, NgZone, OnDestroy, inject, signal } from '@angular/core';
 import SockJS from 'sockjs-client';
-import { Observable, of, Subject, Subscription } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject, Subscription } from 'rxjs';
 import { CommonEventInterface } from '../model/common/interfaces/common-event.interface';
 import { EarthquakePerception, MagnitudeType, SeismicMetricsService } from './seismic-metrics-service';
 
@@ -38,6 +38,8 @@ export interface SeismicPortalEvent {
 })
 export class SeismicPortalService implements OnDestroy {
 
+  socketConnected$ = new BehaviorSubject<boolean>(false);
+
   STORED_SEISMIC_PORTAL_EVENTS_KEY = 'WIRT_STORED_SEISMIC_PORTAL_EVENTS_KEY';
   maxStoredEvents = signal(1000);
 
@@ -60,6 +62,7 @@ export class SeismicPortalService implements OnDestroy {
 
     this.socket.onopen = () => {
       console.log('Seismic service socket connected');
+      this.socketConnected$.next(true);
     };
 
     this.socket.onmessage = (event: MessageEvent) => {
@@ -86,6 +89,7 @@ export class SeismicPortalService implements OnDestroy {
     this.socket.onclose = () => {
       console.log('Seismic service disconnected');
       this.socket = null;
+      this.socketConnected$.next(false);
     };
 
     this.socket.onerror = (error) => {
@@ -98,6 +102,7 @@ export class SeismicPortalService implements OnDestroy {
   disconnect(): void {
     this.socket?.close();
     this.socket = null;
+    this.socketConnected$.next(false);
   }
 
   ngOnDestroy(): void {

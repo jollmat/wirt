@@ -122,6 +122,7 @@ export class Dashboard implements OnInit, OnDestroy {
   alertsLiveSubscription?: Subscription;
   cityAlertLiveSubscription?: Subscription;
   whoDiseaseNewsSubscription?: Subscription;
+  seismicPortalSocketConnectedStatusSubscription?: Subscription;
   seismicPortalSocketConnectSubscription?: Subscription;
   seismicPortalSocketSubscription?: Subscription;
   seismicPortalStoredEventsSubscription?: Subscription;
@@ -2468,6 +2469,20 @@ export class Dashboard implements OnInit, OnDestroy {
     });
 
     // Seismic data (socketjs)
+    this.seismicPortalSocketConnectedStatusSubscription = this.seismicService.socketConnected$.subscribe({
+      next: (_connected) => {
+          this.displayConfig.widget.seismicPortalEvents.paused = !_connected;
+          if (!_connected && this.seismicPortalSocketConnectSubscription) {
+            setTimeout(() => {
+              console.log('Seismic Portal socket has been disconnected. Trying to reconnect...');
+              this.seismicPortalSocketConnectSubscription?.unsubscribe();
+              this.seismicPortalSocketConnectSubscription = this.seismicService.connect().subscribe((_connected) => {
+                console.log('Seismic Portal socket has been reconnected successfully!');
+              });
+            }, 3000);
+          }
+      }
+    });
     this.seismicPortalSocketConnectSubscription = this.seismicService.connect().subscribe(() => {});
     this.seismicPortalStoredEventsSubscription = this.seismicService.getStoredEvents().subscribe({
       next: (_seismicPortalEvents) => {
