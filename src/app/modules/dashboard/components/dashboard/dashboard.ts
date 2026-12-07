@@ -708,7 +708,6 @@ export class Dashboard implements OnInit, OnDestroy {
   loadCityAlertsLive() {
     this.cityAlertLiveError = undefined;
     if ((this.displayConfig.widget.cityAlertLiveIncidents.display && !this.displayConfig.widget.cityAlertLiveIncidents.paused && ((!this.realTimeMode() && !this.displayConfig.widget.cityAlertLiveIncidents.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.cityAlertLiveIncidents.realTime)))){
-      console.log('loadCityAlertsLive()');
       this.cityAlertLiveSubscription = this.cityAlertLiveService.getCityAlertIncidents(this.dateFrom, this.dateTo).subscribe({
         next: (_cityAlertLiveIncidents) => {
           this.displayConfig.widget.cityAlertLiveIncidents.display = true;
