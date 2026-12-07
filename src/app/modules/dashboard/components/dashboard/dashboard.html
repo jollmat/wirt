@@ -2540,13 +2540,13 @@
                                     <td class="text-end">{{player.height | inchesToCm}}</td>
                                     <td class="text-end">{{player.weight | poundsToKg}}</td>
                                     <td>
-                                        <span class="text-link cursor-pointer px-2" (click)="loadFootballDataPlayerStats(player)">
+                                        <span [ngClass]="{'text-orange': playerStatsId()===player.id && footballDataStatsPlayer}" class="text-link cursor-pointer px-2" (click)="loadFootballDataPlayerStats(player)">
                                             <i class="fas fa-chart-simple"></i>
                                         </span>
                                     </td>
                                 </tr>
                                     @if(playerStatsId()===player.id && footballDataStatsPlayer) {
-                                        <tr class="currentStatsPlayer">
+                                        <tr class="currentStatsPlayer stats-row">
                                             <td></td>
                                             <td colspan="8">
                                                 @if (footballDataStatsPlayer.statistics && footballDataStatsPlayer.statistics.splits && footballDataStatsPlayer.statistics.splits.categories && footballDataStatsPlayer.statistics.splits.categories.length>0) {
@@ -2559,13 +2559,13 @@
                                                             }
                                                         </ul>
                                                         <div class="w-85 px-3">
-                                                            <div class="table-container" style="height: 210px;">
-                                                                <table class="table table-hover table-sm">
+                                                            <div class="table-container w-100" style="height: 210px;">
+                                                                <table class="table table-hover table-sm w-50">
                                                                     <tbody>
                                                                         @for (statsItem of footballDataStatsPlayer.statistics.splits.categories[playerStatscategoryIndex()].stats; track $index) {
                                                                             <tr>
                                                                                 <td>{{statsItem.displayName}}</td>
-                                                                                <td>{{statsItem.value}}</td>
+                                                                                <td class="text-end">{{statsItem.value}}</td>
                                                                             </tr>
                                                                         }
                                                                     </tbody>

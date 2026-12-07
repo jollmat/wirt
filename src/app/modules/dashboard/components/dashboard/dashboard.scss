@@ -303,8 +303,10 @@ table {
 tr {
     &.currentStatsPlayer {
         background-color: #272525 !important;
-        td {
-            color: #d5d5d5 !important;
+        &:not(.stats-row) {
+             td {
+                color: orange !important;
+            }
         }
     }
 }

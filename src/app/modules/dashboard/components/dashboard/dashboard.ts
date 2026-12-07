@@ -2034,6 +2034,9 @@ export class Dashboard implements OnInit, OnDestroy {
     this.displayConfig.detail.footballDataTeamRoster = undefined;
     this.footballDataRosterSortConfig.dir = 'ASC';
     this.footballDataRosterSortConfig.field = 'position';
+    this.playerStatsId.set('');
+    this.playerStatscategoryIndex.set(0);
+
     this.footballDataTeamRosterSubscription = this.footballDataService.getTeamRoster(team, competitionId).subscribe({
       next: (_teamRoster) => {
         this.displayConfig.detail.footballDataTeamRoster = _teamRoster;
