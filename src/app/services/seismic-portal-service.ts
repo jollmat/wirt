@@ -159,9 +159,10 @@ export class SeismicPortalService implements OnDestroy {
 
   public static toCommonEvent(event: SeismicPortalEvent): CommonEventInterface {
     const perceptionLevel = SeismicMetricsService.getPerception(event.data.properties.mag, event.data.properties.magtype, event.data.properties.depth).level;
+    const title = `Mag.<span class="mx-2 mag mag-${perceptionLevel}">${event.data.properties.mag}</span> in ${event.data.properties.flynn_region}`;
     const commonEvent: CommonEventInterface = {
       id: event.data.id,
-      title: event.data.properties.flynn_region,
+      title,
       description: `${perceptionLevel.replace(/-/g, ' ')} seism with magnitude ${event.data.properties.mag} in ${event.data.properties.flynn_region}`,
       lat: event.data.properties.lat,
       lon: event.data.properties.lon,

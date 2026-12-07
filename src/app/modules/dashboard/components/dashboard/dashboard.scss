@@ -180,30 +180,6 @@ tr {
     box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
 }
 
-span {
-    &.badge-near {
-        font-size: 12px;
-        background-color: orange;
-        color: #333;
-        border-radius: 5px;
-    }
-    &.mag {
-        font-weight: 100 !important;
-        &.mag-imperceptible {
-            color: $text-color;
-        }
-        &.mag-low {
-            color: rgb(172, 248, 157);
-        }
-        &.mag-medium {
-            color: rgb(228, 203, 59);
-        }
-        &.mag-high {
-            color: #dc0028;
-        }
-    }
-}
-
 div {
     &.separator {
         background-color: #707070;

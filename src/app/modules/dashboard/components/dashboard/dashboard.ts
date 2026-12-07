@@ -2285,6 +2285,19 @@ export class Dashboard implements OnInit, OnDestroy {
   getLeagueStatsItemByName(statName: string, standingsStat: EspnStandingsStat[]): EspnStandingsStat | undefined {
     return standingsStat.find((_stat) => _stat.name===statName);
   }
+
+  isHomeTeam(teamId: string, matchEvent?: MatchEventWithCompetition): boolean {
+    if (!matchEvent) {
+      matchEvent = this.displayConfig.detail.footballDataLive;
+    }
+    return matchEvent ? FootballDataService.isHomeTeam(teamId, matchEvent) : false;
+  }
+  isAwayTeam(teamId: string, matchEvent?: MatchEventWithCompetition): boolean {
+    if (!matchEvent) {
+      matchEvent = this.displayConfig.detail.footballDataLive;
+    }
+    return matchEvent ? FootballDataService.isAwayTeam(teamId, matchEvent) : false;
+  }
   /* End Football data */
 
   speakText(textToSpeak: string, soundConfig?: {enabled: boolean, speaking?: boolean}) {

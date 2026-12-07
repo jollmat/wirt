@@ -117,21 +117,30 @@ export class FootballDataService {
   }
 
   static toCompetitionCommonEvent(footballData: MatchEventWithCompetition): CommonEventInterface {
-    let description = '';
+    let title = `${FootballDataService.getDescriptionHTMLIcon(footballData)} ${FootballDataService.getMatchTitle(footballData)}`;
+    let description = (footballData.competitions && footballData.competitions.length>0 && footballData.competitions[0].details && footballData.competitions[0].details.length>0) ? `${FootballDataService.getDescriptionHTMLIcon(footballData)}${footballData.competitions[0].details[footballData.competitions[0].details.length-1].type.text}` : ``;
+    
     if (footballData.competitions && footballData.competitions.length>0 && footballData.competitions[0].details && footballData.competitions[0].details.length>0) {
-      let athlete: Athlete | undefined = footballData.competitions[0].details.sort((a,b) => {
-        const aValue = FootballDataService.parseMatchMinute(a.clock.displayValue);
-        const bValue = FootballDataService.parseMatchMinute(b.clock.displayValue);
-        return aValue > bValue ? 1 : -1;
-      })[footballData.competitions[0].details.length-1].athletesInvolved && footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved.length>0 ? footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved[footballData.competitions[0].details[footballData.competitions[0].details.length-1].athletesInvolved.length-1] : undefined;
-      description = (footballData.competitions && footballData.competitions.length>0 && footballData.competitions[0].details && footballData.competitions[0].details.length>0) ? `${FootballDataService.getDescriptionHTMLIcon(footballData)}${footballData.competitions[0].details[footballData.competitions[0].details.length-1].type.text} - ${athlete?athlete.displayName:''}` : ``;
-    } else {
-      description = (footballData.competitions && footballData.competitions.length>0 && footballData.competitions[0].details && footballData.competitions[0].details.length>0) ? `${FootballDataService.getDescriptionHTMLIcon(footballData)}${footballData.competitions[0].details[footballData.competitions[0].details.length-1].type.text}` : ``;
+      const matchDetail: MatchDetail = footballData.competitions[0].details[footballData.competitions[0].details.length-1];
+      if (matchDetail) {
+        let athlete: Athlete | undefined = footballData.competitions[0].details.sort((a,b) => {
+          const aValue = FootballDataService.parseMatchMinute(a.clock.displayValue);
+          const bValue = FootballDataService.parseMatchMinute(b.clock.displayValue);
+          return aValue > bValue ? 1 : -1;
+        })[footballData.competitions[0].details.length-1].athletesInvolved && matchDetail.athletesInvolved.length>0 ? matchDetail.athletesInvolved[matchDetail.athletesInvolved.length-1] : undefined;
+        
+        if (FootballDataService.isHomeTeam(matchDetail.team.id, footballData)) {
+          title = `${FootballDataService.getMatchTitle(footballData)} ${FootballDataService.getDescriptionHTMLIcon(footballData)}`;
+        } else {
+          title = `${FootballDataService.getDescriptionHTMLIcon(footballData)} ${FootballDataService.getMatchTitle(footballData)}`;
+        }
+        description = (footballData.competitions && footballData.competitions.length>0 && footballData.competitions[0].details && footballData.competitions[0].details.length>0) ? `${FootballDataService.getDescriptionHTMLIcon(footballData)}${footballData.competitions[0].details[footballData.competitions[0].details.length-1].type.text} - ${athlete?athlete.displayName:''}` : ``;
+      }
     }
     
     return {
       id: footballData.id,
-      title: FootballDataService.getMatchTitle(footballData),
+      title,
       description,
       lat: 0,
       lon: 0,
@@ -158,6 +167,13 @@ export class FootballDataService {
       originIconId: 'football-news',
       link: newsData.links && newsData.links.web ? newsData.links.web.href : 'https://www.espn.com/'
     };
+  }
+
+  static isHomeTeam(teamId: string, matchEvent: MatchEventWithCompetition): boolean {
+    return matchEvent?.competitions[0].competitors[0].team.id===teamId;
+  }
+  static isAwayTeam(teamId: string, matchEvent: MatchEventWithCompetition): boolean {
+    return matchEvent?.competitions[0].competitors[1].team.id===teamId;
   }
 
   static isGoal(footballData: MatchEventWithCompetition): boolean {

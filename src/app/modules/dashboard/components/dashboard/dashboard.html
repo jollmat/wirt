@@ -2326,7 +2326,7 @@
                         }
                     </div>
                     @if(footballDataLiveDetailTab==='STATS') {
-                        <div class="table-container w-60 d-flex flex-column justify-content-start align-items-start" style="height: 280px;overflow: auto;">
+                        <div class="table-container w-60 d-flex flex-column justify-content-start align-items-start" style="height: 420px;overflow: auto;">
                             <table class="table table-sm table-hover w-100">
                                 <tbody>
                                     @for (statsItem of displayConfig.detail.footballDataLive.competitions[0].competitors[0].statistics; track $index) {
@@ -2347,30 +2347,51 @@
                         </div>
                     }
                     @else {
-                        <div class="table-container w-60 d-flex flex-column justify-content-start align-items-start" style="height: 280px;overflow: auto;">
+                        <div class="table-container w-90 d-flex flex-column justify-content-start align-items-start" style="height: 420px;overflow: auto;">
                             @if(displayConfig.detail.footballDataLive.competitions[0].details) {
                                 <table class="table table-sm table-hover w-100">
                                     <tbody>
                                         @for (detailItem of sortedMatchDetails; track $index) {
+
                                         <tr>
-                                            <td class="w-10 text-end">{{detailItem.clock.displayValue}}</td>
-                                            <td class="w-80">
-                                                <ng-template [ngTemplateOutlet]="footballDetailTypeIcon" [ngTemplateOutletContext]="{detailItem}"></ng-template>
-                                                <img class="logo-mini" [src]="FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.logo || '?'" />
-                                                <span>
-                                                    {{detailItem.type.text}}
-                                                    @if(detailItem.athletesInvolved && detailItem.athletesInvolved.length>0) {
-                                                        , <a target="_blank" [href]="detailItem.athletesInvolved[0].links[0].href" class="text-link cursor-pointer" >{{detailItem.athletesInvolved[0].displayName}}</a> 
-                                                        @if(detailItem.type.text!=='Own Goal') {
-                                                            ({{FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.shortDisplayName || '?'}})
-                                                        }@else{
-                                                            ({{FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.athletesInvolved[0].team.id)?.shortDisplayName || '?'}})
-                                                        }
-                                                    }
-                                                </span>
+                                            <td class="w-45 text-end px-0">
+                                                @if(isHomeTeam(detailItem.team.id)) {
+                                                    <ng-container [ngTemplateOutlet]="detailTeamTemplate" [ngTemplateOutletContext]="{detailItem, isHome: true}"></ng-container>
+                                                }
                                             </td>
-                                            <td></td>
+                                            <td class="text-center">
+                                                {{detailItem.clock.displayValue}}
+                                            </td>
+                                            <td class="w-45 text-start px-0">
+                                                @if(isAwayTeam(detailItem.team.id)) {
+                                                    <ng-container [ngTemplateOutlet]="detailTeamTemplate" [ngTemplateOutletContext]="{detailItem, isHome: false}"></ng-container>
+                                                }
+                                            </td>
                                         </tr>
+
+                                        <ng-template let-detailItem="detailItem" let-isHome="isHome" #detailTeamTemplate>
+                                            <div class="d-flex align-items-center w-100 gap-2" [ngClass]="{'justify-content-start':!isHome, 'justify-content-end':isHome}">
+                                            @if(!isHome){
+                                                    <ng-template [ngTemplateOutlet]="footballDetailTypeIcon" [ngTemplateOutletContext]="{detailItem}"></ng-template>
+                                                    <img class="logo-mini" [src]="FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.logo || '?'" />
+                                            }
+                                            <span>
+                                            {{detailItem.type.text}}
+                                            @if(detailItem.athletesInvolved && detailItem.athletesInvolved.length>0) {
+                                                , <a target="_blank" [href]="detailItem.athletesInvolved[0].links[0].href" class="text-link cursor-pointer" >{{detailItem.athletesInvolved[0].displayName}}</a> 
+                                                @if(detailItem.type.text!=='Own Goal') {
+                                                    ({{FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.shortDisplayName || '?'}})
+                                                }@else{
+                                                    ({{FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.athletesInvolved[0].team.id)?.shortDisplayName || '?'}})
+                                                }
+                                            }
+                                            </span>
+                                            @if(isHome){
+                                                <img class="logo-mini" [src]="FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.logo || '?'" />
+                                                <ng-template [ngTemplateOutlet]="footballDetailTypeIcon" [ngTemplateOutletContext]="{detailItem, className: 'mx-0'}"></ng-template>
+                                            }
+                                            </div>
+                                        </ng-template>
                                         }
                                     </tbody>
                                 </table>
@@ -2386,15 +2407,15 @@
     }
 </ng-template>
 
-<ng-template let-detailItem="detailItem" #footballDetailTypeIcon>
+<ng-template let-detailItem="detailItem" let-className="className" #footballDetailTypeIcon>
     @if(FootballDataService.goalTypes.includes(detailItem.type.text)) {
-        <i class="fas fa-futbol me-2" [ngClass]="{'text-danger': detailItem.type.text==='Own Goal', 'text-light': detailItem.type.text!=='Own Goal'}"></i>
+        <i class="fas fa-futbol {{className || ''}}" [ngClass]="{'text-danger': detailItem.type.text==='Own Goal', 'text-light': detailItem.type.text!=='Own Goal'}"></i>
     }
     @if(detailItem.yellowCard) {
-        <i class="fas fa-square text-warning me-2"></i>
+        <i class="fas fa-square text-warning {{className || ''}}"></i>
     }
     @if(detailItem.redCard) {
-        <i class="fas fa-square text-danger me-2"></i>
+        <i class="fas fa-square text-danger {{className || ''}}"></i>
     }
 </ng-template>
 

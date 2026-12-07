@@ -106,6 +106,28 @@ span {
         border-radius: 15px;
         font-weight: 200;
     }
+
+    &.badge-near {
+        font-size: 12px;
+        background-color: orange;
+        color: #333;
+        border-radius: 5px;
+    }
+    &.mag {
+        font-weight: 100 !important;
+        &.mag-imperceptible {
+            color: $text-color !important;
+        }
+        &.mag-low, &.mag-weak, &.mag-very-weak {
+            color: rgb(172, 248, 157) !important;
+        }
+        &.mag-medium {
+            color: rgb(228, 203, 59) !important;
+        }
+        &.mag-high {
+            color: #dc0028 !important;
+        }
+    }
 }
 
 .form-check-input {
