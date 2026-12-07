@@ -2177,8 +2177,8 @@ export class Dashboard implements OnInit, OnDestroy {
         }
       }
       if (sortConfig.field==='country') {
-        const aValue = a.flag.alt ? a.flag.alt : '';
-        const bValue = b.flag.alt ? b.flag.alt : '';
+        const aValue = (a.flag && a.flag.alt) ? a.flag.alt : '';
+        const bValue = (b.flag && b.flag.alt) ? b.flag.alt : '';
         if (sortConfig.dir==='DESC') {
           append = aValue > bValue ? -1 : 1;
         } else {
