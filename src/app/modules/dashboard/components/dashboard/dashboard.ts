@@ -2053,7 +2053,7 @@ export class Dashboard implements OnInit, OnDestroy {
 
   playerStatsId = signal('');
   playerStatscategoryIndex = signal(0);
-  loadFootballDataPlayerStats(player: EspnAthlete, league = 'eng.1') {
+  loadFootballDataPlayerStats(player: EspnAthlete) {
     if (player.id!==this.playerStatsId()) {
       this.playerStatscategoryIndex.set(0);
       this.playerStatsId.set(player.id);
@@ -2196,9 +2196,9 @@ export class Dashboard implements OnInit, OnDestroy {
             append = aValue > bValue ? 1 : -1;
           }
         } else {
-          const aValue = this.getLeagueStatsItemByName(sortConfig.field, a.stats) || 0;
-          const bValue = this.getLeagueStatsItemByName(sortConfig.field, b.stats) || 0;
-          if (sortConfig.dir==='ASC') {
+          const aValue = this.getLeagueStatsItemByName(sortConfig.field, a.stats)?.value || 0;
+          const bValue = this.getLeagueStatsItemByName(sortConfig.field, b.stats)?.value || 0;
+          if (sortConfig.dir==='DESC') {
             append = aValue > bValue ? -1 : 1;
           } else {
             append = aValue > bValue ? 1 : -1;
