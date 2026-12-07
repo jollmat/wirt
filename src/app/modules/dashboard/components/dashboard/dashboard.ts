@@ -2121,14 +2121,19 @@ export class Dashboard implements OnInit, OnDestroy {
           append = aValue > bValue ? 1 : -1;
         }
       }
-      if (sortConfig.field==='position') {
+      if (sortConfig.field === 'position') {
         const positions = ['Goalkeeper', 'Defender', 'Midfielder', 'Forward'];
-        const aValue = a.position.displayName ? positions.indexOf(a.position.displayName) : '';
-        const bValue = b.position.displayName ? positions.indexOf(b.position.displayName) : '';
-        if (sortConfig.dir==='DESC') {
-          append = aValue > bValue ? -1 : 1;
+        const aValue = positions.indexOf(a.position?.displayName || '');
+        const bValue = positions.indexOf(b.position?.displayName || '');
+        if (aValue !== bValue) {
+          append = sortConfig.dir === 'DESC'
+            ? bValue - aValue
+            : aValue - bValue;
         } else {
-          append = aValue > bValue ? 1 : -1;
+          append = a.displayName.localeCompare(b.displayName);
+          if (sortConfig.dir === 'DESC') {
+            append *= -1;
+          }
         }
       }
       if (sortConfig.field==='height') {
