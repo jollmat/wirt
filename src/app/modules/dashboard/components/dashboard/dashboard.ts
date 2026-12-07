@@ -707,7 +707,8 @@ export class Dashboard implements OnInit, OnDestroy {
   }
   loadCityAlertsLive() {
     this.cityAlertLiveError = undefined;
-    if (this.displayConfig.widget.cityAlertLiveIncidents.display && !this.displayConfig.widget.cityAlertLiveIncidents.paused && ((!this.realTimeMode() && !this.displayConfig.widget.cityAlertLiveIncidents.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.cityAlertLiveIncidents.realTime))){
+    if ((this.displayConfig.widget.cityAlertLiveIncidents.display && !this.displayConfig.widget.cityAlertLiveIncidents.paused && ((!this.realTimeMode() && !this.displayConfig.widget.cityAlertLiveIncidents.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.cityAlertLiveIncidents.realTime)))){
+      console.log('loadCityAlertsLive()');
       this.cityAlertLiveSubscription = this.cityAlertLiveService.getCityAlertIncidents(this.dateFrom, this.dateTo).subscribe({
         next: (_cityAlertLiveIncidents) => {
           this.displayConfig.widget.cityAlertLiveIncidents.display = true;
@@ -2009,8 +2010,69 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   saveWidgetConfiguration() {
+    // Refresh widget if is set to visible
+    let widgetsDisplays: {widgetId: string, originalVisibility?: boolean, newVisibility?: boolean}[] = [];
+    Object.entries(this.displayConfig.widget).forEach(([key, value]) => {
+      if (value.display!==undefined) {
+        widgetsDisplays.push({widgetId: key, originalVisibility: value.display});
+      }
+    });
+    Object.entries(this.displayConfigEditing.widget).forEach(([key, value]) => {
+      if (value.display!==undefined) {
+        const widgetsDisplaysItem = widgetsDisplays.find((_widgetsDisplayItem) => _widgetsDisplayItem.widgetId===key);
+        if (widgetsDisplaysItem) {
+          widgetsDisplaysItem.newVisibility = value.display;
+        }
+      }
+    });
+    widgetsDisplays = widgetsDisplays.filter((a) => {
+      return (a.newVisibility!==a.originalVisibility) && a.newVisibility===true;
+    });
+    
+    // Update and store config
     this.appConfigService.storeDisplayConfig(this.displayConfigEditing);
     this.displayConfig = JSON.parse(JSON.stringify(this.displayConfigEditing));
+
+    // Load widget data if is set to visible
+    if (widgetsDisplays.length>0) {
+      widgetsDisplays.forEach((_widgetDisplay) => {
+        switch(_widgetDisplay.widgetId) {
+          case 'earthQuakes':
+            this.loadEarthquakes();
+            break;
+          case 'natureEvents':
+            this.loadNaturalEvents();
+            break;
+          case 'alertsLive':
+            this.loadAlertsLive();
+            break;
+          case 'cityAlertLiveIncidents':
+            this.loadCityAlertsLive();
+            break;
+          case 'whoDiseaseNews':
+            this.loadWhoDiseaseNews();
+            break;
+          case 'gNews':
+            this.loadGNews();
+            break;
+          case 'volcanoes':
+            this.loadVolcanoes();
+            break;
+          case 'apiStatus':
+            this.loadApiStatus();
+            break;
+          case 'openMeteoLocations':
+            this.loadOpenMeteo();
+            break;
+          case 'footballDataLive':
+            this.loadFootbalDataMatches();
+            break;
+          case 'footballDataNews':
+            this.loadFootballDataNews();
+            break;
+        }
+      })
+    }
     this.closeDialogPopup()
   }
 
