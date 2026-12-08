@@ -285,7 +285,7 @@ export class Dashboard implements OnInit, OnDestroy {
   mapSelectorMaximized = signal(true);
 
   userCoords = signal<{ latitude: number; longitude: number } | null>(null);
-  userNearKm = 50;
+  userNearKm = 100;
   nearKmOptions = [5,10,50,100,250,500,1000,2500,5000];
 
   withinTimeOptions: {text: string, value: number}[] = [
