@@ -23,7 +23,12 @@ export class FootballDataService {
     { name: 'Serie A', id: 'ita.1' },
     { name: 'Bundesliga', id: 'ger.1' },
     { name: 'Ligue 1', id: 'fra.1' },
-    { name: 'Champions League', id: 'uefa.champions' }
+    { name: 'Champions League', id: 'uefa.champions' },
+    { name: 'Women\'s Champions League', id: 'uefa.wchampions' },
+    { name: 'NWSL', id: 'usa.nwsl' },
+    { name: 'Women\'s World Cup', id: 'fifa.wwc' },
+    { name: 'Women\'s Super League', id: 'eng.w.1' },
+    { name: 'Liga F', id: 'esp.w.1' }
   ];
 
   constructor(
