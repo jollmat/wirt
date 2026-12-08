@@ -167,19 +167,19 @@
                                         <td class="icon-column">
                                             <span [innerHTML]="sanitizeHtml(getItemDisplayConfig(recentEvent.originIconId, recentEvent.type).iconTag)"></span>
                                         </td>
-                                        <td class="wrap-100px"><span ngbTooltip="{{recentEvent.type}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{recentEvent.type}}</span></td>
+                                        <td class="wrap-100px"><span ngbTooltip="{{recentEvent.type}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{recentEvent.type}}</span></td>
                                         @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
                                             <td class="wrap-100px" *appDevice="'desktop'; deviceInfo: deviceInfo">
-                                                <span ngbTooltip="{{recentEvent.category}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{recentEvent.category}}</span>
+                                                <span ngbTooltip="{{recentEvent.category}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{recentEvent.category}}</span>
                                             </td>
                                         }
                                         <td class="wrap-200px">
                                             @if (recentEvent.link) {
                                                 <a [href]="sanitizeUrl(recentEvent.link)" target="_blank">
-                                                    <span [ngbTooltip]="recentCommonEventTitleDescTemplate" [tooltipContext]="{title: recentEvent.title, description: recentEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top" [innerHTML]="sanitizeHtml(recentEvent.title)"></span>
+                                                    <span [ngbTooltip]="recentCommonEventTitleDescTemplate" [tooltipContext]="{title: recentEvent.title, description: recentEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto" [innerHTML]="sanitizeHtml(recentEvent.title)"></span>
                                                 </a>
                                             }@else {
-                                                <span [ngbTooltip]="recentCommonEventTitleDescTemplate" [tooltipContext]="{title: recentEvent.title, description: recentEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top" [innerHTML]="sanitizeHtml(recentEvent.title)"></span>
+                                                <span [ngbTooltip]="recentCommonEventTitleDescTemplate" [tooltipContext]="{title: recentEvent.title, description: recentEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto" [innerHTML]="sanitizeHtml(recentEvent.title)"></span>
                                             }
                                             <ng-template let-title="title" let-description="description" #recentCommonEventTitleDescTemplate>
                                                 <div class="w-100 d-flex flex-column">
@@ -345,13 +345,13 @@
                                         <td>
                                             <span [innerHTML]="sanitizeHtml(getItemDisplayConfig(nearEvent.originIconId, nearEvent.type).iconTag)"></span>
                                         </td>
-                                        <td class="wrap-100px"><span ngbTooltip="{{nearEvent.type}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{nearEvent.type}}</span></td>
+                                        <td class="wrap-100px"><span ngbTooltip="{{nearEvent.type}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{nearEvent.type}}</span></td>
                                         @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.nearEvents.widthClass==='w-100') {
-                                        <td class="wrap-100px" *appDevice="'desktop'; deviceInfo: deviceInfo"><span ngbTooltip="{{nearEvent.category}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{nearEvent.category}}</span></td>
+                                        <td class="wrap-100px" *appDevice="'desktop'; deviceInfo: deviceInfo"><span ngbTooltip="{{nearEvent.category}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{nearEvent.category}}</span></td>
                                         }
                                         <td class="wrap-200px">
                                             <a [href]="sanitizeUrl(nearEvent.link)" target="_blank">
-                                                <span [ngbTooltip]="nearCommonEventTitleDescTemplate" [tooltipContext]="{title: nearEvent.title, description: nearEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top" [innerHTML]="sanitizeHtml(nearEvent.title)"></span>
+                                                <span [ngbTooltip]="nearCommonEventTitleDescTemplate" [tooltipContext]="{title: nearEvent.title, description: nearEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto" [innerHTML]="sanitizeHtml(nearEvent.title)"></span>
                                             </a>
                                             <ng-template let-title="title" let-description="description" #nearCommonEventTitleDescTemplate>
                                                 <div class="w-100 d-flex flex-column">
@@ -361,7 +361,7 @@
                                             </ng-template>
                                         </td>
                                         @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
-                                        <td class="wrap-150px" *appDevice="'desktop'; deviceInfo: deviceInfo"><span ngbTooltip="{{nearEvent.description}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{nearEvent.description}}</span></td>
+                                        <td class="wrap-150px" *appDevice="'desktop'; deviceInfo: deviceInfo"><span ngbTooltip="{{nearEvent.description}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{nearEvent.description}}</span></td>
                                         }
                                         <td class="wrap-150px">{{nearEvent.origin}}</td>
                                     </tr>
@@ -1874,7 +1874,7 @@
                                 id="showEarthquakes"
                                 [(ngModel)]="displayConfig.map.earhQuakes">
                             <label class="form-check-label cursor-pointer" for="showEarthquakes">
-                                Earthquakes ({{earthQuakes.length}})
+                                Earthquakes ({{filteredEarthquakes.length}})
                             </label>
                         </div>
                         }
@@ -1975,7 +1975,22 @@
                                 id="showVolcanoes"
                                 [(ngModel)]="displayConfig.map.volcanoes">
                             <label class="form-check-label cursor-pointer" for="showVolcanoes">
-                                Volcanoes ({{volcanoesReports.length}})
+                                Volcanoes ({{filteredVolcanoes.length}})
+                            </label>
+                        </div>
+                        }
+
+                        @if(displayConfig.widget.openMeteoLocations.display) {
+                        <div class="separator" [ngClass]="{'vertical': mapSelectorMaximized(), 'horizontal': !mapSelectorMaximized()}"></div>
+                        <div class="d-flex align-items-start form-check m-0 gap-2">
+                            <input
+                                style="top: -3px;position: relative;"
+                                class="form-check-input"
+                                type="checkbox"
+                                id="showOpenMeteo"
+                                [(ngModel)]="displayConfig.map.openMeteoLocations">
+                            <label class="form-check-label cursor-pointer" for="showOpenMeteo">
+                                Open Meteo ({{filteredOpenMeteoLocations.length}})
                             </label>
                         </div>
                         }
@@ -1987,7 +2002,7 @@
                         }
                         
                     </div>
-                    <app-leaflet-map [locations]="filteredLocations" [userRadius]="{lat: userCoords()?.latitude, lon: userCoords()?.longitude, radiusKm: userNearKm}"></app-leaflet-map>
+                    <app-leaflet-map [locations]="filteredMapItems" [userRadius]="{lat: userCoords()?.latitude, lon: userCoords()?.longitude, radiusKm: userNearKm}"></app-leaflet-map>
                 </div>
 
             }

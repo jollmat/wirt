@@ -202,6 +202,7 @@ export class Dashboard implements OnInit, OnDestroy {
     {type: 'api-status', icon: 'fa-signal'},
     {type: 'football-news', icon: 'fa-futbol'},
     {type: 'football-data', icon: 'fa-futbol'},
+    {type: 'open-meteo', icon: 'fa-cloud-sun-rain'},
 
     {type: 'crime', icon: 'fa-skull'},
     {type: 'violent crime', icon: 'fa-gun'},
@@ -520,6 +521,10 @@ export class Dashboard implements OnInit, OnDestroy {
       case 'football-news':
         icon = this.getFaIconByTypeOrCategory(source);
         color = iconColor || '#dc0b00';
+        break;
+      case 'open-meteo':
+        icon = this.getFaIconByTypeOrCategory(source);
+        color = iconColor || 'orange';
         break;
     }
     return {
@@ -856,15 +861,11 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   getWeatherDescription(code: number): string {
-    return WEATHER_ICONS[code]?.description ?? 'Unknown';
+    return OpenMeteoService.getWeatherDescription(code);
   }
 
   getWeatherIcon(code: number, isDay: number): string {
-    const weather = WEATHER_ICONS[code];
-    if (!weather) {
-      return '❓';
-    }
-    return isDay ? weather.day : weather.night;
+    return OpenMeteoService.getWeatherIcon(code, isDay);
   }
 
   getStringToDate(dateStr: string): Date {
@@ -1811,7 +1812,7 @@ export class Dashboard implements OnInit, OnDestroy {
     });
   }
 
-  get filteredLocations(): MapLocation[] {
+  get filteredMapItems(): MapLocation[] {
     this.locations = [];
     if (this.displayConfig.map.earhQuakes) {
       this.earthQuakes.forEach((_earthQuake, idx) => {
@@ -1930,6 +1931,24 @@ export class Dashboard implements OnInit, OnDestroy {
           icon,
           color
         });
+      });
+    }
+    if (this.displayConfig.map.openMeteoLocations) {
+      this.openMeteoLocations.forEach((_openMeteoLocation, idx) => {
+        const description = `<div class="p-1 mt-2">${OpenMeteoService.getHtmlTooltipDescription(_openMeteoLocation)}</div>`;
+        const color = 'transparent';
+        const mapLocation: MapLocation = {
+          id: crypto.getRandomValues(
+            new Uint32Array(1)
+          )[0],
+          name: `${OpenMeteoService.getWeatherIcon(_openMeteoLocation.forecast.current.weather_code, _openMeteoLocation.forecast.current.is_day)} ${_openMeteoLocation.location.name}`,
+          latitude: _openMeteoLocation.location.lat,
+          longitude: _openMeteoLocation.location.lon,
+          description,
+          icon: OpenMeteoService.getWeatherIcon(_openMeteoLocation.forecast.current.weather_code, _openMeteoLocation.forecast.current.is_day),
+          color
+        }
+        this.locations.push(mapLocation);
       });
     }
     return this.locations;

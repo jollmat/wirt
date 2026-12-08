@@ -3,6 +3,7 @@ import { inject, Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject, catchError, forkJoin, map, Observable, of, Subscription, switchMap } from 'rxjs';
 import { OpenStreetmapService } from './open-streetmap-service';
 import { CommonEventInterface } from '../model/common/interfaces/common-event.interface';
+import { WEATHER_ICONS } from '../model/common/interfaces/weather-icon.interface';
 
 export interface WeatherResponse {
   latitude: number;
@@ -192,11 +193,35 @@ export class OpenMeteoService implements OnDestroy {
   }
   /* End Stored locations */
 
+  public static getHtmlTooltipDescription(event: {location: OpenMeteoLocation, forecast: WeatherResponse}) {
+    return `<span class="mb-2 text-info">${OpenMeteoService.getWeatherDescription(event.forecast.current.weather_code)}</span>` +
+    `<ul style="list-style-type: none;" class="p-0 m-0">` + 
+    `<li>Temp. (2m): ${event.forecast.current.temperature_2m} ${event.forecast.current_units.temperature_2m}</li>` + 
+    `<li>Apparent Temp.: ${event.forecast.current.apparent_temperature} ${event.forecast.current_units.apparent_temperature}</li>` + 
+    `<li>Wind speed: ${event.forecast.current.wind_speed_10m} ${event.forecast.current_units.wind_speed_10m}</li>` + 
+    `<li>Rel. Humidity: ${event.forecast.current.relative_humidity_2m} ${event.forecast.current_units.relative_humidity_2m}</li>` + 
+    `<li>Precip: ${event.forecast.current.precipitation} ${event.forecast.current_units.precipitation}</li>` + 
+    `</ul>`;
+  }
+
+  public static getWeatherIcon(code: number, isDay: number): string {
+    const weather = WEATHER_ICONS[code];
+    if (!weather) {
+      return '❓';
+    }
+    return isDay ? weather.day : weather.night;
+  }
+
+  public static getWeatherDescription(code: number): string {
+    return WEATHER_ICONS[code]?.description ?? 'Unknown';
+  }
+
   public static toCommonEvent(event: {location: OpenMeteoLocation, forecast: WeatherResponse}): CommonEventInterface {
+
       return {
         id: crypto.getRandomValues(new Uint32Array(1))[0],
-        title: event.location.name,
-        description: 'Forecast updated',
+        title: `<span class="text-light">${OpenMeteoService.getWeatherIcon(event.forecast.current.weather_code, event.forecast.current.is_day)} ${event.location.name}</span>`,
+        description: OpenMeteoService.getHtmlTooltipDescription(event),
         lat: event.location.lat,
         lon: event.location.lon,
         type: 'weather-forecast',

@@ -110,7 +110,7 @@ export class LeafletMap implements OnChanges, OnInit, OnDestroy {
     this.mapType = type;
   }
 
-  createIcon(icon: string, color: string): L.DivIcon {
+  createIcon(icon: string, color: string, isFontawesome: boolean): L.DivIcon {
     return L.divIcon({
       className: 'custom-leaflet-icon',
       html: `
@@ -119,20 +119,20 @@ export class LeafletMap implements OnChanges, OnInit, OnDestroy {
           color: white;
           width: 28px;
           height: 28px;
-          border-radius: 50% 50% 50% 0;
+          border-radius: ${isFontawesome?'50% 50% 50% 0':'0px'};
           transform: rotate(-45deg);
           display: flex;
           align-items: center;
           justify-content: center;
-          border: 2px solid white;
+          border: ${isFontawesome?'2px solid white':'2px solid transparent'};
           box-shadow: 0 2px 6px rgba(0,0,0,.35);
-        ">
-          <i class="fa-solid ${icon}" style="
+        ">`+ 
+        ((isFontawesome) ?
+          `<i class="fa-solid ${icon}" style="
             transform: rotate(45deg);
             font-size: 17px;
-          "></i>
-        </div>
-      `,
+          "></i>` : `<span style="font-size:34px;">${icon}</span>`) +
+        `</div>`,
       iconSize: [38, 38],
       iconAnchor: [19, 38],
       popupAnchor: [0, -38]
@@ -150,7 +150,8 @@ export class LeafletMap implements OnChanges, OnInit, OnDestroy {
         {
           icon: this.createIcon(
             location.icon || 'fa-location-dot',
-            location.color || '#0d6efd'
+            location.color || '#0d6efd',
+            location.icon?.startsWith('fa-') || false
           )
         }
       ).bindPopup(popupContent);
