@@ -175,7 +175,7 @@
                                         }
                                         <td class="wrap-200px">
                                             @if (recentEvent.link) {
-                                                <a [href]="sanitizeUrl(recentEvent.link)" target="_blank">
+                                                <a [href]="sanitizeUrl(recentEvent.link || '')" target="_blank">
                                                     <span [ngbTooltip]="recentCommonEventTitleDescTemplate" [tooltipContext]="{title: recentEvent.title, description: recentEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto" [innerHTML]="sanitizeHtml(recentEvent.title)"></span>
                                                 </a>
                                             }@else {
@@ -1191,133 +1191,149 @@
                     <div class="w-100 table-container">
                         @if (!apiStatusError) {
                             @if(!deviceInfo.isMobile || !maximizedWidgetId) {
-                            <table class="table table-hover table-sm w-100">
-                                <thead>
-                                    <tr>
-                                        <th class="time-column text-center">
-                                            <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'time')">
-                                            Time
-                                            @if(openMeteoSortConfig.field==='time') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        <th class="text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'dist')">
-                                            Dist (Km)
-                                            @if(openMeteoSortConfig.field==='dist') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'location')">
-                                            Location
-                                            @if(openMeteoSortConfig.field==='location') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        <th></th>
-                                        <th class="text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'temperature')">
-                                            Temp. (2m)
-                                            @if(openMeteoSortConfig.field==='temperature') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        @if (maximizedWidgetId==='openWeatherLocations' || displayConfig.widget.openMeteoLocations.widthClass==='w-100') {
-                                            <th class="text-end">
-                                                <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'apparent_temperature')">
-                                                Apparent temperature
-                                                @if(openMeteoSortConfig.field==='apparent_temperature') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
-                                                }
-                                                </span>
-                                            </th>
-                                            <th class="text-end">
-                                                <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'relative_humidity')">
-                                                Relative humidity
-                                                @if(openMeteoSortConfig.field==='relative_humidity') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
-                                                }
-                                                </span>
-                                            </th>
-                                        }
-                                        <th class="text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'wind-speed')">
-                                            Wind speed
-                                            @if(openMeteoSortConfig.field==='wind-speed') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        <th class="text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'precipitation')">
-                                            Precip.
-                                            @if(openMeteoSortConfig.field==='precipitation') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        <th></th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @for (openMeteoLocation of filteredOpenMeteoLocations; track $index) {
-                                        <tr [ngClass]="isToday(null) ? 'today-event' : ''">
-                                            <td class="text-center">
-                                                <span [ngClass]="{'blink-slow': isWithinTime(getStringToDate(openMeteoLocation.forecast.current.time), withinTimeHours)}">
-                                                    @if(isToday(openMeteoLocation.forecast.current.time)) {
-                                                    {{openMeteoLocation.forecast.current.time | date: 'HH:mm'}} h.
-                                                    }@else {
-                                                    {{openMeteoLocation.forecast.current.time | date: 'dd.MM.yyyy - HH:mm'}}
+                                @if (!displayConfig.widget.openMeteoLocations.layout || displayConfig.widget.openMeteoLocations.layout==='TABLE') {
+                                    <table class="table table-hover table-sm w-100">
+                                        <thead>
+                                            <tr>
+                                                <th class="time-column text-center">
+                                                    <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'time')">
+                                                    Time
+                                                    @if(openMeteoSortConfig.field==='time') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
                                                     }
-                                                </span>
-                                            </td>
-                                            <td class="text-end">
-                                                <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: openMeteoLocation.location.lat, lng: openMeteoLocation.location.lon}"></ng-container>
-                                            </td>
-                                            <td>
-                                                {{openMeteoLocation.location.name}}
-                                            </td>
-                                            <td [ngClass]="{'text-start':maximizedWidgetId==='openWeatherLocations' || displayConfig.widget.openMeteoLocations.widthClass==='w-100','text-center':!(maximizedWidgetId==='openWeatherLocations' || displayConfig.widget.openMeteoLocations.widthClass==='w-100')}" class="text-center">
-                                                <span class="cursor-default" ngbTooltip="{{getWeatherDescription(openMeteoLocation.forecast.current.weather_code)}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{ getWeatherIcon(openMeteoLocation.forecast.current.weather_code,openMeteoLocation.forecast.current.is_day) }}</span>
+                                                    </span>
+                                                </th>
+                                                <th class="text-end">
+                                                    <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'dist')">
+                                                    Dist (Km)
+                                                    @if(openMeteoSortConfig.field==='dist') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                    </span>
+                                                </th>
+                                                <th>
+                                                    <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'location')">
+                                                    Location
+                                                    @if(openMeteoSortConfig.field==='location') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                    </span>
+                                                </th>
+                                                <th></th>
+                                                <th class="text-end">
+                                                    <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'temperature')">
+                                                    Temp. (2m)
+                                                    @if(openMeteoSortConfig.field==='temperature') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                    </span>
+                                                </th>
                                                 @if (maximizedWidgetId==='openWeatherLocations' || displayConfig.widget.openMeteoLocations.widthClass==='w-100') {
-                                                    <span class="ms-3">{{getWeatherDescription(openMeteoLocation.forecast.current.weather_code)}}</span>
+                                                    <th class="text-end">
+                                                        <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'apparent_temperature')">
+                                                        Apparent temperature
+                                                        @if(openMeteoSortConfig.field==='apparent_temperature') {
+                                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
+                                                        }
+                                                        </span>
+                                                    </th>
+                                                    <th class="text-end">
+                                                        <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'relative_humidity')">
+                                                        Relative humidity
+                                                        @if(openMeteoSortConfig.field==='relative_humidity') {
+                                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
+                                                        }
+                                                        </span>
+                                                    </th>
                                                 }
-                                            </td>
-                                            <td class="text-end">
-                                                {{openMeteoLocation.forecast.current.temperature_2m}}{{openMeteoLocation.forecast.current_units.temperature_2m}}
-                                            </td>
-                                            @if (maximizedWidgetId==='openWeatherLocations' || displayConfig.widget.openMeteoLocations.widthClass==='w-100') {
-                                            <td class="text-end">
-                                                {{openMeteoLocation.forecast.current.apparent_temperature}}{{openMeteoLocation.forecast.current_units.apparent_temperature}}
-                                            </td>
-                                            <td class="text-end">
-                                                {{openMeteoLocation.forecast.current.relative_humidity_2m}}{{openMeteoLocation.forecast.current_units.relative_humidity_2m}}
-                                            </td>
+                                                <th class="text-end">
+                                                    <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'wind-speed')">
+                                                    Wind speed
+                                                    @if(openMeteoSortConfig.field==='wind-speed') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                    </span>
+                                                </th>
+                                                <th class="text-end">
+                                                    <span class="cursor-pointer" (click)="toggleSort(openMeteoSortConfig, 'precipitation')">
+                                                    Precip.
+                                                    @if(openMeteoSortConfig.field==='precipitation') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':openMeteoSortConfig.dir==='DESC','fa-caret-up':openMeteoSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                    </span>
+                                                </th>
+                                                <th></th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (openMeteoLocation of filteredOpenMeteoLocations; track $index) {
+                                                <tr [ngClass]="isToday(null) ? 'today-event' : ''">
+                                                    <td class="text-center">
+                                                        <span [ngClass]="{'blink-slow': isWithinTime(getStringToDate(openMeteoLocation.forecast.current.time), withinTimeHours)}">
+                                                            @if(isToday(openMeteoLocation.forecast.current.time)) {
+                                                            {{openMeteoLocation.forecast.current.time | date: 'HH:mm'}} h.
+                                                            }@else {
+                                                            {{openMeteoLocation.forecast.current.time | date: 'dd.MM.yyyy - HH:mm'}}
+                                                            }
+                                                        </span>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: openMeteoLocation.location.lat, lng: openMeteoLocation.location.lon}"></ng-container>
+                                                    </td>
+                                                    <td>
+                                                        {{openMeteoLocation.location.name}}
+                                                    </td>
+                                                    <td [ngClass]="{'text-start':maximizedWidgetId==='openWeatherLocations' || displayConfig.widget.openMeteoLocations.widthClass==='w-100','text-center':!(maximizedWidgetId==='openWeatherLocations' || displayConfig.widget.openMeteoLocations.widthClass==='w-100')}" class="text-center">
+                                                        <span class="cursor-default" ngbTooltip="{{getWeatherDescription(openMeteoLocation.forecast.current.weather_code)}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{ getWeatherIcon(openMeteoLocation.forecast.current.weather_code,openMeteoLocation.forecast.current.is_day) }}</span>
+                                                        @if (maximizedWidgetId==='openWeatherLocations' || displayConfig.widget.openMeteoLocations.widthClass==='w-100') {
+                                                            <span class="ms-3">{{getWeatherDescription(openMeteoLocation.forecast.current.weather_code)}}</span>
+                                                        }
+                                                    </td>
+                                                    <td class="text-end">
+                                                        {{openMeteoLocation.forecast.current.temperature_2m}}{{openMeteoLocation.forecast.current_units.temperature_2m}}
+                                                    </td>
+                                                    @if (maximizedWidgetId==='openWeatherLocations' || displayConfig.widget.openMeteoLocations.widthClass==='w-100') {
+                                                    <td class="text-end">
+                                                        {{openMeteoLocation.forecast.current.apparent_temperature}}{{openMeteoLocation.forecast.current_units.apparent_temperature}}
+                                                    </td>
+                                                    <td class="text-end">
+                                                        {{openMeteoLocation.forecast.current.relative_humidity_2m}}{{openMeteoLocation.forecast.current_units.relative_humidity_2m}}
+                                                    </td>
+                                                    }
+                                                    <td class="text-end">
+                                                        {{openMeteoLocation.forecast.current.wind_speed_10m | number:'1.1-1'}} {{openMeteoLocation.forecast.current_units.wind_speed_10m}}
+                                                    </td>
+                                                    <td class="text-end">
+                                                        {{openMeteoLocation.forecast.current.precipitation}} {{openMeteoLocation.forecast.current_units.precipitation}}
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <ng-container [ngTemplateOutlet]="moreInfoLinkTemplate" [ngTemplateOutletContext]="{widgetId: 'openWeatherLocations', itemId: openMeteoLocation, templateElement: apiOpenMeteoDetailPopupTemplate}"></ng-container>
+                                                    </td>
+                                                    <td>
+                                                        @if (getDistanceKm(openMeteoLocation.location.lat, openMeteoLocation.location.lon)>0) {
+                                                            <a (click)="removeOpenMeteoLocation(openMeteoLocation)"><i class="fas fa-trash"></i></a>
+                                                        }
+                                                    </td>
+                                                </tr>
                                             }
-                                            <td class="text-end">
-                                                {{openMeteoLocation.forecast.current.wind_speed_10m | number:'1.1-1'}} {{openMeteoLocation.forecast.current_units.wind_speed_10m}}
-                                            </td>
-                                            <td class="text-end">
-                                                {{openMeteoLocation.forecast.current.precipitation}} {{openMeteoLocation.forecast.current_units.precipitation}}
-                                            </td>
-                                            <td class="text-center">
-                                                <ng-container [ngTemplateOutlet]="moreInfoLinkTemplate" [ngTemplateOutletContext]="{widgetId: 'openWeatherLocations', itemId: openMeteoLocation, templateElement: apiOpenMeteoDetailPopupTemplate}"></ng-container>
-                                            </td>
-                                            <td>
-                                                @if (getDistanceKm(openMeteoLocation.location.lat, openMeteoLocation.location.lon)>0) {
-                                                    <a (click)="removeOpenMeteoLocation(openMeteoLocation)"><i class="fas fa-trash"></i></a>
-                                                }
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
+                                        </tbody>
+                                    </table>
+                                }@else if (displayConfig.widget.openMeteoLocations.layout==='GRID') {
+                                    <div class="d-flex flex-wrap w-100 gap-2 p-2">
+                                        @for (openMeteoLocation of filteredOpenMeteoLocations; track $index) {
+                                            <div class="embedded-widget p-2">
+                                                <div class="fs-3" style="width: fit-content" 
+                                                    [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="bottom"
+                                                    [ngbTooltip]="OpenMeteoService.getWeatherDescription(openMeteoLocation.forecast.current.weather_code)">
+                                                    {{OpenMeteoService.getWeatherIcon(openMeteoLocation.forecast.current.weather_code, openMeteoLocation.forecast.current.is_day)}}
+                                                </div>
+                                                <h6>{{openMeteoLocation.location.name}}</h6>
+                                                <div [innerHTML]="OpenMeteoService.getHtmlTooltipDescription(openMeteoLocation)"></div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
                             }@else if(deviceInfo.isMobile && maximizedWidgetId==='openWeatherLocations') {
                                 <div class="d-flex flex-column gap-2 p-2">
                                     @for (event of filteredOpenMeteoLocations; track $index) {
@@ -2055,13 +2071,23 @@
             }
         </div>
     }
+    <!-- Widget layout buttons -->
+    <div class="btn-group wirt-btn-group">
+        <button [ngClass]="{'active': !widgetConfig.layout || widgetConfig.layout==='TABLE'}" (click)="updateWidgetLayout(widgetId, widgetConfig, 'TABLE')" type="button" class="btn px-0 cursor-pointer">
+            <i class="fas fa-bars"></i>
+        </button>
+        <button [ngClass]="{'active': widgetConfig.layout==='GRID'}" (click)="updateWidgetLayout(widgetId, widgetConfig, 'GRID')" type="button" class="btn px-0 cursor-pointer">
+            <i class="fas fa-grip"></i>
+        </button>
+    </div>
+
     <ng-container [ngTemplateOutlet]="toggleMaximize" [ngTemplateOutletContext]="{widgetId}"></ng-container>
     @if(!maximizedWidgetId){
         <ng-container [ngTemplateOutlet]="toggleCollapse" [ngTemplateOutletContext]="{widgetConfig}"></ng-container>
     }
     <i class="far me-2 cursor-pointer" 
     ngbTooltip="{{widgetConfig.paused?'Paused':'Pause'}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top"
-    (click)="widgetConfig.paused=!widgetConfig.paused;updateDisplayConfig()" 
+    (click)="widgetConfig.paused=!widgetConfig.paused;storeDisplayConfig()" 
     [ngClass]="{'fa-circle-pause': !widgetConfig.paused, 'fa-circle-play blink-smooth': widgetConfig.paused}">
     </i>
 </ng-template>
@@ -2563,7 +2589,7 @@
                             <tbody>
                                 @for (player of filteredRosterPlayers; track $index) {
                                 <tr [ngClass]="{'currentStatsPlayer': playerStatsId()===player.id}">
-                                    <td class="text-end">{{player.jersey}}</td>
+                                    <td class="text-end">{{player?.jersey}}</td>
                                     <td>{{player.displayName}}</td>
                                     <td class="text-center">{{player.dateOfBirth | date: 'dd.MM.yyyy'}}</td>
                                     <td class="text-end">{{player.age}}</td>

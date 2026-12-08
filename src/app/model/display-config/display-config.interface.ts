@@ -17,7 +17,8 @@ export interface WidgetDisplayConfig {
   soundAlert: {enabled: boolean, speaking: boolean},
   realTime: boolean,
   realTimeOnly: boolean,
-  paused: boolean
+  paused: boolean,
+  layout: 'TABLE' | 'GRID'
 };
 export interface WidgetsDisplayConfig {
   nearEvents: WidgetDisplayConfig,

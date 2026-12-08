@@ -371,12 +371,11 @@ export class Dashboard implements OnInit, OnDestroy {
     }
   }
 
-  updateDisplayConfig() {
+  storeDisplayConfig() {
     this.appConfigService.storeDisplayConfig(this.displayConfig);
   }
 
-  updateWidgetWidth(widgetId: string, widgetDisplayConf: WidgetDisplayConfig, widthClass: WidgetWidthClassType) {
-    widgetDisplayConf.widthClass = widthClass;
+  updateWidgetDisplayConfig(widgetId: string, widgetDisplayConf: WidgetDisplayConfig) {
     switch(widgetId) {
       case 'nearEvents':
         this.displayConfig.widget.nearEvents = widgetDisplayConf;
@@ -409,7 +408,17 @@ export class Dashboard implements OnInit, OnDestroy {
         this.displayConfig.widget.volcanoes = widgetDisplayConf;
         break;
     }
-    this.updateDisplayConfig();
+    this.storeDisplayConfig();
+  }
+
+  updateWidgetWidth(widgetId: string, widgetDisplayConf: WidgetDisplayConfig, widthClass: WidgetWidthClassType) {
+    widgetDisplayConf.widthClass = widthClass;
+    this.updateWidgetDisplayConfig(widgetId, widgetDisplayConf);
+  }
+
+  updateWidgetLayout(widgetId: string, widgetDisplayConf: WidgetDisplayConfig, layout: 'TABLE' | 'GRID') {
+    widgetDisplayConf.layout = layout;
+    this.updateWidgetDisplayConfig(widgetId, widgetDisplayConf);
   }
 
   sanitizeHtml(html: string): string {

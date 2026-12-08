@@ -1,4 +1,4 @@
-import { EventEmitter, Injectable, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { DisplayConfigInterface } from '../model/display-config/display-config.interface';
 import { BehaviorSubject } from 'rxjs';
 
@@ -51,7 +51,8 @@ export class AppConfigService {
           realTime: true,
           realTimeOnly: false,
           paused: false,
-          soundAlert: {enabled: false, speaking: false}
+          soundAlert: {enabled: false, speaking: false},
+          layout: 'TABLE'
         },
         recentEvents: {
           display: true,
@@ -60,7 +61,8 @@ export class AppConfigService {
           realTime: true,
           realTimeOnly: false,
           paused: false,
-          soundAlert: {enabled: false, speaking: false}
+          soundAlert: {enabled: false, speaking: false},
+          layout: 'TABLE'
         },
         earthQuakes: {
           display: false,
@@ -69,7 +71,8 @@ export class AppConfigService {
           realTime: false,
           realTimeOnly: false,
           paused: false,
-          soundAlert: {enabled: false, speaking: false}
+          soundAlert: {enabled: false, speaking: false},
+          layout: 'TABLE'
         },
         natureEvents: {
           display: false,
@@ -78,7 +81,8 @@ export class AppConfigService {
           realTime: true,
           realTimeOnly: false,
           paused: false,
-          soundAlert: {enabled: false, speaking: false}
+          soundAlert: {enabled: false, speaking: false},
+          layout: 'TABLE'
         },
         alertsLive: {
           display: true,
@@ -87,7 +91,8 @@ export class AppConfigService {
           realTime: false,
           realTimeOnly: false,
           paused: false,
-          soundAlert: {enabled: false, speaking: false}
+          soundAlert: {enabled: false, speaking: false},
+          layout: 'TABLE'
         },
         alertsLiveType: 'all',
         cityAlertLiveIncidents: {
@@ -97,7 +102,8 @@ export class AppConfigService {
           realTime: true,
           realTimeOnly: false,
           paused: false,
-          soundAlert: {enabled: false, speaking: false}
+          soundAlert: {enabled: false, speaking: false},
+          layout: 'TABLE'
         },
         cityAlertLiveCategory: 'all',
         cityAlertLiveType: 'all',
@@ -108,7 +114,8 @@ export class AppConfigService {
           soundAlert: {enabled: false, speaking: false},
           realTime: true,
           realTimeOnly: false,
-          paused: false
+          paused: false,
+          layout: 'TABLE'
         },
         whoDiseaseNews: {
           display: false,
@@ -117,7 +124,8 @@ export class AppConfigService {
           realTime: false,
           realTimeOnly: false,
           paused: false,
-          soundAlert: {enabled: false, speaking: false}
+          soundAlert: {enabled: false, speaking: false},
+          layout: 'TABLE'
         },
         gNews: {
           display: false,
@@ -126,7 +134,8 @@ export class AppConfigService {
           realTime: false,
           realTimeOnly: false,
           paused: false,
-          soundAlert: {enabled: false, speaking: false}
+          soundAlert: {enabled: false, speaking: false},
+          layout: 'TABLE'
         },
         volcanoes: {
           display: false,
@@ -135,7 +144,8 @@ export class AppConfigService {
           realTime: false,
           realTimeOnly: false,
           paused: false,
-          soundAlert: {enabled: false, speaking: false}
+          soundAlert: {enabled: false, speaking: false},
+          layout: 'TABLE'
         },
         apiStatus: {
           display: true,
@@ -144,7 +154,8 @@ export class AppConfigService {
           realTime: true,
           realTimeOnly: true,
           paused: false,
-          soundAlert: {enabled: false, speaking: false}
+          soundAlert: {enabled: false, speaking: false},
+          layout: 'TABLE'
         },
         openMeteoLocations: {
           display: true,
@@ -153,7 +164,8 @@ export class AppConfigService {
           realTime: true,
           paused: false,
           soundAlert: {enabled: false, speaking: false},
-          realTimeOnly: false
+          realTimeOnly: false,
+          layout: 'TABLE'
         },
         footballDataLive: {
           display: true,
@@ -162,7 +174,8 @@ export class AppConfigService {
           realTime: true,
           paused: false,
           soundAlert: {enabled: false, speaking: false},
-          realTimeOnly: false
+          realTimeOnly: false,
+          layout: 'TABLE'
         },
         footballDataNews: {
           display: true,
@@ -171,7 +184,8 @@ export class AppConfigService {
           realTime: true,
           paused: false,
           soundAlert: {enabled: false, speaking: false},
-          realTimeOnly: false
+          realTimeOnly: false,
+          layout: 'TABLE'
         }
       },
       map: {

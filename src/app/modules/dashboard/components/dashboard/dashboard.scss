@@ -68,6 +68,18 @@ $bg-color-widget-title: #1e1c1c;
             z-index: 1;
         }
     }
+
+    .embedded-widget {
+        overflow: auto;
+        border-radius: 4px;
+        border: 1px solid $border-color;
+        align-self: flex-start;
+
+        width: calc(25% - 6px);
+        display: flex;
+        flex-direction: column;
+        height: 230px;
+    }
 }
 
 .sidebar {
@@ -204,7 +216,7 @@ div {
 
 .wirt-btn-group {
     .btn {
-        min-width: 55px;
+        min-width: 35px;
         font-size: 0.85rem;
     }
 }
