@@ -2417,8 +2417,8 @@ export class Dashboard implements OnInit, OnDestroy {
         }
         break;
       case 'footballDataLive':
-        this.footballDataLiveDetailTab = 'STATS';
         this.displayConfig.detail.footballDataLive = itemRef as MatchEventWithCompetition;
+        this.footballDataLiveDetailTab = this.displayConfig.detail.footballDataLive && this.displayConfig.detail.footballDataLive.competitions[0].details.length>0 ? 'DETAILS' : 'STATS';
         if (templateElement) {
           this.dialogService.open(templateElement, {
             width: '750px',
