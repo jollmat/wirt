@@ -78,131 +78,139 @@
                     @if(!displayConfig.widget.recentEvents.collapsed){
                     <div class="w-100 flex-grow-1 overflow-auto table-container">
                         @if(!deviceInfo.isMobile || !maximizedWidgetId) {
-                        <table class="table table-hover table-sm w-100">
-                            <thead>
-                                <tr>
-                                    <th class="time-column text-center">
-                                        <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'time')">
-                                        Time
-                                        @if(recentEventsSortConfig.field==='time') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
-                                        }
-                                        </span>
-                                    </th>
-                                    <th class="dist-column text-end">
-                                        <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'dist')">
-                                        Dist (Km)
-                                        @if(recentEventsSortConfig.field==='dist') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
-                                        }
-                                        </span>
-                                    </th>
-                                    <th class="type-column"></th>
-                                    <th class="text-start">
-                                        <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'type')">
-                                        Type
-                                        @if(recentEventsSortConfig.field==='type') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
-                                        }
-                                        </span>
-                                    </th>
-                                    @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
-                                        <th class="type-column" *appDevice="'desktop'; deviceInfo: deviceInfo">
-                                            <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'category')">
-                                            Category
-                                            @if(recentEventsSortConfig.field==='category') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                    }
-                                    <th>
-                                        <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'title')">
-                                            Title
-                                            @if(recentEventsSortConfig.field==='title') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
-                                            }
-                                        </span>
-                                    </th>
-                                    @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
-                                    <th *appDevice="'desktop'; deviceInfo: deviceInfo">
-                                        <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'description')">
-                                            Description / Place
-                                            @if(recentEventsSortConfig.field==='description') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
-                                            }
-                                        </span>
-                                    </th>
-                                    }
-                                    <th class="source-column">
-                                        <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'origin')">
-                                        Source
-                                        @if(recentEventsSortConfig.field==='origin') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
-                                        }
-                                        </span>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @for (recentEvent of filteredRecentEvents; track $index) {
-                                    <tr [ngClass]="{
-                                        'urgent': recentEvent.type!=='weather-forecast' && isWithinTime(recentEvent.time, withinTimeHours) && isWithinRadius(recentEvent.lat, recentEvent.lon), 
-                                        'today-event': isToday(recentEvent.time)
-                                    }">
-                                        <td class="ps-2 text-center">
-                                            <span [ngClass]="{'blink-smooth': isWithinTime(recentEvent.time, withinTimeHours)}">
-                                                @if(isToday(recentEvent.time)) {
-                                                {{recentEvent.time | date: 'HH:mm'}} h.
-                                                }@else {
-                                                {{recentEvent.time | date: 'dd.MM.yyyy - HH:mm'}}
+                            @if (!displayConfig.widget.recentEvents.layout || displayConfig.widget.recentEvents.layout==='TABLE') {
+                                <table class="table table-hover table-sm w-100">
+                                    <thead>
+                                        <tr>
+                                            <th class="time-column text-center">
+                                                <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'time')">
+                                                Time
+                                                @if(recentEventsSortConfig.field==='time') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
                                                 }
-                                            </span>
-                                        </td>
-                                        <td class="text-end">
-                                            @if(recentEvent.lat!==0 && recentEvent.lon!==0){
-                                                <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat:recentEvent.lat, lng: recentEvent.lon, cssClass: isWithinTime(recentEvent.time, withinTimeHours) && isWithinRadius(recentEvent.lat, recentEvent.lon)?'blink-smooth':''}"></ng-container>
+                                                </span>
+                                            </th>
+                                            <th class="dist-column text-end">
+                                                <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'dist')">
+                                                Dist (Km)
+                                                @if(recentEventsSortConfig.field==='dist') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
+                                                }
+                                                </span>
+                                            </th>
+                                            <th class="type-column"></th>
+                                            <th class="text-start">
+                                                <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'type')">
+                                                Type
+                                                @if(recentEventsSortConfig.field==='type') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
+                                                }
+                                                </span>
+                                            </th>
+                                            @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
+                                                <th class="type-column" *appDevice="'desktop'; deviceInfo: deviceInfo">
+                                                    <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'category')">
+                                                    Category
+                                                    @if(recentEventsSortConfig.field==='category') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                    </span>
+                                                </th>
                                             }
-                                        </td>
-                                        <td class="icon-column">
-                                            <span [innerHTML]="sanitizeHtml(getItemDisplayConfig(recentEvent.originIconId, recentEvent.type).iconTag)"></span>
-                                        </td>
-                                        <td class="wrap-100px"><span ngbTooltip="{{recentEvent.type}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{recentEvent.type}}</span></td>
-                                        @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
-                                            <td class="wrap-100px" *appDevice="'desktop'; deviceInfo: deviceInfo">
-                                                <span ngbTooltip="{{recentEvent.category}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{recentEvent.category}}</span>
-                                            </td>
-                                        }
-                                        <td class="wrap-200px">
-                                            @if (recentEvent.link) {
-                                                <a [href]="sanitizeUrl(recentEvent.link || '')" target="_blank">
-                                                    <span [ngbTooltip]="recentCommonEventTitleDescTemplate" [tooltipContext]="{title: recentEvent.title, description: recentEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto" [innerHTML]="sanitizeHtml(recentEvent.title)"></span>
-                                                </a>
-                                            }@else {
-                                                <span [ngbTooltip]="recentCommonEventTitleDescTemplate" [tooltipContext]="{title: recentEvent.title, description: recentEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto" [innerHTML]="sanitizeHtml(recentEvent.title)"></span>
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'title')">
+                                                    Title
+                                                    @if(recentEventsSortConfig.field==='title') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
+                                            @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
+                                            <th *appDevice="'desktop'; deviceInfo: deviceInfo">
+                                                <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'description')">
+                                                    Description / Place
+                                                    @if(recentEventsSortConfig.field==='description') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
                                             }
-                                            <ng-template let-title="title" let-description="description" #recentCommonEventTitleDescTemplate>
-                                                <div class="w-100 d-flex flex-column">
-                                                    <h6 [innerHTML]="title"></h6>
-                                                    <p [innerHTML]="description"></p>
-                                                </div>
-                                            </ng-template>
-                                        </td>
-                                        @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
-                                            <td *appDevice="'desktop'; deviceInfo: deviceInfo" class="wrap-150px">
-                                                <span ngbTooltip="{{recentEvent.description}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top" [innerHtml]="recentEvent.description">{{recentEvent.description}}</span>
-                                            </td>
+                                            <th class="source-column">
+                                                <span class="cursor-pointer" (click)="toggleSort(recentEventsSortConfig, 'origin')">
+                                                Source
+                                                @if(recentEventsSortConfig.field==='origin') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':recentEventsSortConfig.dir==='DESC','fa-caret-up':recentEventsSortConfig.dir==='ASC'}"></i>
+                                                }
+                                                </span>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (recentEvent of filteredRecentEvents; track $index) {
+                                            <tr [ngClass]="{
+                                                'urgent': recentEvent.type!=='weather-forecast' && isWithinTime(recentEvent.time, withinTimeHours) && isWithinRadius(recentEvent.lat, recentEvent.lon), 
+                                                'today-event': isToday(recentEvent.time)
+                                            }">
+                                                <td class="ps-2 text-center">
+                                                    <span [ngClass]="{'blink-smooth': isWithinTime(recentEvent.time, withinTimeHours)}">
+                                                        @if(isToday(recentEvent.time)) {
+                                                        {{recentEvent.time | date: 'HH:mm'}} h.
+                                                        }@else {
+                                                        {{recentEvent.time | date: 'dd.MM.yyyy - HH:mm'}}
+                                                        }
+                                                    </span>
+                                                </td>
+                                                <td class="text-end">
+                                                    @if(recentEvent.lat!==0 && recentEvent.lon!==0){
+                                                        <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat:recentEvent.lat, lng: recentEvent.lon, cssClass: isWithinTime(recentEvent.time, withinTimeHours) && isWithinRadius(recentEvent.lat, recentEvent.lon)?'blink-smooth':''}"></ng-container>
+                                                    }
+                                                </td>
+                                                <td class="icon-column">
+                                                    <span [innerHTML]="sanitizeHtml(getItemDisplayConfig(recentEvent.originIconId, recentEvent.type).iconTag)"></span>
+                                                </td>
+                                                <td class="wrap-100px"><span ngbTooltip="{{recentEvent.type}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{recentEvent.type}}</span></td>
+                                                @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
+                                                    <td class="wrap-100px" *appDevice="'desktop'; deviceInfo: deviceInfo">
+                                                        <span ngbTooltip="{{recentEvent.category}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{recentEvent.category}}</span>
+                                                    </td>
+                                                }
+                                                <td class="wrap-200px">
+                                                    @if (recentEvent.link) {
+                                                        <a [href]="sanitizeUrl(recentEvent.link || '')" target="_blank">
+                                                            <span [ngbTooltip]="recentCommonEventTitleDescTemplate" [tooltipContext]="{title: recentEvent.title, description: recentEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto" [innerHTML]="sanitizeHtml(recentEvent.title)"></span>
+                                                        </a>
+                                                    }@else {
+                                                        <span [ngbTooltip]="recentCommonEventTitleDescTemplate" [tooltipContext]="{title: recentEvent.title, description: recentEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto" [innerHTML]="sanitizeHtml(recentEvent.title)"></span>
+                                                    }
+                                                    <ng-template let-title="title" let-description="description" #recentCommonEventTitleDescTemplate>
+                                                        <div class="w-100 d-flex flex-column">
+                                                            <h6 [innerHTML]="title"></h6>
+                                                            <p [innerHTML]="description"></p>
+                                                        </div>
+                                                    </ng-template>
+                                                </td>
+                                                @if(maximizedWidgetId==='recentEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
+                                                    <td *appDevice="'desktop'; deviceInfo: deviceInfo" class="wrap-150px">
+                                                        <span ngbTooltip="{{recentEvent.description}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top" [innerHtml]="recentEvent.description">{{recentEvent.description}}</span>
+                                                    </td>
+                                                }
+                                                <td class="wrap-150px">{{recentEvent.origin}}</td>
+                                            </tr>
                                         }
-                                        <td class="wrap-150px">{{recentEvent.origin}}</td>
-                                    </tr>
-                                }
-                                @if(filteredRecentEvents.length===0) {
-                                    <tr>
-                                        <td class="text-center" colspan="8" style="height: 150px;text-align: center;vertical-align: middle;">No recent elements found</td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
+                                        @if(filteredRecentEvents.length===0) {
+                                            <tr>
+                                                <td class="text-center" colspan="8" style="height: 150px;text-align: center;vertical-align: middle;">No recent elements found</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }@else if(displayConfig.widget.recentEvents.layout==='GRID') {
+                                <div class="d-flex flex-wrap w-100 gap-2 p-2">
+                                    @for (event of filteredRecentEvents; track $index) {
+                                        <ng-container [ngTemplateOutlet]="gridCommonEvent" [ngTemplateOutletContext]="{event}"></ng-container>
+                                    }
+                                </div>
+                            }
                         }
                         @else if(deviceInfo.isMobile && maximizedWidgetId==='recentEvents') {
                             <div class="d-flex flex-column gap-2 p-2">
@@ -256,123 +264,131 @@
                     @if(!displayConfig.widget.nearEvents.collapsed){
                     <div class="w-100 flex-grow-1 overflow-auto table-container">
                         @if(!deviceInfo.isMobile || !maximizedWidgetId) {
-                        <table class="table table-hover table-sm w-100">
-                            <thead>
-                                <tr>
-                                    <th class="time-column text-center">
-                                        <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'time')">
-                                        Time
-                                        @if(nearEventsSortConfig.field==='time') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':nearEventsSortConfig.dir==='DESC','fa-caret-up':nearEventsSortConfig.dir==='ASC'}"></i>
-                                        }
-                                        </span>
-                                    </th>
-                                    <th class="dist-column text-end">
-                                        <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'dist')">
-                                        Dist (Km)
-                                        @if(nearEventsSortConfig.field==='dist') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':nearEventsSortConfig.dir==='DESC','fa-caret-up':nearEventsSortConfig.dir==='ASC'}"></i>
-                                        }
-                                        </span>
-                                    </th>
-                                    <th class="type-column"></th>
-                                    <th class="text-start">
-                                        <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'type')">
-                                        Type
-                                        @if(nearEventsSortConfig.field==='type') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':nearEventsSortConfig.dir==='DESC','fa-caret-up':nearEventsSortConfig.dir==='ASC'}"></i>
-                                        }
-                                        </span>
-                                    </th>
-                                    @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.nearEvents.widthClass==='w-100') {
-                                    <th class="type-column" *appDevice="'desktop'; deviceInfo: deviceInfo">
-                                        <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'category')">
-                                        Category
-                                        @if(nearEventsSortConfig.field==='category') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':nearEventsSortConfig.dir==='DESC','fa-caret-up':nearEventsSortConfig.dir==='ASC'}"></i>
-                                        }
-                                        </span>
-                                    </th>
-                                    }
-                                    <th>
-                                        <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'title')">
-                                            Title
-                                            @if(nearEventsSortConfig.field==='title') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':nearEventsSortConfig.dir==='DESC','fa-caret-up':nearEventsSortConfig.dir==='ASC'}"></i>
-                                            }
-                                        </span>
-                                    </th>
-                                    @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.nearEvents.widthClass==='w-100') {
-                                    <th *appDevice="'desktop'; deviceInfo: deviceInfo">
-                                        <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'description')">
-                                            Description / Place
-                                            @if(nearEventsSortConfig.field==='description') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':nearEventsSortConfig.dir==='DESC','fa-caret-up':nearEventsSortConfig.dir==='ASC'}"></i>
-                                            }
-                                        </span>
-                                    </th>
-                                    }
-                                    <th class="source-column">
-                                        <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'origin')">
-                                        Source
-                                        @if(nearEventsSortConfig.field==='origin') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':nearEventsSortConfig.dir==='DESC','fa-caret-up':nearEventsSortConfig.dir==='ASC'}"></i>
-                                        }
-                                        </span>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @for (nearEvent of filteredNearEvents; track $index) {
-                                    <tr [ngClass]="{
-                                        'urgent': nearEvent.type!=='weather-forecast' && isWithinTime(nearEvent.time, withinTimeHours) && isWithinRadius(nearEvent.lat, nearEvent.lon), 
-                                        'today-event': isToday(nearEvent.time)
-                                        }">
-                                        <td class="ps-2 text-center">
-                                            <span [ngClass]="{'blink-smooth': isWithinTime(nearEvent.time, withinTimeHours) && isWithinRadius(nearEvent.lat, nearEvent.lon)}">
-                                                @if(isToday(nearEvent.time)) {
-                                                {{nearEvent.time | date: 'HH:mm'}} h.
-                                                }@else {
-                                                {{nearEvent.time | date: 'dd.MM.yyyy - HH:mm'}}
+                            @if (!displayConfig.widget.nearEvents.layout || displayConfig.widget.nearEvents.layout==='TABLE') {
+                                <table class="table table-hover table-sm w-100">
+                                    <thead>
+                                        <tr>
+                                            <th class="time-column text-center">
+                                                <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'time')">
+                                                Time
+                                                @if(nearEventsSortConfig.field==='time') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':nearEventsSortConfig.dir==='DESC','fa-caret-up':nearEventsSortConfig.dir==='ASC'}"></i>
                                                 }
-                                            </span>
-                                        </td>
-                                        <td class="text-end">
-                                            @if(nearEvent.lat!==0 && nearEvent.lon!==0) {
-                                            <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat:nearEvent.lat, lng: nearEvent.lon, cssClass: isWithinTime(nearEvent.time, withinTimeHours) && isWithinRadius(nearEvent.lat, nearEvent.lon)?'blink-smooth':''}"></ng-container>
+                                                </span>
+                                            </th>
+                                            <th class="dist-column text-end">
+                                                <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'dist')">
+                                                Dist (Km)
+                                                @if(nearEventsSortConfig.field==='dist') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':nearEventsSortConfig.dir==='DESC','fa-caret-up':nearEventsSortConfig.dir==='ASC'}"></i>
+                                                }
+                                                </span>
+                                            </th>
+                                            <th class="type-column"></th>
+                                            <th class="text-start">
+                                                <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'type')">
+                                                Type
+                                                @if(nearEventsSortConfig.field==='type') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':nearEventsSortConfig.dir==='DESC','fa-caret-up':nearEventsSortConfig.dir==='ASC'}"></i>
+                                                }
+                                                </span>
+                                            </th>
+                                            @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.nearEvents.widthClass==='w-100') {
+                                            <th class="type-column" *appDevice="'desktop'; deviceInfo: deviceInfo">
+                                                <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'category')">
+                                                Category
+                                                @if(nearEventsSortConfig.field==='category') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':nearEventsSortConfig.dir==='DESC','fa-caret-up':nearEventsSortConfig.dir==='ASC'}"></i>
+                                                }
+                                                </span>
+                                            </th>
                                             }
-                                        </td>
-                                        <td>
-                                            <span [innerHTML]="sanitizeHtml(getItemDisplayConfig(nearEvent.originIconId, nearEvent.type).iconTag)"></span>
-                                        </td>
-                                        <td class="wrap-100px"><span ngbTooltip="{{nearEvent.type}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{nearEvent.type}}</span></td>
-                                        @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.nearEvents.widthClass==='w-100') {
-                                        <td class="wrap-100px" *appDevice="'desktop'; deviceInfo: deviceInfo"><span ngbTooltip="{{nearEvent.category}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{nearEvent.category}}</span></td>
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'title')">
+                                                    Title
+                                                    @if(nearEventsSortConfig.field==='title') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':nearEventsSortConfig.dir==='DESC','fa-caret-up':nearEventsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
+                                            @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.nearEvents.widthClass==='w-100') {
+                                            <th *appDevice="'desktop'; deviceInfo: deviceInfo">
+                                                <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'description')">
+                                                    Description / Place
+                                                    @if(nearEventsSortConfig.field==='description') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':nearEventsSortConfig.dir==='DESC','fa-caret-up':nearEventsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
+                                            }
+                                            <th class="source-column">
+                                                <span class="cursor-pointer" (click)="toggleSort(nearEventsSortConfig, 'origin')">
+                                                Source
+                                                @if(nearEventsSortConfig.field==='origin') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':nearEventsSortConfig.dir==='DESC','fa-caret-up':nearEventsSortConfig.dir==='ASC'}"></i>
+                                                }
+                                                </span>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (nearEvent of filteredNearEvents; track $index) {
+                                            <tr [ngClass]="{
+                                                'urgent': nearEvent.type!=='weather-forecast' && isWithinTime(nearEvent.time, withinTimeHours) && isWithinRadius(nearEvent.lat, nearEvent.lon), 
+                                                'today-event': isToday(nearEvent.time)
+                                                }">
+                                                <td class="ps-2 text-center">
+                                                    <span [ngClass]="{'blink-smooth': isWithinTime(nearEvent.time, withinTimeHours) && isWithinRadius(nearEvent.lat, nearEvent.lon)}">
+                                                        @if(isToday(nearEvent.time)) {
+                                                        {{nearEvent.time | date: 'HH:mm'}} h.
+                                                        }@else {
+                                                        {{nearEvent.time | date: 'dd.MM.yyyy - HH:mm'}}
+                                                        }
+                                                    </span>
+                                                </td>
+                                                <td class="text-end">
+                                                    @if(nearEvent.lat!==0 && nearEvent.lon!==0) {
+                                                    <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat:nearEvent.lat, lng: nearEvent.lon, cssClass: isWithinTime(nearEvent.time, withinTimeHours) && isWithinRadius(nearEvent.lat, nearEvent.lon)?'blink-smooth':''}"></ng-container>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <span [innerHTML]="sanitizeHtml(getItemDisplayConfig(nearEvent.originIconId, nearEvent.type).iconTag)"></span>
+                                                </td>
+                                                <td class="wrap-100px"><span ngbTooltip="{{nearEvent.type}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{nearEvent.type}}</span></td>
+                                                @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.nearEvents.widthClass==='w-100') {
+                                                <td class="wrap-100px" *appDevice="'desktop'; deviceInfo: deviceInfo"><span ngbTooltip="{{nearEvent.category}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{nearEvent.category}}</span></td>
+                                                }
+                                                <td class="wrap-200px">
+                                                    <a [href]="sanitizeUrl(nearEvent.link)" target="_blank">
+                                                        <span [ngbTooltip]="nearCommonEventTitleDescTemplate" [tooltipContext]="{title: nearEvent.title, description: nearEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto" [innerHTML]="sanitizeHtml(nearEvent.title)"></span>
+                                                    </a>
+                                                    <ng-template let-title="title" let-description="description" #nearCommonEventTitleDescTemplate>
+                                                        <div class="w-100 d-flex flex-column">
+                                                            <h6 [innerHTML]="title"></h6>
+                                                            <p [innerHTML]="description"></p>
+                                                        </div>
+                                                    </ng-template>
+                                                </td>
+                                                @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
+                                                <td class="wrap-150px" *appDevice="'desktop'; deviceInfo: deviceInfo"><span ngbTooltip="{{nearEvent.description}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{nearEvent.description}}</span></td>
+                                                }
+                                                <td class="wrap-150px">{{nearEvent.origin}}</td>
+                                            </tr>
                                         }
-                                        <td class="wrap-200px">
-                                            <a [href]="sanitizeUrl(nearEvent.link)" target="_blank">
-                                                <span [ngbTooltip]="nearCommonEventTitleDescTemplate" [tooltipContext]="{title: nearEvent.title, description: nearEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto" [innerHTML]="sanitizeHtml(nearEvent.title)"></span>
-                                            </a>
-                                            <ng-template let-title="title" let-description="description" #nearCommonEventTitleDescTemplate>
-                                                <div class="w-100 d-flex flex-column">
-                                                    <h6 [innerHTML]="title"></h6>
-                                                    <p [innerHTML]="description"></p>
-                                                </div>
-                                            </ng-template>
-                                        </td>
-                                        @if(maximizedWidgetId==='nearEvents' || displayConfig.widget.recentEvents.widthClass==='w-100') {
-                                        <td class="wrap-150px" *appDevice="'desktop'; deviceInfo: deviceInfo"><span ngbTooltip="{{nearEvent.description}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{nearEvent.description}}</span></td>
+                                        @if(filteredNearEvents.length===0) {
+                                            <tr>
+                                                <td class="text-center" colspan="8" style="height: 150px;text-align: center;vertical-align: middle;">No elements near your location</td>
+                                            </tr>
                                         }
-                                        <td class="wrap-150px">{{nearEvent.origin}}</td>
-                                    </tr>
-                                }
-                                @if(filteredNearEvents.length===0) {
-                                    <tr>
-                                        <td class="text-center" colspan="8" style="height: 150px;text-align: center;vertical-align: middle;">No elements near your location</td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
+                                    </tbody>
+                                </table>
+                            }@else if(displayConfig.widget.nearEvents.layout==='GRID') {
+                                <div class="d-flex flex-wrap w-100 gap-2 p-2">
+                                    @for (event of filteredNearEvents; track $index) {
+                                        <ng-container [ngTemplateOutlet]="gridCommonEvent" [ngTemplateOutletContext]="{event}"></ng-container>
+                                    }
+                                </div>
+                            }
                         }@else if(deviceInfo.isMobile && maximizedWidgetId==='nearEvents') {
                             <div class="d-flex flex-column gap-2 p-2">
                                 @for (event of filteredNearEvents; track $index) {
@@ -2228,9 +2244,23 @@
         <div class="common-event-title w-100 p-2">
             <a href="{{event.link}}" target="_blank">{{event.title}}</a>
         </div>
-        <div class="common-event-title w-100 p-2 pt-0">
-            {{event.description}}
+        <div class="common-event-title w-100 p-2 pt-0" [innerHTML]="event.description"></div>
+    </div>
+</ng-template>
+
+<ng-template let-event="event" #gridCommonEvent>
+    <div class="embedded-widget p-2">
+        <div class="d-flex justify-content-between w-100">
+            <span [ngClass]="{'blink-smooth': isWithinTime(event.time)}">{{event.time | date: (isToday(event.time)) ? 'HH:mm' : 'dd.MM.yyyy - HH:mm'}} h.</span>
+            @if (event.lat>0 && event.lon>0) {
+                <span><ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: event.lat, lng: event.lon, showUnits: true}"></ng-container></span>
+            }
         </div>
+        <div class="my-2">{{event.type}}</div>
+        <div class="common-event-title w-100 p-2">
+            <a href="{{event.link}}" target="_blank" [innerHTML]="event.title"></a>
+        </div>
+        <div class="common-event-title w-100 p-2 pt-0" [innerHTML]="event.description"></div>
     </div>
 </ng-template>
 
