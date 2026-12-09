@@ -546,106 +546,138 @@
                     @if(!displayConfig.widget.seismicPortalEvents.collapsed){
                     <div class="w-100 table-container">
                         @if(!deviceInfo.isMobile || !maximizedWidgetId) {
-                            <table class="table table-hover table-sm w-100">
-                                <thead>
-                                    <tr>
-                                        <th class="time-column text-center">
-                                            <span class="cursor-pointer" (click)="toggleSort(seismicPortalEearthquakesSortConfig, 'time')">
-                                                Reception date
-                                                @if(seismicPortalEearthquakesSortConfig.field==='time') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':seismicPortalEearthquakesSortConfig.dir==='DESC','fa-caret-up':seismicPortalEearthquakesSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="dist-column text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(seismicPortalEearthquakesSortConfig, 'dist')">
-                                                Dist (Km)
-                                                @if(seismicPortalEearthquakesSortConfig.field==='dist') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':seismicPortalEearthquakesSortConfig.dir==='DESC','fa-caret-up':seismicPortalEearthquakesSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(seismicPortalEearthquakesSortConfig, 'place')">
-                                                Place
-                                                @if(seismicPortalEearthquakesSortConfig.field==='place') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':seismicPortalEearthquakesSortConfig.dir==='DESC','fa-caret-up':seismicPortalEearthquakesSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="text-end mag-column">
-                                            <span class="cursor-pointer" (click)="toggleSort(seismicPortalEearthquakesSortConfig, 'mag')">
-                                            Mag
-                                            @if(seismicPortalEearthquakesSortConfig.field==='mag') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':seismicPortalEearthquakesSortConfig.dir==='DESC','fa-caret-up':seismicPortalEearthquakesSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        <th class="text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(seismicPortalEearthquakesSortConfig, 'depth')">
-                                            Depth (Km)
-                                            @if(seismicPortalEearthquakesSortConfig.field==='depth') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':seismicPortalEearthquakesSortConfig.dir==='DESC','fa-caret-up':seismicPortalEearthquakesSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(seismicPortalEearthquakesSortConfig, 'perception')">
-                                            Perception
-                                            @if(seismicPortalEearthquakesSortConfig.field==='perception') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':seismicPortalEearthquakesSortConfig.dir==='DESC','fa-caret-up':seismicPortalEearthquakesSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        @if(maximizedWidgetId==='seismicPortal') {
-                                            <th>Perception description</th>
-                                        }
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @for (seismicPortalEvent of filteredSeismicPortalEearthquakes; track $index) {
-                                        <tr [ngClass]="{
-                                                'urgent': isWithinTime(seismicPortalEvent.data.properties.lastupdate, withinTimeHours) && isWithinRadius(seismicPortalEvent.data.properties.lat, seismicPortalEvent.data.properties.lon), 
-                                                'today-event': isToday(seismicPortalEvent.data.properties.lastupdate)
-                                            }">
-                                            <td class="nowrap text-center">
-                                                <span [ngClass]="{'blink-slow': isWithinTime(seismicPortalEvent.data.properties.receptionDate, withinTimeHours)}">
-                                                    @if(isToday(seismicPortalEvent.data.properties.receptionDate)) {
-                                                    {{seismicPortalEvent.data.properties.receptionDate | date: 'HH:mm'}} h.
-                                                    }@else {
-                                                    {{seismicPortalEvent.data.properties.receptionDate | date: 'dd.MM.yyyy - HH:mm'}}
+                            @if (!displayConfig.widget.seismicPortalEvents.layout || displayConfig.widget.seismicPortalEvents.layout==='TABLE') {
+                                <table class="table table-hover table-sm w-100">
+                                    <thead>
+                                        <tr>
+                                            <th class="time-column text-center">
+                                                <span class="cursor-pointer" (click)="toggleSort(seismicPortalEearthquakesSortConfig, 'time')">
+                                                    Reception date
+                                                    @if(seismicPortalEearthquakesSortConfig.field==='time') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':seismicPortalEearthquakesSortConfig.dir==='DESC','fa-caret-up':seismicPortalEearthquakesSortConfig.dir==='ASC'}"></i>
                                                     }
                                                 </span>
-                                            </td>
-                                            <td class="text-end">
-                                               <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: seismicPortalEvent.data.properties.lat, lng: seismicPortalEvent.data.properties.lon, cssClass: isWithinTime(seismicPortalEvent.data.properties.lastupdate, withinTimeHours) && isWithinRadius(seismicPortalEvent.data.properties.lat, seismicPortalEvent.data.properties.lon)?'blink-smooth':''}"></ng-container>
-                                            </td>
-                                            <td>
-                                                <span class="text-link me-2" (click)="goToMapCoords({lat: seismicPortalEvent.data.properties.lat, lng: seismicPortalEvent.data.properties.lon})">{{seismicPortalEvent.data.properties.flynn_region}}</span> <span class="opacity_45" [ngClass]="{'text-warning': seismicPortalEvent.action==='create'}">({{seismicPortalEvent.action.replace('create','new')}})</span>
-                                            </td>
-                                            <td class="text-end">
-                                                <span class="mag" [ngClass]="{
-                                                    'mag-imperceptible': ['imperceptible'].includes(seismicPortalEvent.data.properties.perception?.level ?? ''),
-                                                    'mag-low': ['weak', 'very-weak'].includes(seismicPortalEvent.data.properties.perception?.level ?? ''),
-                                                    'mag-medium': ['light', 'moderate'].includes(seismicPortalEvent.data.properties.perception?.level ?? ''),
-                                                    'mag-high': ['strong', 'very-strong'].includes(seismicPortalEvent.data.properties.perception?.level ?? '')
-                                                    }">
-                                                    {{ seismicPortalEvent.data.properties.mag | number:'1.1-1' }}
+                                            </th>
+                                            <th class="dist-column text-end">
+                                                <span class="cursor-pointer" (click)="toggleSort(seismicPortalEearthquakesSortConfig, 'dist')">
+                                                    Dist (Km)
+                                                    @if(seismicPortalEearthquakesSortConfig.field==='dist') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':seismicPortalEearthquakesSortConfig.dir==='DESC','fa-caret-up':seismicPortalEearthquakesSortConfig.dir==='ASC'}"></i>
+                                                    }
                                                 </span>
-                                            </td>
-                                            <td class="text-end">
-                                                {{seismicPortalEvent.data.properties.depth | number:'1.1-1'}}
-                                            </td>
-                                            <td class="wrap-125px">
-                                                <span ngbTooltip="{{seismicPortalEvent.data.properties.perception?.description}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{seismicPortalEvent.data.properties.perception?.level}}</span>
-                                            </td>
+                                            </th>
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(seismicPortalEearthquakesSortConfig, 'place')">
+                                                    Place
+                                                    @if(seismicPortalEearthquakesSortConfig.field==='place') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':seismicPortalEearthquakesSortConfig.dir==='DESC','fa-caret-up':seismicPortalEearthquakesSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
+                                            <th class="text-end mag-column">
+                                                <span class="cursor-pointer" (click)="toggleSort(seismicPortalEearthquakesSortConfig, 'mag')">
+                                                Mag
+                                                @if(seismicPortalEearthquakesSortConfig.field==='mag') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':seismicPortalEearthquakesSortConfig.dir==='DESC','fa-caret-up':seismicPortalEearthquakesSortConfig.dir==='ASC'}"></i>
+                                                }
+                                                </span>
+                                            </th>
+                                            <th class="text-end">
+                                                <span class="cursor-pointer" (click)="toggleSort(seismicPortalEearthquakesSortConfig, 'depth')">
+                                                Depth (Km)
+                                                @if(seismicPortalEearthquakesSortConfig.field==='depth') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':seismicPortalEearthquakesSortConfig.dir==='DESC','fa-caret-up':seismicPortalEearthquakesSortConfig.dir==='ASC'}"></i>
+                                                }
+                                                </span>
+                                            </th>
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(seismicPortalEearthquakesSortConfig, 'perception')">
+                                                Perception
+                                                @if(seismicPortalEearthquakesSortConfig.field==='perception') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':seismicPortalEearthquakesSortConfig.dir==='DESC','fa-caret-up':seismicPortalEearthquakesSortConfig.dir==='ASC'}"></i>
+                                                }
+                                                </span>
+                                            </th>
                                             @if(maximizedWidgetId==='seismicPortal') {
-                                                <td>{{seismicPortalEvent.data.properties.perception?.description}}</td>
+                                                <th>Perception description</th>
                                             }
                                         </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (seismicPortalEvent of filteredSeismicPortalEearthquakes; track $index) {
+                                            <tr [ngClass]="{
+                                                    'urgent': isWithinTime(seismicPortalEvent.data.properties.lastupdate, withinTimeHours) && isWithinRadius(seismicPortalEvent.data.properties.lat, seismicPortalEvent.data.properties.lon), 
+                                                    'today-event': isToday(seismicPortalEvent.data.properties.lastupdate)
+                                                }">
+                                                <td class="nowrap text-center">
+                                                    <span [ngClass]="{'blink-slow': isWithinTime(seismicPortalEvent.data.properties.receptionDate, withinTimeHours)}">
+                                                        @if(isToday(seismicPortalEvent.data.properties.receptionDate)) {
+                                                        {{seismicPortalEvent.data.properties.receptionDate | date: 'HH:mm'}} h.
+                                                        }@else {
+                                                        {{seismicPortalEvent.data.properties.receptionDate | date: 'dd.MM.yyyy - HH:mm'}}
+                                                        }
+                                                    </span>
+                                                </td>
+                                                <td class="text-end">
+                                                <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: seismicPortalEvent.data.properties.lat, lng: seismicPortalEvent.data.properties.lon, cssClass: isWithinTime(seismicPortalEvent.data.properties.lastupdate, withinTimeHours) && isWithinRadius(seismicPortalEvent.data.properties.lat, seismicPortalEvent.data.properties.lon)?'blink-smooth':''}"></ng-container>
+                                                </td>
+                                                <td>
+                                                    <span class="text-link me-2" (click)="goToMapCoords({lat: seismicPortalEvent.data.properties.lat, lng: seismicPortalEvent.data.properties.lon})">{{seismicPortalEvent.data.properties.flynn_region}}</span> <span class="opacity_45" [ngClass]="{'text-warning': seismicPortalEvent.action==='create'}">({{seismicPortalEvent.action.replace('create','new')}})</span>
+                                                </td>
+                                                <td class="text-end">
+                                                    <span class="mag" [ngClass]="{
+                                                        'mag-imperceptible': ['imperceptible'].includes(seismicPortalEvent.data.properties.perception?.level ?? ''),
+                                                        'mag-low': ['weak', 'very-weak'].includes(seismicPortalEvent.data.properties.perception?.level ?? ''),
+                                                        'mag-medium': ['light', 'moderate'].includes(seismicPortalEvent.data.properties.perception?.level ?? ''),
+                                                        'mag-high': ['strong', 'very-strong'].includes(seismicPortalEvent.data.properties.perception?.level ?? '')
+                                                        }">
+                                                        {{ seismicPortalEvent.data.properties.mag | number:'1.1-1' }}
+                                                    </span>
+                                                </td>
+                                                <td class="text-end">
+                                                    {{seismicPortalEvent.data.properties.depth | number:'1.1-1'}}
+                                                </td>
+                                                <td class="wrap-125px">
+                                                    <span ngbTooltip="{{seismicPortalEvent.data.properties.perception?.description}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{seismicPortalEvent.data.properties.perception?.level}}</span>
+                                                </td>
+                                                @if(maximizedWidgetId==='seismicPortal') {
+                                                    <td>{{seismicPortalEvent.data.properties.perception?.description}}</td>
+                                                }
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }@else if(displayConfig.widget.seismicPortalEvents.layout==='GRID') {
+                                <div class="d-flex flex-wrap w-100 gap-2 p-2">
+                                    @for (seismicPortalEvent of filteredSeismicPortalEearthquakes; track $index) {
+                                    <div class="embedded-widget p-2">
+                                        <div class="w-100 d-flex justify-content-between align-items-center">
+                                            <small [ngClass]="{'blink-smooth': isWithinTime(seismicPortalEvent.data.properties.lastupdate)}">{{seismicPortalEvent.data.properties.lastupdate | date: (isToday(seismicPortalEvent.data.properties.lastupdate))?'HH:mm':'dd.MM.yyyy - HH:mm'}}h.</small>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{showUnits: true, lat: seismicPortalEvent.data.properties.lat, lng: seismicPortalEvent.data.properties.lon, cssClass: isWithinTime(seismicPortalEvent.data.properties.lastupdate, withinTimeHours) && isWithinRadius(seismicPortalEvent.data.properties.lat, seismicPortalEvent.data.properties.lon)?'blink-smooth':''}"></ng-container>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex flex-column align-items-center justify-content-center w-100">
+                                            <span class="mag fs-3 my-2" [ngClass]="{
+                                                'mag-imperceptible': ['imperceptible'].includes(seismicPortalEvent.data.properties.perception?.level ?? ''),
+                                                'mag-low': ['weak', 'very-weak'].includes(seismicPortalEvent.data.properties.perception?.level ?? ''),
+                                                'mag-medium': ['light', 'moderate'].includes(seismicPortalEvent.data.properties.perception?.level ?? ''),
+                                                'mag-high': ['strong', 'very-strong'].includes(seismicPortalEvent.data.properties.perception?.level ?? '')
+                                                }">
+                                                {{ seismicPortalEvent.data.properties.mag | number:'1.1-1' }}
+                                            </span>
+                                        </div>
+                                        <span class="opacity_45" [ngClass]="{'text-warning': seismicPortalEvent.action==='create'}">
+                                            ({{seismicPortalEvent.action.replace('create','new')}})
+                                        </span>
+                                        <span class="text-link my-2" (click)="goToMapCoords({lat: seismicPortalEvent.data.properties.lat, lng: seismicPortalEvent.data.properties.lon})">
+                                            {{seismicPortalEvent.data.properties.flynn_region}}
+                                        </span>
+                                        <small>{{seismicPortalEvent.data.properties.perception?.description}}</small>
+                                    </div>
                                     }
-                                </tbody>
-                            </table>
+                                </div>
+                            }
                         }@else if(deviceInfo.isMobile && maximizedWidgetId==='seismicPortal') {
                             <div class="d-flex flex-column gap-2 p-2">
                                 @for (event of filteredSeismicPortalEearthquakes; track $index) {
