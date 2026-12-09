@@ -36,3 +36,33 @@
         opacity: 0;
     }
 }
+
+.soft-show {
+  animation: softShow 0.3s ease-in-out forwards;
+}
+
+@keyframes softShow {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.soft-hide {
+  animation: softHide 0.3s ease-in-out forwards;
+}
+
+@keyframes softHide {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}

@@ -1,12 +1,12 @@
-$text-color: #b1afaf;
-$text-color-dark: #b1afaf;
-$text-color-soft: #959595;
-$link-color: #e5dfce;
+$text-color: #E8EDF5;
+$text-color-dark: #c0cde2;
+$text-color-soft: #aeaedd;
+$link-color: #E8EDF5;
 
 $bg-color: #312d2d;
-$bg-color-input: #403c3c;
-$bg-color-button: #272525;
-$bg-color-th: #272525;
-$bg-color-map-options: #4e4949;
+$bg-color-input: rgba(16, 28, 45, 0.96);
+$bg-color-button: rgba(16, 28, 45, 0.96);
+$bg-color-th: rgba(16, 28, 45, 0.96);
+$bg-color-map-options: $bg-color;
 
-$border-color: #4e4c4c;
+$border-color: rgba(0, 153, 255, 0.25);

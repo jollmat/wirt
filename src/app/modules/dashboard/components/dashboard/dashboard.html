@@ -1,5 +1,5 @@
 @if(displayConfig) {
-<div class="d-flex flex-column w-100 min-vh-100">
+<div class="d-flex flex-column w-100 min-vh-100 soft-show">
     @if(true) {
     <div class="sticky-header w-100">
         @if(dateFrom && dateTo && deviceInfo){
@@ -39,7 +39,7 @@
 
                 <!-- Recent Events -->
                 @if(displayConfig.widget.recentEvents.display && ((!realTimeMode() && !displayConfig.widget.recentEvents.realTimeOnly)  || (realTimeMode() && displayConfig.widget.recentEvents.realTime))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.recentEvents.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='recentEvents', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='recentEvents', 'collapsed': displayConfig.widget.recentEvents.collapsed}">
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.recentEvents.widthClass:'w-100'}} soft-show" [ngClass]="{'widget_maximized': maximizedWidgetId==='recentEvents', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='recentEvents', 'collapsed': displayConfig.widget.recentEvents.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <div class="d-flex align-items-center">
                             @if(filteredRecentEvents && filteredRecentEvents.length>0) {
@@ -226,7 +226,7 @@
 
                 <!-- Near Events -->
                 @if(displayConfig.widget.nearEvents.display && ((!realTimeMode() && !displayConfig.widget.nearEvents.realTimeOnly)  || (realTimeMode() && displayConfig.widget.nearEvents.realTime))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.nearEvents.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='nearEvents', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='nearEvents', 'collapsed': displayConfig.widget.nearEvents.collapsed}">
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.nearEvents.widthClass:'w-100'}} soft-show" [ngClass]="{'widget_maximized': maximizedWidgetId==='nearEvents', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='nearEvents', 'collapsed': displayConfig.widget.nearEvents.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <div class="d-flex align-items-center">
                             @if(filteredNearEvents.length>0) {
@@ -403,7 +403,7 @@
 
                 <!-- USGS Earthquakes -->
                 @if(displayConfig.widget.earthQuakes.display && ((!realTimeMode() && !displayConfig.widget.earthQuakes.realTimeOnly)  || (realTimeMode() && displayConfig.widget.earthQuakes.realTime))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.earthQuakes.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='usgsEarthquakes', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='usgsEarthquakes', 'collapsed': displayConfig.widget.earthQuakes.collapsed}">
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.earthQuakes.widthClass:'w-100'}} soft-show" [ngClass]="{'widget_maximized': maximizedWidgetId==='usgsEarthquakes', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='usgsEarthquakes', 'collapsed': displayConfig.widget.earthQuakes.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
                             Earthquakes
@@ -532,7 +532,7 @@
 
                 <!-- Seismic Portal Events -->
                 @if(displayConfig.widget.seismicPortalEvents.display && ((!realTimeMode() && !displayConfig.widget.seismicPortalEvents.realTimeOnly)  || (realTimeMode() && displayConfig.widget.seismicPortalEvents.realTime))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.seismicPortalEvents.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='seismicPortal', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='seismicPortal', 'collapsed': displayConfig.widget.seismicPortalEvents.collapsed}">
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.seismicPortalEvents.widthClass:'w-100'}} soft-show" [ngClass]="{'widget_maximized': maximizedWidgetId==='seismicPortal', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='seismicPortal', 'collapsed': displayConfig.widget.seismicPortalEvents.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
                             Seismic Portal
@@ -709,7 +709,7 @@
 
                 <!-- Alerts Live -->
                 @if(displayConfig.widget.alertsLive.display && ((!realTimeMode() && !displayConfig.widget.alertsLive.realTimeOnly)  || (realTimeMode() && displayConfig.widget.alertsLive.realTime))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.alertsLive.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='alertsLive', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='alertsLive', 'collapsed': displayConfig.widget.alertsLive.collapsed}">
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.alertsLive.widthClass:'w-100'}} soft-show" [ngClass]="{'widget_maximized': maximizedWidgetId==='alertsLive', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='alertsLive', 'collapsed': displayConfig.widget.alertsLive.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
                             Alerts Live
@@ -819,7 +819,7 @@
 
                 <!-- City Alert Live -->
                 @if(displayConfig.widget.cityAlertLiveIncidents.display && ((!realTimeMode() && !displayConfig.widget.cityAlertLiveIncidents.realTimeOnly)  || (realTimeMode() && displayConfig.widget.cityAlertLiveIncidents.realTime))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.cityAlertLiveIncidents.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='cityAlert', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='cityAlert', 'collapsed': displayConfig.widget.cityAlertLiveIncidents.collapsed}">
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.cityAlertLiveIncidents.widthClass:'w-100'}} soft-show" [ngClass]="{'widget_maximized': maximizedWidgetId==='cityAlert', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='cityAlert', 'collapsed': displayConfig.widget.cityAlertLiveIncidents.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
                             City Alert Live
@@ -956,7 +956,7 @@
 
                 <!-- Football data live -->
                 @if(displayConfig.widget.footballDataLive.display && ((!realTimeMode() && !displayConfig.widget.footballDataLive.realTimeOnly)  || (realTimeMode() && displayConfig.widget.footballDataLive.realTime))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.footballDataLive.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='footballDataLive', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='footballDataLive', 'collapsed': displayConfig.widget.footballDataLive.collapsed}">
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.footballDataLive.widthClass:'w-100'}} soft-show" [ngClass]="{'widget_maximized': maximizedWidgetId==='footballDataLive', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='footballDataLive', 'collapsed': displayConfig.widget.footballDataLive.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
                             ESPN Football matches data
@@ -1154,7 +1154,7 @@
 
                 <!-- Football news -->
                 @if(displayConfig.widget.footballDataNews.display && ((!realTimeMode() && !displayConfig.widget.footballDataNews.realTimeOnly)  || (realTimeMode() && displayConfig.widget.footballDataNews.realTime))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.footballDataNews.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='footballDataNews', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='footballDataNews', 'collapsed': displayConfig.widget.footballDataNews.collapsed}">
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.footballDataNews.widthClass:'w-100'}} soft-show" [ngClass]="{'widget_maximized': maximizedWidgetId==='footballDataNews', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='footballDataNews', 'collapsed': displayConfig.widget.footballDataNews.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
                             Football news 
@@ -1298,7 +1298,7 @@
 
                 <!-- OpenMeteo locations -->
                 @if(displayConfig.widget.openMeteoLocations.display && ((!realTimeMode() && !displayConfig.widget.openMeteoLocations.realTimeOnly)  || (realTimeMode() && displayConfig.widget.openMeteoLocations.realTime))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.openMeteoLocations.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='openWeatherLocations', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='openWeatherLocations', 'collapsed': displayConfig.widget.openMeteoLocations.collapsed}">
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.openMeteoLocations.widthClass:'w-100'}} soft-show" [ngClass]="{'widget_maximized': maximizedWidgetId==='openWeatherLocations', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='openWeatherLocations', 'collapsed': displayConfig.widget.openMeteoLocations.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
                             OpenMeteo
@@ -1484,7 +1484,7 @@
 
                 <!-- API Status -->
                 @if(displayConfig.widget.apiStatus.display && ((!realTimeMode() && !displayConfig.widget.apiStatus.realTimeOnly)  || ((isToday(dateFrom) && isToday(dateTo)) || (realTimeMode() && displayConfig.widget.apiStatus.realTime)))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.apiStatus.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='apiStatus', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='apiStatus', 'collapsed': displayConfig.widget.apiStatus.collapsed}">
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.apiStatus.widthClass:'w-100'}} soft-show" [ngClass]="{'widget_maximized': maximizedWidgetId==='apiStatus', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='apiStatus', 'collapsed': displayConfig.widget.apiStatus.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
                             APIs Status
@@ -1586,7 +1586,7 @@
 
                 <!-- Volcanoes -->
                 @if(displayConfig.widget.volcanoes.display && ((!realTimeMode() && !displayConfig.widget.volcanoes.realTimeOnly)  || (realTimeMode() && displayConfig.widget.volcanoes.realTime))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.volcanoes.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='volcanoes', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='volcanoes', 'collapsed': displayConfig.widget.volcanoes.collapsed}">
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.volcanoes.widthClass:'w-100'}} soft-show" [ngClass]="{'widget_maximized': maximizedWidgetId==='volcanoes', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='volcanoes', 'collapsed': displayConfig.widget.volcanoes.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
                             Volcanoes
@@ -1709,7 +1709,7 @@
 
                 <!-- Natural events -->
                 @if(displayConfig.widget.natureEvents.display && ((!realTimeMode() && !displayConfig.widget.natureEvents.realTimeOnly)  || (realTimeMode() && displayConfig.widget.natureEvents.realTime))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.natureEvents.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='naturalEvents', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='naturalEvents', 'collapsed': displayConfig.widget.natureEvents.collapsed}">
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.natureEvents.widthClass:'w-100'}} soft-show" [ngClass]="{'widget_maximized': maximizedWidgetId==='naturalEvents', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='naturalEvents', 'collapsed': displayConfig.widget.natureEvents.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
                             Natural events
@@ -1816,7 +1816,7 @@
 
                 <!-- Who Disease News -->
                 @if(displayConfig.widget.whoDiseaseNews.display && ((!realTimeMode() && !displayConfig.widget.whoDiseaseNews.realTimeOnly)  || (realTimeMode() && displayConfig.widget.whoDiseaseNews.realTime))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.whoDiseaseNews.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='whoDisease', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='whoDisease', 'collapsed': displayConfig.widget.whoDiseaseNews.collapsed}">
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.whoDiseaseNews.widthClass:'w-100'}} soft-show" [ngClass]="{'widget_maximized': maximizedWidgetId==='whoDisease', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='whoDisease', 'collapsed': displayConfig.widget.whoDiseaseNews.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
                             Who Desease News
@@ -1907,7 +1907,7 @@
 
                 <!-- GNews -->
                 @if(displayConfig.widget.gNews.display && ((!realTimeMode() && !displayConfig.widget.gNews.realTimeOnly)  || (realTimeMode() && displayConfig.widget.gNews.realTime))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.gNews.widthClass:'w-100'}}" [ngClass]="{'widget_maximized': maximizedWidgetId==='gNews', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='gNews', 'collapsed': displayConfig.widget.gNews.collapsed}">
+                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.gNews.widthClass:'w-100'}} soft-show" [ngClass]="{'widget_maximized': maximizedWidgetId==='gNews', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='gNews', 'collapsed': displayConfig.widget.gNews.collapsed}">
                     <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
                         <span>
                             GNews
@@ -2005,7 +2005,7 @@
 
             } @else if (viewType()==='MAP') {
 
-                <div class="map-wrapper">
+                <div class="map-wrapper soft-show">
                     <div class="map-options d-flex justify-content-around py-2 px-3 gap-2" [ngClass]="{'flex-column pb-4': mapSelectorMaximized()}">
 
                         @if(mapSelectorMaximized()){
@@ -2249,7 +2249,7 @@
         <div class="common-event-title w-100 p-2">
             <a href="{{event.link}}" target="_blank">{{event.title}}</a>
         </div>
-        <div class="common-event-title w-100 p-2 pt-0" [innerHTML]="event.description"></div>
+        <div class="common-event-description w-100 p-2 pt-0" [innerHTML]="event.description"></div>
     </div>
 </ng-template>
 
@@ -2265,7 +2265,7 @@
         <div class="common-event-title w-100 mb-1">
             <a href="{{event.link}}" target="_blank" [innerHTML]="event.title"></a>
         </div>
-        <div class="common-event-title w-100 pt-0" [innerHTML]="event.description"></div>
+        <div class="common-event-description w-100 pt-0" [innerHTML]="event.description"></div>
     </div>
 </ng-template>
 

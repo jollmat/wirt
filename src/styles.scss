@@ -29,6 +29,11 @@
 html {
     overflow: hidden;
     font-family: var(--font-primary);
+
+    margin: 0;
+    min-height: 100%;
+    background-color: #080e19;
+    color: $text-color;
 }
 
 body, .popup {
@@ -36,6 +41,34 @@ body, .popup {
     color: $text-color !important;
     font-family: var(--font-primary);
     font-size: 13px;
+
+    margin: 0;
+    min-height: 100%;
+    background-color: #080e19;
+    color: #e8edf5;
+
+    background-image:
+        radial-gradient(
+        ellipse at 50% 0%,
+        rgba(0, 115, 220, 0.14),
+        transparent 55%
+        ),
+        linear-gradient(
+        rgba(70, 130, 180, 0.045) 1px,
+        transparent 1px
+        ),
+        linear-gradient(
+        90deg,
+        rgba(70, 130, 180, 0.045) 1px,
+        transparent 1px
+        );
+
+    background-size:
+        100% 100%,
+        40px 40px,
+        40px 40px;
+
+    background-attachment: fixed;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -48,6 +81,7 @@ button, input, select, textarea {
 
 .popup {
     border-radius: 4px;
+    border: 1px solid $border-color;
 
     .popup-header {
         border-bottom: 2px solid rgb(113, 102, 102);
@@ -65,9 +99,15 @@ a, .text-link {
 }
 
 ul {
+    margin-top:3px;
     list-style-type: none;
+    li {
+        color: $text-color-soft;
+        font-size: 12px;
+    }
 }
 
+.text-soft { color: $text-color-soft; }
 .text-orange { color: orange !important; }
 
 .fw-100 {
@@ -119,6 +159,8 @@ ul {
     background-color: $bg-color-input;
     color: $text-color;
     border-color: $border-color !important;
+    background-color: #272525;
+    opacity: 0.6;
     &:focus {
         background-color: $bg-color-input;
         color: $text-color;
@@ -128,6 +170,14 @@ ul {
         color: $text-color;
         opacity: .2;
     }
+}
+
+input::placeholder {
+  color: $text-color-soft;
+  opacity: 1;
+}
+.ng-select .ng-placeholder {
+  color: $text-color-soft !important;
 }
 
 span {
@@ -200,7 +250,7 @@ span {
         height: 36px;
         border: 1px solid $border-color !important;
         border-radius: 6px !important;
-        background-color: $bg-color !important;
+        background-color: $bg-color-input !important;
         font-size: 0.875rem !important;
         box-shadow: none !important;
     }

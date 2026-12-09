@@ -16,6 +16,12 @@ $bg-color-widget-title: #1e1c1c;
         height: calc((100vh / 3) - 51px);
         min-height: 0;
 
+        background: rgba(15, 27, 45, 0.82);
+  border: 1px solid rgba(75, 145, 210, 0.16);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+
         &.collapsed {
             height: 60px;
         }
@@ -62,6 +68,9 @@ $bg-color-widget-title: #1e1c1c;
             font-size: 16px;
             z-index: 1000;
             height: 45px;
+
+            background: rgba(16, 28, 45, 0.96);
+            border-bottom: 1px solid rgba(0, 153, 255, 0.25);
         }
 
         table {
@@ -108,7 +117,7 @@ $bg-color-widget-title: #1e1c1c;
 }
 
 .layout-container {
-    max-height: calc(100vh - 100px);
+    max-height: calc(100vh - 80px);
     overflow: auto;
 }
 
@@ -223,7 +232,8 @@ div {
 
 .wirt-btn-group .btn {
     background: transparent;
-    color: $border-color;
+    color: $text-color;
+    opacity: 1;
     padding: 1px 8px;
     font-size: 13px;
     font-weight: 200;
@@ -231,13 +241,21 @@ div {
     border-color: $border-color;
 
     &.active {
-        color: #c1b7b7;
+        color: $text-color;
         background-color: $border-color;
+        opacity: .1;
     }
 }
 
 .nearKmOption {
     font-size: 13px;
+}
+
+.common-event-title {
+    color: $text-color;
+}
+.common-event-description {
+    color: $text-color-soft;
 }
 
 .near-recent-events {
@@ -265,9 +283,11 @@ div {
     background-color: transparent;
     border: 1px solid $border-color;
     border-radius: 10px;
+    font-weight:200;
 
     &:hover {
-        background-color: #666;
+        background-color: $text-color-soft;
+        color: $bg-color;
     }
 }
 

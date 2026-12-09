@@ -3,8 +3,19 @@
 .header {
     border-bottom: 1px solid $border-color;
     background-color: #1e1c1c;
+
+    background: rgba(16, 28, 45, 0.96);
+    border-bottom: 1px solid rgba(0, 153, 255, 0.25);
+    height: 80px;
+    padding: 10 24px;
+    position: sticky;
+    top: 0;
     z-index: 1000;
-    position: relative;
+    backdrop-filter: blur(12px);
+
+    color: #E8EDF5;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
 }
 
 .fw-200 {

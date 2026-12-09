@@ -6,7 +6,7 @@ table {
         tr {
             th {
                 background-color: $bg-color-th !important;
-                color: #b1afaf !important;
+                color: $text-color !important;
                 position: sticky !important;
                 top: 0 !important;
                 z-index: 2 !important;
@@ -24,7 +24,7 @@ table {
             &.urgent {
                 td {
                     background-color: #ae1313 !important;
-                    color: #fff !important;
+                    color: $text-color-soft !important;
                     .cursor-pointer {
                         color: #fff !important;
                     }
@@ -33,6 +33,7 @@ table {
             td {
                 background-color: transparent !important;
                 color: $text-color-soft !important;
+                font-weight: 100;
 
                 img {
                     &.flag {
