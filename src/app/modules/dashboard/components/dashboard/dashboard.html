@@ -1268,6 +1268,7 @@
                                                         <span [ngClass]="{'blink-smooth': isWithinTime(footballNews.lastModified)}">{{footballNews.lastModified | date: 'dd.MM.yyyy - HH:mm'}}</span>
                                                     }   
                                                 }
+                                                <small>{{footballNews.competition}}</small>
                                                 <a class="fs-7 my-2 cursor-default" 
                                                     target="_blank"
                                                     [href]="footballNews.links?.web?.href"
@@ -1276,7 +1277,9 @@
                                                     {{footballNews.headline}}
                                                 </a>
                                                 @if(footballNews.images && footballNews.images.length>0){
-                                                    <img [src]="footballNews.images[0].url" class="w-100" />
+                                                    <div class="d-flex align-items-center justify-content-center w-100 py-1">
+                                                        <img [src]="footballNews.images[0].url" class="w-100" />
+                                                    </div>
                                                 }
                                             </div>
                                         }
