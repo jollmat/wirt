@@ -961,122 +961,170 @@
                     <div class="w-100 table-container">
                         @if (!footballDataLiveError) {
                             @if(!deviceInfo.isMobile || !maximizedWidgetId) {
-                            <table class="table table-hover table-sm w-100">
-                                <thead>
-                                    <tr>
-                                        <th class="time-column text-center">
-                                            <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'startDate')">
-                                            Start
-                                            @if(footballDataLiveSortConfig.field==='startDate') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        <th class="text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'minute')">
-                                            Minute
-                                            @if(footballDataLiveSortConfig.field==='minute') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'competition')">
-                                            Competition
-                                            @if(footballDataLiveSortConfig.field==='competition') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        <th class="text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'home')">
-                                            Home
-                                            @if(footballDataLiveSortConfig.field==='home') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        <th></th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'away')">
-                                            Away
-                                            @if(footballDataLiveSortConfig.field==='away') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'stadium')">
-                                            Stadium
-                                            @if(footballDataLiveSortConfig.field==='stadium') {
-                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        }
-                                        <th></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @for (footballDataEvent of filteredFootballDataLive; track $index) {
-                                        <tr [ngClass]="isToday(footballDataEvent.date) ? 'today-event' : ''">
-                                            <td class="text-center" [ngClass]="{'blink-smooth': isWithinTime( footballDataEvent.competitions[0].date, withinTimeHours)}">
-                                                @if(isToday(footballDataEvent.competitions[0].date)) {
-                                                    <span>{{footballDataEvent.competitions[0].date | date: 'HH:mm'}} h.</span>
-                                                }@else {
-                                                    <span>{{footballDataEvent.competitions[0].date | date: 'dd.MM.yyyy - HH:mm'}}</span>
-                                                }
-                                            </td>
-                                            <td class="text-end">
-                                                @if (footballDataEvent.status.type.state==='in') {
-                                                    @if (footballDataEvent.status.type.description!=='Halftime') {
-                                                        <span class="blink-smooth text-white">{{footballDataEvent.status.displayClock}}</span>
-                                                    }@else {
-                                                        <span class="blink-smooth text-white">Halftime</span>
-                                                    }
-                                                }@else if (footballDataEvent.status.type.state==='post') {
-                                                    <span>Full time</span>
-                                                }@else {
-                                                    <span class="p-2">-</span>
-                                                }
-                                            </td>
-                                            <td><span class="text-link cursor-pointer" (click)="loadFootballDataLeagueStandings(footballDataEvent.competition, footballDataLeagueStandingsTemplate)">{{footballDataEvent.competition}}</span></td>
-                                            <td class="text-end">
-                                                <span class="text-link" (click)="openFootballDataTeamRoster(footballDataEvent.competitions[0].competitors[0], footballDataEvent.competitionId, footballDataTeamRosterTemplate )">
-                                                @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
-                                                    {{footballDataEvent.competitions[0].competitors[0].team.displayName}}
-                                                }@else {
-                                                    {{footballDataEvent.competitions[0].competitors[0].team.shortDisplayName}}
+                                @if (!displayConfig.widget.footballDataLive.layout || displayConfig.widget.footballDataLive.layout==='TABLE') {
+                                <table class="table table-hover table-sm w-100">
+                                    <thead>
+                                        <tr>
+                                            <th class="time-column text-center">
+                                                <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'startDate')">
+                                                Start
+                                                @if(footballDataLiveSortConfig.field==='startDate') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
                                                 }
                                                 </span>
-                                            </td>
-                                            <td class="text-center">
-                                                <span class="me-1" [ngClass]="{'blink-smooth': isRecentGoal(footballDataEvent, footballDataEvent.competitions[0].competitors[0]), 'text-success': footballDataEvent.competitions[0].competitors[0].score>footballDataEvent.competitions[0].competitors[1].score}">{{footballDataEvent.competitions[0].competitors[0].score}}</span>
-                                                - 
-                                                <span class="ms-1" [ngClass]="{'blink-smooth': isRecentGoal(footballDataEvent, footballDataEvent.competitions[0].competitors[1]), 'text-success': footballDataEvent.competitions[0].competitors[1].score>footballDataEvent.competitions[0].competitors[0].score}">{{footballDataEvent.competitions[0].competitors[1].score}}</span>
-                                            </td>
-                                            <td>
-                                                <span class="text-link" (click)="openFootballDataTeamRoster(footballDataEvent.competitions[0].competitors[1], footballDataEvent.competitionId,footballDataTeamRosterTemplate )">
-                                                @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
-                                                    {{footballDataEvent.competitions[0].competitors[1].team.displayName}}
-                                                }@else {
-                                                    {{footballDataEvent.competitions[0].competitors[1].team.shortDisplayName}}
+                                            </th>
+                                            <th class="text-end">
+                                                <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'minute')">
+                                                Minute
+                                                @if(footballDataLiveSortConfig.field==='minute') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
                                                 }
                                                 </span>
-                                            </td>
+                                            </th>
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'competition')">
+                                                Competition
+                                                @if(footballDataLiveSortConfig.field==='competition') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
+                                                }
+                                                </span>
+                                            </th>
+                                            <th class="text-end">
+                                                <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'home')">
+                                                Home
+                                                @if(footballDataLiveSortConfig.field==='home') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
+                                                }
+                                                </span>
+                                            </th>
+                                            <th></th>
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'away')">
+                                                Away
+                                                @if(footballDataLiveSortConfig.field==='away') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
+                                                }
+                                                </span>
+                                            </th>
                                             @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
-                                            <td>{{footballDataEvent.competitions[0].venue.fullName}}, {{footballDataEvent.competitions[0].venue.address.city}}</td>
-                                            }
-                                            <td>
-                                                @if(footballDataEvent.status.type.state!=='pre') {
-                                                    <ng-container [ngTemplateOutlet]="moreInfoLinkTemplate" [ngTemplateOutletContext]="{widgetId:'footballDataLive', itemId: footballDataEvent, templateElement: footballDataLiveDetailPopupTemplate}"></ng-container>
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(footballDataLiveSortConfig, 'stadium')">
+                                                Stadium
+                                                @if(footballDataLiveSortConfig.field==='stadium') {
+                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataLiveSortConfig.dir==='DESC','fa-caret-up':footballDataLiveSortConfig.dir==='ASC'}"></i>
                                                 }
-                                            </td>
+                                                </span>
+                                            </th>
+                                            }
+                                            <th></th>
                                         </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (footballDataEvent of filteredFootballDataLive; track $index) {
+                                            <tr [ngClass]="isToday(footballDataEvent.date) ? 'today-event' : ''">
+                                                <td class="text-center" [ngClass]="{'blink-smooth': isWithinTime( footballDataEvent.competitions[0].date, withinTimeHours)}">
+                                                    @if(isToday(footballDataEvent.competitions[0].date)) {
+                                                        <span>{{footballDataEvent.competitions[0].date | date: 'HH:mm'}} h.</span>
+                                                    }@else {
+                                                        <span>{{footballDataEvent.competitions[0].date | date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                                    }
+                                                </td>
+                                                <td class="text-end">
+                                                    @if (footballDataEvent.status.type.state==='in') {
+                                                        @if (footballDataEvent.status.type.description!=='Halftime') {
+                                                            <span class="blink-smooth text-white">{{footballDataEvent.status.displayClock}}</span>
+                                                        }@else {
+                                                            <span class="blink-smooth text-white">Halftime</span>
+                                                        }
+                                                    }@else if (footballDataEvent.status.type.state==='post') {
+                                                        <span>Full time</span>
+                                                    }@else {
+                                                        <span class="p-2">-</span>
+                                                    }
+                                                </td>
+                                                <td><span class="text-link cursor-pointer" (click)="loadFootballDataLeagueStandings(footballDataEvent.competition, footballDataLeagueStandingsTemplate)">{{footballDataEvent.competition}}</span></td>
+                                                <td class="text-end">
+                                                    <span class="text-link" (click)="openFootballDataTeamRoster(footballDataEvent.competitions[0].competitors[0], footballDataEvent.competitionId, footballDataTeamRosterTemplate )">
+                                                    @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
+                                                        {{footballDataEvent.competitions[0].competitors[0].team.displayName}}
+                                                    }@else {
+                                                        {{footballDataEvent.competitions[0].competitors[0].team.shortDisplayName}}
+                                                    }
+                                                    </span>
+                                                </td>
+                                                <td class="text-center">
+                                                    <span class="me-1" [ngClass]="{'blink-smooth': isRecentGoal(footballDataEvent, footballDataEvent.competitions[0].competitors[0]), 'text-success': footballDataEvent.competitions[0].competitors[0].score>footballDataEvent.competitions[0].competitors[1].score}">{{footballDataEvent.competitions[0].competitors[0].score}}</span>
+                                                    - 
+                                                    <span class="ms-1" [ngClass]="{'blink-smooth': isRecentGoal(footballDataEvent, footballDataEvent.competitions[0].competitors[1]), 'text-success': footballDataEvent.competitions[0].competitors[1].score>footballDataEvent.competitions[0].competitors[0].score}">{{footballDataEvent.competitions[0].competitors[1].score}}</span>
+                                                </td>
+                                                <td>
+                                                    <span class="text-link" (click)="openFootballDataTeamRoster(footballDataEvent.competitions[0].competitors[1], footballDataEvent.competitionId,footballDataTeamRosterTemplate )">
+                                                    @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
+                                                        {{footballDataEvent.competitions[0].competitors[1].team.displayName}}
+                                                    }@else {
+                                                        {{footballDataEvent.competitions[0].competitors[1].team.shortDisplayName}}
+                                                    }
+                                                    </span>
+                                                </td>
+                                                @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
+                                                <td>{{footballDataEvent.competitions[0].venue.fullName}}, {{footballDataEvent.competitions[0].venue.address.city}}</td>
+                                                }
+                                                <td>
+                                                    @if(footballDataEvent.status.type.state!=='pre') {
+                                                        <ng-container [ngTemplateOutlet]="moreInfoLinkTemplate" [ngTemplateOutletContext]="{widgetId:'footballDataLive', itemId: footballDataEvent, templateElement: footballDataLiveDetailPopupTemplate}"></ng-container>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                                }@else if(displayConfig.widget.footballDataLive.layout==='GRID') {
+                                <div class="d-flex flex-wrap w-100 gap-2 p-2">
+                                    @for (footballDataEvent of filteredFootballDataLive; track $index) {
+                                        <div class="embedded-widget p-2">
+                                            @if(footballDataEvent.competitions[0].date) {
+                                                <div class="d-flex justify-content-between align-items-center w-100 mb-2">
+                                                    @if(isToday(footballDataEvent.competitions[0].date)) {
+                                                        <span [ngClass]="{'blink-smooth': isWithinTime(footballDataEvent.competitions[0].date)}">{{footballDataEvent.competitions[0].date | date: 'HH:mm'}} h.</span>
+                                                    }@else {
+                                                        <span [ngClass]="{'blink-smooth': isWithinTime(footballDataEvent.competitions[0].date)}">{{footballDataEvent.competitions[0].date | date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                                    }
+                                                    @if (footballDataEvent.status.type.state==='in') {
+                                                        @if (footballDataEvent.status.type.description!=='Halftime') {
+                                                            <span class="blink-smooth text-white">{{footballDataEvent.status.displayClock}}</span>
+                                                        }@else {
+                                                            <span class="blink-smooth text-white">Halftime</span>
+                                                        }
+                                                    }@else if (footballDataEvent.status.type.state==='post') {
+                                                        <span>Full time</span>
+                                                    }@else {
+                                                        <span class="px-2">-</span>
+                                                    }
+                                                </div>
+
+                                                <small class="my-2"><span class="text-link cursor-pointer" (click)="loadFootballDataLeagueStandings(footballDataEvent.competition, footballDataLeagueStandingsTemplate)">{{footballDataEvent.competition}}</span></small>
+
+                                                <ng-container [ngTemplateOutlet]="widgetCompetitor" [ngTemplateOutletContext]="{competitor: footballDataEvent.competitions[0].competitors[0], competitorOponent: footballDataEvent.competitions[0].competitors[1], footballDataEvent: footballDataEvent}"></ng-container>
+                                                <ng-container [ngTemplateOutlet]="widgetCompetitor" [ngTemplateOutletContext]="{competitor: footballDataEvent.competitions[0].competitors[1], competitorOponent: footballDataEvent.competitions[0].competitors[0], footballDataEvent: footballDataEvent}"></ng-container>
+                                                
+                                                <ng-template let-competitor="competitor" let-competitorOponent="competitorOponent" let-footballDataEvent="footballDataEvent" #widgetCompetitor>
+                                                    <div class="d-flex justify-content-between align-items-center w-100">
+                                                        <span class="text-link fs-7" (click)="openFootballDataTeamRoster(competitor, footballDataEvent.competitionId, footballDataTeamRosterTemplate )">
+                                                            <img class="logo-mini" [src]="competitor.team.logo" />
+                                                            @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
+                                                                {{competitor.team.displayName}}
+                                                            }@else {
+                                                                {{competitor.team.shortDisplayName}}
+                                                            }
+                                                        </span>
+                                                        <span class="fs-5" [ngClass]="{'blink-smooth': isRecentGoal(footballDataEvent, competitor), 'text-success': competitor.score>competitorOponent.score}">{{competitor.score}}</span>
+                                                    </div>
+                                                </ng-template>
+                                            }
+                                        </div>
                                     }
-                                </tbody>
-                            </table>
+                                </div>
+                                }
                             }
                         } @else {
                             <span class="text-danger p-3">{{gNewsError}}</span>
