@@ -19,3 +19,21 @@
         opacity: .6;
     }
 }
+
+.logo-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2px;
+  margin: 0;
+  min-height: auto;
+}
+
+.wirt-logo {
+  display: block;
+  width: 100px;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  filter: drop-shadow(0 0 12px rgba(0, 150, 255, 0.3));
+}

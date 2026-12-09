@@ -13,7 +13,7 @@ $bg-color-widget-title: #1e1c1c;
 
         display: flex;
         flex-direction: column;
-        height: calc((100vh / 3) - 50px);
+        height: calc((100vh / 3) - 51px);
         min-height: 0;
 
         &.collapsed {
@@ -84,7 +84,7 @@ $bg-color-widget-title: #1e1c1c;
 
 .sidebar {
     width: calc(80px);
-    height: calc(100vh - 105px);
+    height: calc(100vh - 90px);
 
     .sidebar-button  {
         width: 100%;

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output, signal } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnDestroy, OnInit, Output, signal } from '@angular/core';
 import { AuthService } from '../../../../services/auth-service';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
@@ -13,7 +13,7 @@ import { NgClass } from '@angular/common';
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })
-export class Header implements OnInit {
+export class Header implements OnInit, OnDestroy {
 
   @Output()
   onDateChangeEmitter = new EventEmitter<DateRangeConverted>();
@@ -25,6 +25,9 @@ export class Header implements OnInit {
   private router = inject(Router);
 
   user = signal('');
+
+  logoUrl = '/wirt-logo.gif';
+  private logoIntervalId?: ReturnType<typeof setInterval>;
 
   onDateRangeChange(event: DateRangeConverted): void {
     this.onDateChangeEmitter.emit(event);
@@ -56,6 +59,11 @@ export class Header implements OnInit {
   }
 
   ngOnInit(): void {
+
+    this.logoIntervalId = setInterval(() => {
+      this.logoUrl = `/wirt-logo.gif?t=${Date.now()}`;
+    }, 30000);
+
     AuthService.checkUser().subscribe({
       next: (loggedUser) => {
         if (loggedUser.length>0) {
@@ -65,6 +73,13 @@ export class Header implements OnInit {
         }
       }
     });
+
+  }
+
+  ngOnDestroy(): void {
+    if (this.logoIntervalId) {
+      clearInterval(this.logoIntervalId);
+    }
   }
 
 }

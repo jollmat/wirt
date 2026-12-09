@@ -2261,11 +2261,11 @@
                 <span><ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: event.lat, lng: event.lon, showUnits: true}"></ng-container></span>
             }
         </div>
-        <div class="my-2">{{event.type}}</div>
-        <div class="common-event-title w-100 p-2">
+        <div class="mb-3">{{event.type}}</div>
+        <div class="common-event-title w-100 mb-1">
             <a href="{{event.link}}" target="_blank" [innerHTML]="event.title"></a>
         </div>
-        <div class="common-event-title w-100 p-2 pt-0" [innerHTML]="event.description"></div>
+        <div class="common-event-title w-100 pt-0" [innerHTML]="event.description"></div>
     </div>
 </ng-template>
 
