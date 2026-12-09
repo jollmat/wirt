@@ -147,11 +147,12 @@ export class OpenMeteoService implements OnDestroy {
     return [];
   }
 
-  removeOpenMeteoLocation(location: OpenMeteoLocation): Observable<boolean> {
-    const locations = (this.locations$.getValue() || []).filter((_location) => {
-      return _location.name!==location.name;
+  removeOpenMeteoLocation(location: OpenMeteoLocation, locations: OpenMeteoLocation[]): Observable<boolean> {
+    const currentLocations = locations;
+    const finalLocations = (locations || []).filter((_location) => {
+      return _location.name!==location.name && (_location.name!==this.userLocation$.getValue()?.name);
     });
-    this.locations$.next(locations);
+    this.locations$.next(finalLocations);
     return of(true);
   }
 
@@ -163,6 +164,7 @@ export class OpenMeteoService implements OnDestroy {
   }
 
   storeLocations(locations: OpenMeteoLocation[], from: string) {
+    console.log('storeLocations()', {locations});
     if (locations) {
       localStorage.setItem(this.WIRT_STORED_LOCATIONS, JSON.stringify(locations));
     }

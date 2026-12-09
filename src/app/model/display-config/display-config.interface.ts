@@ -18,7 +18,7 @@ export interface WidgetDisplayConfig {
   realTime: boolean,
   realTimeOnly: boolean,
   paused: boolean,
-  layout: 'TABLE' | 'GRID'
+  layout?: 'TABLE' | 'GRID'
 };
 export interface WidgetsDisplayConfig {
   nearEvents: WidgetDisplayConfig,

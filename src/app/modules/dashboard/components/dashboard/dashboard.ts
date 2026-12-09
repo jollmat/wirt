@@ -900,11 +900,7 @@ export class Dashboard implements OnInit, OnDestroy {
       lat: Number(location.location.lat),
       lon: Number(location.location.lon),
       name: location.location.name
-    }).subscribe(() => {
-      next: () => {
-        //this.requestOpenMeteo();
-      }
-    });
+    }, this.openMeteoLocations.map((_openMeteoLocation) => _openMeteoLocation.location)).subscribe(() => {});
   }
 
   get filteredNearEvents(): CommonEventInterface[] {

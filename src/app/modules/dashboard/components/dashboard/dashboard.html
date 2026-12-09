@@ -1074,91 +1074,117 @@
                     <div class="w-100 table-container">
                         @if (!footballDataNewsError) {
                             @if(!deviceInfo.isMobile || !maximizedWidgetId) {
-                            <table class="table table-hover table-sm w-100">
-                                <thead>
-                                    <tr>
-                                        <th class="time-column text-center">
-                                            <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'lastModified')">
-                                            Last modified
-                                            @if(footballDataNewsSortConfig.field==='lastModified') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataNewsSortConfig.dir==='DESC','fa-caret-up':footballDataNewsSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'competition')">
-                                            Competition
-                                            @if(footballDataNewsSortConfig.field==='competition') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataNewsSortConfig.dir==='DESC','fa-caret-up':footballDataNewsSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'headline')">
-                                            Headline
-                                            @if(footballDataNewsSortConfig.field==='headlines') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataNewsSortConfig.dir==='DESC','fa-caret-up':footballDataNewsSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        @if(maximizedWidgetId==='footballDataNews' || displayConfig.widget.footballDataNews.widthClass==='w-100'){
-                                            <th>
-                                                <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'description')">
-                                                Description
-                                                @if(footballDataNewsSortConfig.field==='description') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataNewsSortConfig.dir==='DESC','fa-caret-up':footballDataNewsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                                </span>
-                                            </th>
-                                        }
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'byline')">
-                                            Author
-                                            @if(footballDataNewsSortConfig.field==='byline') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataNewsSortConfig.dir==='DESC','fa-caret-up':footballDataNewsSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @for (footballDataNews of filteredFootballNews; track $index) {
-                                        @if (footballDataNews.lastModified) {
-                                            <tr [ngClass]="isToday(footballDataNews.lastModified) ? 'today-event' : ''">
-                                                <td class="text-center" [ngClass]="{'blink-smooth': isWithinTime( footballDataNews.lastModified, withinTimeHours)}">
-                                                    @if(isToday(footballDataNews.lastModified)) {
-                                                        <span>{{footballDataNews.lastModified | date: 'HH:mm'}} h.</span>
-                                                    }@else {
-                                                        <span>{{footballDataNews.lastModified | date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                @if (!displayConfig.widget.footballDataNews.layout || displayConfig.widget.footballDataNews.layout==='TABLE') {
+                                    <table class="table table-hover table-sm w-100">
+                                        <thead>
+                                            <tr>
+                                                <th class="time-column text-center">
+                                                    <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'lastModified')">
+                                                    Last modified
+                                                    @if(footballDataNewsSortConfig.field==='lastModified') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataNewsSortConfig.dir==='DESC','fa-caret-up':footballDataNewsSortConfig.dir==='ASC'}"></i>
                                                     }
-                                                </td>
-                                                <td>
-                                                    <span>{{footballDataNews.competition}}</span>
-                                                </td>
-                                                <td class="wrap-200px">
-                                                    @if(footballDataNews.links && footballDataNews.links.web && footballDataNews.links.web.href) {
-                                                        <a [href]="footballDataNews.links.web.href" target="_blank">{{footballDataNews.headline}}</a>
-                                                    }@else {
-                                                        {{footballDataNews.headline}}
+                                                    </span>
+                                                </th>
+                                                <th>
+                                                    <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'competition')">
+                                                    Competition
+                                                    @if(footballDataNewsSortConfig.field==='competition') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataNewsSortConfig.dir==='DESC','fa-caret-up':footballDataNewsSortConfig.dir==='ASC'}"></i>
                                                     }
-                                                </td>
+                                                    </span>
+                                                </th>
+                                                <th>
+                                                    <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'headline')">
+                                                    Headline
+                                                    @if(footballDataNewsSortConfig.field==='headlines') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataNewsSortConfig.dir==='DESC','fa-caret-up':footballDataNewsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                    </span>
+                                                </th>
                                                 @if(maximizedWidgetId==='footballDataNews' || displayConfig.widget.footballDataNews.widthClass==='w-100'){
-                                                    <td class="wrap-200px">
-                                                        {{footballDataNews.description}}
-                                                    </td>
+                                                    <th>
+                                                        <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'description')">
+                                                        Description
+                                                        @if(footballDataNewsSortConfig.field==='description') {
+                                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataNewsSortConfig.dir==='DESC','fa-caret-up':footballDataNewsSortConfig.dir==='ASC'}"></i>
+                                                        }
+                                                        </span>
+                                                    </th>
                                                 }
-                                                <td>
-                                                    <span>{{footballDataNews.byline}}</span>
-                                                </td>
-                                                <td>
-                                                    <ng-container [ngTemplateOutlet]="moreInfoLinkTemplate" [ngTemplateOutletContext]="{widgetId:'footballDataNews', itemId: footballDataNews, templateElement: footballDataNewsPopupTemplate}"></ng-container>
-                                                </td>
+                                                <th>
+                                                    <span class="cursor-pointer" (click)="toggleSort(footballDataNewsSortConfig, 'byline')">
+                                                    Author
+                                                    @if(footballDataNewsSortConfig.field==='byline') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':footballDataNewsSortConfig.dir==='DESC','fa-caret-up':footballDataNewsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                    </span>
+                                                </th>
+                                                <th></th>
                                             </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (footballDataNews of filteredFootballNews; track $index) {
+                                                @if (footballDataNews.lastModified) {
+                                                    <tr [ngClass]="isToday(footballDataNews.lastModified) ? 'today-event' : ''">
+                                                        <td class="text-center" [ngClass]="{'blink-smooth': isWithinTime( footballDataNews.lastModified, withinTimeHours)}">
+                                                            @if(isToday(footballDataNews.lastModified)) {
+                                                                <span>{{footballDataNews.lastModified | date: 'HH:mm'}} h.</span>
+                                                            }@else {
+                                                                <span>{{footballDataNews.lastModified | date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                                            }
+                                                        </td>
+                                                        <td>
+                                                            <span>{{footballDataNews.competition}}</span>
+                                                        </td>
+                                                        <td class="wrap-200px">
+                                                            @if(footballDataNews.links && footballDataNews.links.web && footballDataNews.links.web.href) {
+                                                                <a [href]="footballDataNews.links.web.href" target="_blank">{{footballDataNews.headline}}</a>
+                                                            }@else {
+                                                                {{footballDataNews.headline}}
+                                                            }
+                                                        </td>
+                                                        @if(maximizedWidgetId==='footballDataNews' || displayConfig.widget.footballDataNews.widthClass==='w-100'){
+                                                            <td class="wrap-200px">
+                                                                {{footballDataNews.description}}
+                                                            </td>
+                                                        }
+                                                        <td>
+                                                            <span>{{footballDataNews.byline}}</span>
+                                                        </td>
+                                                        <td>
+                                                            <ng-container [ngTemplateOutlet]="moreInfoLinkTemplate" [ngTemplateOutletContext]="{widgetId:'footballDataNews', itemId: footballDataNews, templateElement: footballDataNewsPopupTemplate}"></ng-container>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                }@else if(displayConfig.widget.footballDataNews.layout==='GRID') {
+                                    <div class="d-flex flex-wrap w-100 gap-2 p-2">
+                                        @for (footballNews of filteredFootballNews; track $index) {
+                                            <div class="embedded-widget p-2">
+                                                @if(footballNews.lastModified) {
+                                                    @if(isToday(footballNews.lastModified)) {
+                                                        <span [ngClass]="{'blink-smooth': isWithinTime(footballNews.lastModified)}">{{footballNews.lastModified | date: 'HH:mm'}} h.</span>
+                                                    }@else {
+                                                        <span [ngClass]="{'blink-smooth': isWithinTime(footballNews.lastModified)}">{{footballNews.lastModified | date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                                    }   
+                                                }
+                                                <a class="fs-7 my-2 cursor-default" 
+                                                    target="_blank"
+                                                    [href]="footballNews.links?.web?.href"
+                                                    [ngbTooltip]="footballNews.description" 
+                                                    [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip">
+                                                    {{footballNews.headline}}
+                                                </a>
+                                                @if(footballNews.images && footballNews.images.length>0){
+                                                    <img [src]="footballNews.images[0].url" class="w-100" />
+                                                }
+                                            </div>
                                         }
-                                    }
-                                </tbody>
-                            </table>
+                                    </div>
+                                }
                             }
                         } @else {
                             <span class="text-danger p-3">{{footballDataNewsError}}</span>
@@ -1323,10 +1349,15 @@
                                     <div class="d-flex flex-wrap w-100 gap-2 p-2">
                                         @for (openMeteoLocation of filteredOpenMeteoLocations; track $index) {
                                             <div class="embedded-widget p-2">
-                                                <div class="fs-3" style="width: fit-content" 
-                                                    [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="bottom"
-                                                    [ngbTooltip]="OpenMeteoService.getWeatherDescription(openMeteoLocation.forecast.current.weather_code)">
-                                                    {{OpenMeteoService.getWeatherIcon(openMeteoLocation.forecast.current.weather_code, openMeteoLocation.forecast.current.is_day)}}
+                                                <div class="d-flex align-items-center justify-content-between w-100">
+                                                    <div class="fs-1" style="width: fit-content; cursor:default;" 
+                                                        [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="bottom"
+                                                        [ngbTooltip]="OpenMeteoService.getWeatherDescription(openMeteoLocation.forecast.current.weather_code)">
+                                                        {{OpenMeteoService.getWeatherIcon(openMeteoLocation.forecast.current.weather_code, openMeteoLocation.forecast.current.is_day)}}
+                                                    </div>
+                                                    @if (getDistanceKm(openMeteoLocation.location.lat, openMeteoLocation.location.lon)>0) {
+                                                        <a (click)="removeOpenMeteoLocation(openMeteoLocation)" class="me-1" style="position: relative; top: -16px;"><i class="fas fa-trash"></i></a>
+                                                    }
                                                 </div>
                                                 <h6>{{openMeteoLocation.location.name}}</h6>
                                                 <div [innerHTML]="OpenMeteoService.getHtmlTooltipDescription(openMeteoLocation)"></div>
