@@ -1069,9 +1069,11 @@
                                                     </span>
                                                 </td>
                                                 <td class="text-center">
+                                                    <img class="logo-mini me-3 cursor-pointer" (click)="openFootballDataTeamRoster(footballDataEvent.competitions[0].competitors[0], footballDataEvent.competitionId, footballDataTeamRosterTemplate )" [src]="footballDataEvent.competitions[0].competitors[0].team.logo" />
                                                     <span class="me-1" [ngClass]="{'blink-smooth': isRecentGoal(footballDataEvent, footballDataEvent.competitions[0].competitors[0]), 'text-success': footballDataEvent.competitions[0].competitors[0].score>footballDataEvent.competitions[0].competitors[1].score}">{{footballDataEvent.competitions[0].competitors[0].score}}</span>
                                                     - 
                                                     <span class="ms-1" [ngClass]="{'blink-smooth': isRecentGoal(footballDataEvent, footballDataEvent.competitions[0].competitors[1]), 'text-success': footballDataEvent.competitions[0].competitors[1].score>footballDataEvent.competitions[0].competitors[0].score}">{{footballDataEvent.competitions[0].competitors[1].score}}</span>
+                                                    <img class="logo-mini ms-3  cursor-pointer" (click)="openFootballDataTeamRoster(footballDataEvent.competitions[0].competitors[1], footballDataEvent.competitionId, footballDataTeamRosterTemplate )" [src]="footballDataEvent.competitions[0].competitors[1].team.logo" />
                                                 </td>
                                                 <td>
                                                     <span class="text-link" (click)="openFootballDataTeamRoster(footballDataEvent.competitions[0].competitors[1], footballDataEvent.competitionId,footballDataTeamRosterTemplate )">
