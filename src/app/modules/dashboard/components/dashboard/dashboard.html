@@ -657,8 +657,8 @@
                                                 <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{showUnits: true, lat: seismicPortalEvent.data.properties.lat, lng: seismicPortalEvent.data.properties.lon, cssClass: isWithinTime(seismicPortalEvent.data.properties.lastupdate, withinTimeHours) && isWithinRadius(seismicPortalEvent.data.properties.lat, seismicPortalEvent.data.properties.lon)?'blink-smooth':''}"></ng-container>
                                             </div>
                                         </div>
-                                        <div class="d-flex flex-column align-items-center justify-content-center w-100">
-                                            <span class="mag fs-3 my-2" [ngClass]="{
+                                        <div class="d-flex flex-column align-items-center justify-content-center w-100 my-1">
+                                            <span class="mag fs-3" [ngClass]="{
                                                 'mag-imperceptible': ['imperceptible'].includes(seismicPortalEvent.data.properties.perception?.level ?? ''),
                                                 'mag-low': ['weak', 'very-weak'].includes(seismicPortalEvent.data.properties.perception?.level ?? ''),
                                                 'mag-medium': ['light', 'moderate'].includes(seismicPortalEvent.data.properties.perception?.level ?? ''),
@@ -666,6 +666,7 @@
                                                 }">
                                                 {{ seismicPortalEvent.data.properties.mag | number:'1.1-1' }}
                                             </span>
+                                            <small><i class="fas fa-arrow-down me-1"></i>{{seismicPortalEvent.data.properties.depth | number:'1.1-1'}} Km</small>
                                         </div>
                                         <span class="opacity_45" [ngClass]="{'text-warning': seismicPortalEvent.action==='create'}">
                                             ({{seismicPortalEvent.action.replace('create','new')}})
