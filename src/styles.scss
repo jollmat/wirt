@@ -5,17 +5,45 @@
 @use 'themes/animations' as *;
 @use "sass:math";
 
+/* Inter */
+@import '@fontsource/inter/300.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/inter/800.css';
+
+/* Space Grotesk */
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/600.css';
+@import '@fontsource/space-grotesk/700.css';
+
 @import "@ng-select/ng-select/themes/default.theme.css";
+
+:root {
+  --font-primary: 'Inter', sans-serif;
+  --font-heading: 'Space Grotesk', sans-serif;
+}
 
 html {
     overflow: hidden;
+    font-family: var(--font-primary);
 }
 
 body, .popup {
     background-color: $bg-color;
     color: $text-color !important;
-    font-family: sans-serif;
+    font-family: var(--font-primary);
     font-size: 13px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+button, input, select, textarea {
+  font-family: var(--font-primary);
 }
 
 .popup {
