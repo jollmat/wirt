@@ -199,7 +199,7 @@
                                         }
                                         @if(filteredRecentEvents.length===0) {
                                             <tr>
-                                                <td class="text-center" colspan="8" style="height: 150px;text-align: center;vertical-align: middle;">No recent elements found</td>
+                                                <td class="text-center" colspan="8" style="height: 150px;text-align: center;vertical-align: middle;"><small class="text-soft">No recent events found</small></td>
                                             </tr>
                                         }
                                     </tbody>
@@ -208,6 +208,11 @@
                                 <div class="d-flex flex-wrap w-100 gap-2 p-2">
                                     @for (event of filteredRecentEvents; track $index) {
                                         <ng-container [ngTemplateOutlet]="gridCommonEvent" [ngTemplateOutletContext]="{event}"></ng-container>
+                                    }
+                                    @if(filteredRecentEvents.length===0) {
+                                        <div class="d-flex justify-content-center align-items-center w-100 h-100 py-4">
+                                            <small class="text-soft">No recent events found</small>
+                                        </div>
                                     }
                                 </div>
                             }
@@ -377,7 +382,7 @@
                                         }
                                         @if(filteredNearEvents.length===0) {
                                             <tr>
-                                                <td class="text-center" colspan="8" style="height: 150px;text-align: center;vertical-align: middle;">No elements near your location</td>
+                                                <td class="text-center" colspan="8" style="height: 150px;text-align: center;vertical-align: middle;"><small class="text-soft">No elements near your location</small></td>
                                             </tr>
                                         }
                                     </tbody>
@@ -387,6 +392,11 @@
                                     @for (event of filteredNearEvents; track $index) {
                                         <ng-container [ngTemplateOutlet]="gridCommonEvent" [ngTemplateOutletContext]="{event}"></ng-container>
                                     }
+                                    @if(filteredNearEvents.length===0) {
+                                        <div class="d-flex justify-content-center align-items-center w-100 h-100 py-4">
+                                            <small class="text-soft">No elements near your location</small>
+                                        </div>
+                                    }
                                 </div>
                             }
                         }@else if(deviceInfo.isMobile && maximizedWidgetId==='nearEvents') {
@@ -395,135 +405,6 @@
                                     <ng-container [ngTemplateOutlet]="mobileCommonEvent" [ngTemplateOutletContext]="{event}"></ng-container>
                                 }
                             </div>
-                        }
-                    </div>
-                    }
-                </div>
-                }
-
-                <!-- USGS Earthquakes -->
-                @if(displayConfig.widget.earthQuakes.display && ((!realTimeMode() && !displayConfig.widget.earthQuakes.realTimeOnly)  || (realTimeMode() && displayConfig.widget.earthQuakes.realTime))){
-                <div class="widget d-flex flex-column {{(!deviceInfo.portrait)?displayConfig.widget.earthQuakes.widthClass:'w-100'}} soft-show" [ngClass]="{'widget_maximized': maximizedWidgetId==='usgsEarthquakes', 'widget_hidden': maximizedWidgetId && maximizedWidgetId!=='usgsEarthquakes', 'collapsed': displayConfig.widget.earthQuakes.collapsed}">
-                    <h5 class="title sticky-header d-flex justify-content-between align-items-center ps-2">
-                        <span>
-                            Earthquakes
-                            @if(filteredEarthquakes) {
-                                <span class="badge ms-2">{{filteredEarthquakes.length}}</span>
-                            }
-                        </span>
-                        
-                        <div class="d-flex align-items-center gap-1">
-                            <ng-container [ngTemplateOutlet]="dateRangesContainer"></ng-container>
-                            @if(filteredEarthquakes) {
-                                <ng-container [ngTemplateOutlet]="widgetOptionsTemplate" [ngTemplateOutletContext]="{listItems: filteredEarthquakes, widgetId: 'usgsEarthquakes', widgetConfig: displayConfig.widget.earthQuakes}" ></ng-container>
-                            }
-                        </div>
-                    </h5>
-                    @if(!displayConfig.widget.earthQuakes.collapsed){
-                    <div class="w-100 flex-grow-1 overflow-auto table-container">
-                        @if (!earthQuakesError) {
-                            @if(!deviceInfo.isMobile || !maximizedWidgetId) {
-                            <table class="table table-hover table-sm w-100">
-                                <thead>
-                                    <tr>
-                                        <th class="time-column text-center">
-                                            <span class="cursor-pointer" (click)="toggleSort(earthQuakesSortConfig, 'time')">
-                                                Time
-                                                @if(earthQuakesSortConfig.field==='time') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':earthQuakesSortConfig.dir==='DESC','fa-caret-up':earthQuakesSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="dist-column text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(earthQuakesSortConfig, 'dist')">
-                                                Dist (Km)
-                                                @if(earthQuakesSortConfig.field==='dist') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':earthQuakesSortConfig.dir==='DESC','fa-caret-up':earthQuakesSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="icon-column"></th>
-                                        <th>Place</th>
-                                        <th class="text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(earthQuakesSortConfig, 'mag')">
-                                                Mag
-                                                @if(earthQuakesSortConfig.field==='mag') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':earthQuakesSortConfig.dir==='DESC','fa-caret-up':earthQuakesSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(earthQuakesSortConfig, 'depth')">
-                                            Depth (Km)
-                                            @if(earthQuakesSortConfig.field==='depth') {
-                                                <i class="ms-1 fas" [ngClass]="{'fa-caret-down':earthQuakesSortConfig.dir==='DESC','fa-caret-up':earthQuakesSortConfig.dir==='ASC'}"></i>
-                                            }
-                                            </span>
-                                        </th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(earthQuakesSortConfig, 'perception')">
-                                                Perception
-                                                @if(earthQuakesSortConfig.field==='perception') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':earthQuakesSortConfig.dir==='DESC','fa-caret-up':earthQuakesSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        @if(maximizedWidgetId==='usgsEarthquakes'){
-                                            <th>Perception description</th>
-                                        }
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @for (earthQuake of filteredEarthquakes; track $index) {
-                                        <tr [ngClass]="isToday(earthQuake.properties.time) ? 'today-event' : ''">
-                                            <td class="text-center">
-                                                <span [ngClass]="{'blink-smooth': isWithinTime(earthQuake.properties.time, withinTimeHours)}">
-                                                    @if(isToday(earthQuake.properties.time)) {
-                                                    {{earthQuake.properties.time | date: 'HH:mm'}} h.
-                                                    }@else {
-                                                    {{earthQuake.properties.time | date: 'dd.MM.yyyy - HH:mm'}}
-                                                    }
-                                                </span>
-                                            </td>
-                                            <td class="text-end">
-                                               <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat:earthQuake.geometry.coordinates[1], lng: earthQuake.geometry.coordinates[0], cssClass: isWithinTime(earthQuake.properties.time, withinTimeHours) && isWithinRadius(earthQuake.geometry.coordinates[1], earthQuake.geometry.coordinates[0])?'blink-smooth':''}"></ng-container>
-                                            </td>
-                                            <td><span [innerHTML]="sanitizeHtml(getItemDisplayConfig('earthQuakes', earthQuake.properties.type).iconTag)"></span></td>
-                                            <td>
-                                                <a [href]="sanitizeUrl(earthQuake.properties.url)" target="_blank">{{earthQuake.properties.place}}</a>
-                                            </td>
-                                            <td class="text-end">
-                                                <span class="mag" [ngClass]="{
-                                                'mag-imperceptible': ['imperceptible'].includes(earthQuake.properties.perception?.level ?? ''),
-                                                'mag-low': ['weak', 'very-weak'].includes(earthQuake.properties.perception?.level ?? ''),
-                                                'mag-medium': ['light', 'moderate'].includes(earthQuake.properties.perception?.level ?? ''),
-                                                'mag-high': ['strong', 'very-strong'].includes(earthQuake.properties.perception?.level ?? '')
-                                                }">
-                                                {{ earthQuake.properties.mag | number:'1.1-1' }}
-                                                </span>
-                                            </td>
-                                            <td class="text-end">
-                                                {{earthQuake.geometry.coordinates[2] | number:'1.1-1'}}
-                                            </td>
-                                            <td class="wrap-125px">
-                                                <span ngbTooltip="{{earthQuake.properties.perception?.description}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{earthQuake.properties.perception?.level}}</span>
-                                            </td>
-                                            @if(maximizedWidgetId==='usgsEarthquakes'){
-                                                <td>{{earthQuake.properties.perception?.description}}</td>
-                                            }
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                            }@else if(deviceInfo.isMobile && maximizedWidgetId==='usgsEarthquakes') {
-                                <div class="d-flex flex-column gap-2 p-2">
-                                    @for (event of filteredEarthquakes; track $index) {
-                                        <ng-container [ngTemplateOutlet]="mobileCommonEvent" [ngTemplateOutletContext]="{event: EarthquakeUsgsService.toCommonEvent(event)}"></ng-container>
-                                    }
-                                </div>
-                            }
-                        } @else {
-                            <span class="text-danger p-3">{{earthQuakesError}}</span>
                         }
                     </div>
                     }
@@ -808,7 +689,7 @@
                                     @for (alertsLiveEvent of filteredAlertsLiveEvents; track $index) {
                                         <div class="embedded-widget p-2">
                                             <div class="d-flex flex-column justify-content-start w-100">
-                                                <span [ngClass]="{'blink-smooth': isWithinTime(alertsLiveEvent.last_seen)}">{{alertsLiveEvent.last_seen | date: (isToday(alertsLiveEvent.last_seen)) ? 'HH:mm' : 'dd.MM.yyyy - HH:mm'}} h.</span>
+                                                <small [ngClass]="{'blink-smooth': isWithinTime(alertsLiveEvent.last_seen)}">{{alertsLiveEvent.last_seen | date: (isToday(alertsLiveEvent.last_seen)) ? 'HH:mm' : 'dd.MM.yyyy - HH:mm'}} h.</small>
                                                 @if (alertsLiveEvent.lat>0 && alertsLiveEvent.lon>0) {
                                                     <small><ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: alertsLiveEvent.lat, lng: alertsLiveEvent.lon, showUnits: true, iconFirst: true}"></ng-container></small>
                                                 }
@@ -964,7 +845,7 @@
                                     @for (cityAlertIncident of filteredCityAlertLiveIncidents; track $index) {
                                         <div class="embedded-widget p-2">
                                             <div class="d-flex flex-column justify-content-start w-100">
-                                                <span [ngClass]="{'blink-smooth': isWithinTime(cityAlertIncident.time)}">{{cityAlertIncident.time | date: (isToday(cityAlertIncident.time)) ? 'HH:mm' : 'dd.MM.yyyy - HH:mm'}} h.</span>
+                                                <small [ngClass]="{'blink-smooth': isWithinTime(cityAlertIncident.time)}">{{cityAlertIncident.time | date: (isToday(cityAlertIncident.time)) ? 'HH:mm' : 'dd.MM.yyyy - HH:mm'}} h.</small>
                                                 @if (cityAlertIncident.lat>0 && cityAlertIncident.lon>0) {
                                                     <small><ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: cityAlertIncident.lat, lng: cityAlertIncident.lon, showUnits: true, iconFirst: true}"></ng-container></small>
                                                 }
@@ -1007,6 +888,7 @@
                             }
                         </span>
                         <div class="d-flex table-hover align-items-center gap-1">
+                            <ng-container [ngTemplateOutlet]="dateRangesContainer"></ng-container>
                             @if(filteredFootballDataLive) {
                                 <ng-container [ngTemplateOutlet]="widgetOptionsTemplate" [ngTemplateOutletContext]="{listItems: filteredFootballDataLive, widgetId: 'footballDataLive', widgetConfig: displayConfig.widget.footballDataLive}"></ng-container>
                             }
@@ -1177,6 +1059,12 @@
                                                         <span class="fs-5" [ngClass]="{'blink-smooth': isRecentGoal(footballDataEvent, competitor), 'text-success': competitor.score>competitorOponent.score}">{{competitor.score}}</span>
                                                     </div>
                                                 </ng-template>
+
+                                                @if(footballDataEvent.status.type.state!=='pre') {
+                                                <div class="d-flex justify-content-center w-100 mt-3">
+                                                    <ng-container [ngTemplateOutlet]="moreInfoLinkTemplate" [ngTemplateOutletContext]="{widgetId:'footballDataLive', itemId: footballDataEvent, templateElement: footballDataLiveDetailPopupTemplate}"></ng-container>
+                                                </div>
+                                                }
                                             }
                                         </div>
                                     }
@@ -1491,7 +1379,7 @@
                                         @for (openMeteoLocation of filteredOpenMeteoLocations; track $index) {
                                             <div class="embedded-widget p-2">
                                                 <div class="d-flex align-items-center justify-content-between w-100">
-                                                    <div class="fs-1" style="width: fit-content; cursor:default;" 
+                                                    <div class="fs-2" style="width: fit-content; cursor:default;" 
                                                         [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="bottom"
                                                         [ngbTooltip]="OpenMeteoService.getWeatherDescription(openMeteoLocation.forecast.current.weather_code)">
                                                         {{OpenMeteoService.getWeatherIcon(openMeteoLocation.forecast.current.weather_code, openMeteoLocation.forecast.current.is_day)}}
@@ -1502,7 +1390,9 @@
                                                 </div>
                                                 <h6>{{openMeteoLocation.location.name}}</h6>
                                                 <div class="d-flex align-items-center w-100">
-                                                    <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: openMeteoLocation.location.lat, lng: openMeteoLocation.location.lon, showUnits: true, iconFirst: true}"></ng-container>
+                                                    <small class="preserve-color">
+                                                        <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: openMeteoLocation.location.lat, lng: openMeteoLocation.location.lon, showUnits: true, iconFirst: true}"></ng-container>
+                                                    </small>
                                                 </div>
                                                 <div [innerHTML]="OpenMeteoService.getHtmlTooltipDescription(openMeteoLocation)"></div>
                                             </div>
@@ -1562,7 +1452,7 @@
                                             </th>
                                             <th class="title-column">
                                                 <span class="cursor-pointer" (click)="toggleSort(apiStatusSortConfig, 'name')">
-                                                    Name / Status
+                                                    Name    
                                                     @if(apiStatusSortConfig.field==='name') {
                                                         <i class="ms-1 fas" [ngClass]="{'fa-caret-down':apiStatusSortConfig.dir==='DESC','fa-caret-up':apiStatusSortConfig.dir==='ASC'}"></i>
                                                     }
@@ -1574,6 +1464,14 @@
                                                     @if(apiStatusSortConfig.field==='category') {
                                                         <i class="ms-1 fas" [ngClass]="{'fa-caret-down':apiStatusSortConfig.dir==='DESC','fa-caret-up':apiStatusSortConfig.dir==='ASC'}"></i>
                                                     }
+                                                </span>
+                                            </th>
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(apiStatusSortConfig, 'current_status')">
+                                                Status
+                                                @if(apiStatusSortConfig.field==='current_status') {
+                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':apiStatusSortConfig.dir==='DESC','fa-caret-up':apiStatusSortConfig.dir==='ASC'}"></i>
+                                                }
                                                 </span>
                                             </th>
                                             @if(maximizedWidgetId==='apiStatus' || displayConfig.widget.apiStatus.widthClass==='w-100') {
@@ -1595,10 +1493,14 @@
                                                     </span>
                                                 </td>
                                                 <td>
-                                                    <img src="https://apistatus.watch/api/badge/{{apiStatus.slug}}.svg?label=" />
+                                                    <!--<img src="https://apistatus.watch/api/badge/{{apiStatus.slug}}.svg?label=" />-->
+                                                    <a href="https://apistatus.watch/api/status/{{apiStatus.slug}}" rel="noopener noreferrer" target="_blank">{{apiStatus.name}}</a>
                                                 </td>
                                                 <td>
                                                     {{apiStatus.category}}
+                                                </td>
+                                                <td>
+                                                    <span class="{{ApiStatusService.getCurrentStatusClassName(apiStatus.current_status)}}">{{ApiStatusService.getCurrentStatusTitle(apiStatus.current_status)}}</span>
                                                 </td>
                                                 @if(maximizedWidgetId==='apiStatus' || displayConfig.widget.apiStatus.widthClass==='w-100') {
                                                     <td>{{ApiStatusService.getApiStatusTypeDescription(apiStatus.current_status)}}</td>
@@ -1621,12 +1523,9 @@
                                                     {{apiStatusItem.requestedAt | date: 'dd.MM.yyyy - HH:mm'}}
                                                     }
                                                 </span>
-                                                <small class="mb-3 my-1">{{apiStatusItem.category}}</small>
-                                                <!--
-                                                <img class="w-100 my-1" src="https://apistatus.watch/api/badge/{{apiStatusItem.slug}}.svg" />
-                                                -->
-                                                <div class="w-100">{{apiStatusItem.name}}</div>
-                                                <small class="mb-1 mt-2 fs-6 {{ApiStatusService.getCurrentStatusClassName(apiStatusItem.current_status)}}">{{ApiStatusService.getCurrentStatusTitle(apiStatusItem.current_status)}}</small>
+                                                <div class="w-100 mt-3">{{apiStatusItem.name}}</div>
+                                                <small class="mb-2">({{apiStatusItem.category}})</small>
+                                                <small class="mb-1 mt-1 fs7 {{ApiStatusService.getCurrentStatusClassName(apiStatusItem.current_status)}}">{{ApiStatusService.getCurrentStatusTitle(apiStatusItem.current_status)}}</small>
                                                 <small class="text-soft">{{ApiStatusService.getApiStatusTypeDescriptionByStatus(apiStatusItem.current_status)}}</small>
 
                                             </div>
@@ -1668,94 +1567,118 @@
                     <div class="w-100 table-container">
                         @if (!volcanoesError) {
                             @if(!deviceInfo.isMobile || !maximizedWidgetId) {
-                            <table class="table table-hover table-sm w-100">
-                                <thead>
-                                    <tr>
-                                        <th class="time-column text-center">
-                                            <span class="cursor-pointer" (click)="toggleSort(volcanoesSortConfig, 'time')">
-                                                Date
-                                                @if(volcanoesSortConfig.field==='time') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':volcanoesSortConfig.dir==='DESC','fa-caret-up':volcanoesSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="dist-column text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(volcanoesSortConfig, 'dist')">
-                                                Dist (Km)
-                                                @if(volcanoesSortConfig.field==='dist') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':volcanoesSortConfig.dir==='DESC','fa-caret-up':volcanoesSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="title-column">
-                                            <span class="cursor-pointer" (click)="toggleSort(volcanoesSortConfig, 'title')">
-                                                Title
-                                                @if(volcanoesSortConfig.field==='title') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':volcanoesSortConfig.dir==='DESC','fa-caret-up':volcanoesSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="title-column">
-                                            <span class="cursor-pointer" (click)="toggleSort(volcanoesSortConfig, 'description')">
-                                                Description
-                                                @if(volcanoesSortConfig.field==='description') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':volcanoesSortConfig.dir==='DESC','fa-caret-up':volcanoesSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        @if(maximizedWidgetId==='volcanoes'){
+                                @if (!displayConfig.widget.volcanoes.layout || displayConfig.widget.volcanoes.layout==='TABLE') {
+                                <table class="table table-hover table-sm w-100">
+                                    <thead>
+                                        <tr>
+                                            <th class="time-column text-center">
+                                                <span class="cursor-pointer" (click)="toggleSort(volcanoesSortConfig, 'time')">
+                                                    Date
+                                                    @if(volcanoesSortConfig.field==='time') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':volcanoesSortConfig.dir==='DESC','fa-caret-up':volcanoesSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
+                                            <th class="dist-column text-end">
+                                                <span class="cursor-pointer" (click)="toggleSort(volcanoesSortConfig, 'dist')">
+                                                    Dist (Km)
+                                                    @if(volcanoesSortConfig.field==='dist') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':volcanoesSortConfig.dir==='DESC','fa-caret-up':volcanoesSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
                                             <th class="title-column">
-                                                <span class="cursor-pointer" (click)="toggleSort(volcanoesSortConfig, 'reported_by')">
-                                                    Reported by
-                                                    @if(volcanoesSortConfig.field==='reported_by') {
+                                                <span class="cursor-pointer" (click)="toggleSort(volcanoesSortConfig, 'title')">
+                                                    Title
+                                                    @if(volcanoesSortConfig.field==='title') {
                                                         <i class="ms-1 fas" [ngClass]="{'fa-caret-down':volcanoesSortConfig.dir==='DESC','fa-caret-up':volcanoesSortConfig.dir==='ASC'}"></i>
                                                     }
                                                 </span>
                                             </th>
-                                            <th class="source-column">
-                                                <span class="cursor-pointer" (click)="toggleSort(volcanoesSortConfig, 'source')">
-                                                    Source
-                                                    @if(volcanoesSortConfig.field==='source') {
+                                            <th class="title-column">
+                                                <span class="cursor-pointer" (click)="toggleSort(volcanoesSortConfig, 'description')">
+                                                    Current status
+                                                    @if(volcanoesSortConfig.field==='description') {
                                                         <i class="ms-1 fas" [ngClass]="{'fa-caret-down':volcanoesSortConfig.dir==='DESC','fa-caret-up':volcanoesSortConfig.dir==='ASC'}"></i>
                                                     }
                                                 </span>
                                             </th>
+                                            @if(maximizedWidgetId==='volcanoes'){
+                                                <th class="title-column">
+                                                    <span class="cursor-pointer" (click)="toggleSort(volcanoesSortConfig, 'reported_by')">
+                                                        Reported by
+                                                        @if(volcanoesSortConfig.field==='reported_by') {
+                                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':volcanoesSortConfig.dir==='DESC','fa-caret-up':volcanoesSortConfig.dir==='ASC'}"></i>
+                                                        }
+                                                    </span>
+                                                </th>
+                                                <th class="source-column">
+                                                    <span class="cursor-pointer" (click)="toggleSort(volcanoesSortConfig, 'source')">
+                                                        Source
+                                                        @if(volcanoesSortConfig.field==='source') {
+                                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':volcanoesSortConfig.dir==='DESC','fa-caret-up':volcanoesSortConfig.dir==='ASC'}"></i>
+                                                        }
+                                                    </span>
+                                                </th>
+                                            }
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (volcano of filteredVolcanoes; track $index) {
+                                            <tr [ngClass]="isToday(volcano.date) ? 'today-event' : ''">
+                                                <td class="nowrap text-center">
+                                                    <span [ngClass]="{'blink-slow': isWithinTime(volcano.date)}">
+                                                        @if(isToday(volcano.date)) {
+                                                        {{volcano.date | date: 'HH:mm'}} h.
+                                                        }@else {
+                                                        {{volcano.date | date: 'dd.MM.yyyy - HH:mm'}}
+                                                        }
+                                                    </span>
+                                                </td>
+                                                <td class="text-end">
+                                                <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: volcano.lat, lng: volcano.lon}"></ng-container>
+                                                </td>
+                                                <td class="wrap-150px">
+                                                    <a href="{{volcano.link}}" ngbTooltip="{{volcano.title}}" [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="top" target="_blank">{{volcano.title}}</a>
+                                                </td>
+                                                <td class="wrap-100px">
+                                                    <span ngbTooltip="{{volcano.kind}}" [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{volcano.kind}}</span>
+                                                </td>
+                                                @if(maximizedWidgetId==='volcanoes'){
+                                                    <td class="wrap-150px">
+                                                        {{volcano.reported_by}}
+                                                    </td>
+                                                    <td>
+                                                        {{volcano.source}}
+                                                    </td>
+                                                }
+                                            </tr>
                                         }
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @for (volcano of filteredVolcanoes; track $index) {
-                                        <tr [ngClass]="isToday(volcano.date) ? 'today-event' : ''">
-                                            <td class="nowrap text-center">
-                                                <span [ngClass]="{'blink-slow': isWithinTime(volcano.date)}">
+                                    </tbody>
+                                </table>
+                                }@else if (displayConfig.widget.volcanoes.layout==='GRID') {
+                                    <div class="d-flex flex-wrap w-100 gap-2 p-2">
+                                        @for (volcano of filteredVolcanoes; track $index) {
+                                            <div class="embedded-widget p-2">
+                                                <small [ngClass]="{'blink-slow': isWithinTime(volcano.date, withinTimeHours)}">
                                                     @if(isToday(volcano.date)) {
                                                     {{volcano.date | date: 'HH:mm'}} h.
                                                     }@else {
                                                     {{volcano.date | date: 'dd.MM.yyyy - HH:mm'}}
                                                     }
-                                                </span>
-                                            </td>
-                                            <td class="text-end">
-                                               <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: volcano.lat, lng: volcano.lon}"></ng-container>
-                                            </td>
-                                            <td class="wrap-150px">
-                                                <a href="{{volcano.link}}" ngbTooltip="{{volcano.title}}" [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="top" target="_blank">{{volcano.title}}</a>
-                                            </td>
-                                            <td class="wrap-100px">
-                                                <span ngbTooltip="{{volcano.kind}}" [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{volcano.kind}}</span>
-                                            </td>
-                                            @if(maximizedWidgetId==='volcanoes'){
-                                                <td class="wrap-150px">
-                                                    {{volcano.reported_by}}
-                                                </td>
-                                                <td>
-                                                    {{volcano.source}}
-                                                </td>
-                                            }
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
+                                                </small>
+                                                <div class="d-flex justify-content-start w-100 my-3 ps-2">
+                                                    <i class="fas fa-volcano fs-3"></i>
+                                                </div>
+                                                <div class="w-100 mt-1 mb-2">{{volcano.title}}</div>
+                                                <small class="preserve-color">
+                                                    <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: volcano.lat, lng: volcano.lon, showUnits: true, iconFirst: true}"></ng-container>
+                                                </small>
+                                                <div class="mt-2"><small class="text-soft">{{volcano.kind}}</small></div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
                             }@else if(deviceInfo.isMobile && maximizedWidgetId==='volcanoes') {
                                 <div class="d-flex flex-column gap-2 p-2">
                                     @for (event of filteredVolcanoes; track $index) {
@@ -1792,77 +1715,100 @@
                     <div class="w-100 table-container">
                         @if (!natureEventsError) {
                             @if(!deviceInfo.isMobile || !maximizedWidgetId) {
-                            <table class="table table-hover table-sm w-100">
-                                <thead>
-                                    <tr>
-                                        <th class="time-column text-center">
-                                            <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'time')">
-                                                Time
-                                                @if(natureEventsSortConfig.field==='time') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="dist-column text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'dist')">
-                                                Dist (Km)
-                                                @if(natureEventsSortConfig.field==='dist') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="icon-column"></th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'type')">
-                                                Type
-                                                @if(natureEventsSortConfig.field==='type') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'title')">
-                                                Title
-                                                @if(natureEventsSortConfig.field==='title') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'description')">
-                                                Description
-                                                @if(natureEventsSortConfig.field==='description') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @for (naturalEvent of filteredNatureEvents; track $index) {
-                                        <tr [ngClass]="{'today-event': isToday(naturalEvent.date)}">
-                                            <td class="nowrap text-center">
-                                                @if (naturalEvent.date) {
-                                                    <span [ngClass]="{'blink-slow': isWithinTime(naturalEvent.date, withinTimeHours)}">
-                                                        @if(isToday(naturalEvent.date)) {
-                                                        {{naturalEvent.date | date: 'HH:mm'}} h.
-                                                        }@else {
-                                                        {{naturalEvent.date | date: 'dd.MM.yyyy - HH:mm'}}
-                                                        }
-                                                    </span>
-                                                }
-                                            </td>
-                                            <td class="text-end">
-                                                <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: naturalEvent.coordinates[1], lng: naturalEvent.coordinates[0]}"></ng-container>
-                                            </td>
-                                            <td><span [innerHTML]="sanitizeHtml(getItemDisplayConfig('natureEvents', naturalEvent.description, naturalEvent.type).iconTag)"></span></td>
-                                            <td><span>{{naturalEvent.type}}</span></td>
-                                            <td><a [href]="sanitizeUrl(naturalEvent.url)" target="_blank">{{naturalEvent.title}}</a></td>
-                                            <td>{{naturalEvent.description}}</td>
+                                @if (!displayConfig.widget.natureEvents.layout || displayConfig.widget.natureEvents.layout==='TABLE') {
+                                <table class="table table-hover table-sm w-100">
+                                    <thead>
+                                        <tr>
+                                            <th class="time-column text-center">
+                                                <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'time')">
+                                                    Time
+                                                    @if(natureEventsSortConfig.field==='time') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
+                                            <th class="dist-column text-end">
+                                                <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'dist')">
+                                                    Dist (Km)
+                                                    @if(natureEventsSortConfig.field==='dist') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
+                                            <th class="icon-column"></th>
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'type')">
+                                                    Type
+                                                    @if(natureEventsSortConfig.field==='type') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'title')">
+                                                    Title
+                                                    @if(natureEventsSortConfig.field==='title') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(natureEventsSortConfig, 'description')">
+                                                    Description
+                                                    @if(natureEventsSortConfig.field==='description') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':natureEventsSortConfig.dir==='DESC','fa-caret-up':natureEventsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
                                         </tr>
-                                    }
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @for (naturalEvent of filteredNatureEvents; track $index) {
+                                            <tr [ngClass]="{'today-event': isToday(naturalEvent.date)}">
+                                                <td class="nowrap text-center">
+                                                    @if (naturalEvent.date) {
+                                                        <span [ngClass]="{'blink-slow': isWithinTime(naturalEvent.date, withinTimeHours)}">
+                                                            @if(isToday(naturalEvent.date)) {
+                                                            {{naturalEvent.date | date: 'HH:mm'}} h.
+                                                            }@else {
+                                                            {{naturalEvent.date | date: 'dd.MM.yyyy - HH:mm'}}
+                                                            }
+                                                        </span>
+                                                    }
+                                                </td>
+                                                <td class="text-end">
+                                                    <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: naturalEvent.coordinates[1], lng: naturalEvent.coordinates[0]}"></ng-container>
+                                                </td>
+                                                <td><span [innerHTML]="sanitizeHtml(getItemDisplayConfig('natureEvents', naturalEvent.description, naturalEvent.type).iconTag)"></span></td>
+                                                <td><span>{{naturalEvent.typeLabel}}</span></td>
+                                                <td><a [href]="sanitizeUrl(naturalEvent.url)" target="_blank">{{naturalEvent.title}}</a></td>
+                                                <td>{{naturalEvent.description}}</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                                }@else if (displayConfig.widget.natureEvents.layout==='GRID') {
+                                    <div class="d-flex flex-wrap w-100 gap-2 p-2">
+                                        @for (natureEvent of filteredNatureEvents; track $index) {
+                                            <div class="embedded-widget p-2">
+                                                <small [ngClass]="{'blink-slow': isWithinTime(natureEvent.date, withinTimeHours)}">
+                                                    @if(isToday(natureEvent.date)) {
+                                                    {{natureEvent.date | date: 'HH:mm'}} h.
+                                                    }@else {
+                                                    {{natureEvent.date | date: 'dd.MM.yyyy - HH:mm'}}
+                                                    }
+                                                </small>
+                                                <div class="w-100 mt-1" style="height: 45px;"><a [href]="sanitizeUrl(natureEvent.url)" target="_blank">{{natureEvent.title}}</a></div>
+                                                <small class="preserve-color"><ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: natureEvent.coordinates[1], lng: natureEvent.coordinates[1], showUnits: true, iconFirst: true}"></ng-container></small>
+                                                <div class="d-flex justify-content-center w-100 my-2">
+                                                    <span class="fs-3" [innerHTML]="NasaEonetService.getCategoryIcon(natureEvent.type)"></span>
+                                                </div>
+                                                <div class="d-flex w-100"><small>{{natureEvent.typeLabel}}</small></div>
+                                                <div class="d-flex w-100"><small>{{natureEvent.description}}</small></div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
                             }@else if(deviceInfo.isMobile && maximizedWidgetId==='naturalEvents') {
                                 <div class="d-flex flex-column gap-2 p-2">
                                     @for (event of filteredNatureEvents; track $index) {
@@ -2078,20 +2024,6 @@
                             </div>
                         }
 
-                        @if(displayConfig.widget.earthQuakes.display) {
-                        <div class="d-flex align-items-start form-check m-0 gap-2">
-                            <input
-                                style="top: -3px;position: relative;"
-                                class="form-check-input"
-                                type="checkbox"
-                                id="showEarthquakes"
-                                [(ngModel)]="displayConfig.map.earhQuakes">
-                            <label class="form-check-label cursor-pointer" for="showEarthquakes">
-                                Earthquakes ({{filteredEarthquakes.length}})
-                            </label>
-                        </div>
-                        }
-
                         @if(displayConfig.widget.seismicPortalEvents.display) {
                             <div class="separator" [ngClass]="{'vertical': mapSelectorMaximized(), 'horizontal': !mapSelectorMaximized()}"></div>
                             <div class="d-flex align-items-start form-check m-0 gap-2">
@@ -2233,16 +2165,16 @@
 
 <ng-template let-lat="lat" let-lng="lng" let-showUnits="showUnits" let-iconFirst="iconFirst" let-cssClass="cssClass" #distanceTemplate>
     @if (iconFirst) {
-        <i class="cursor-pointer fas fa-location-dot me-1" (click)="goToMapCoords({lat, lng})"></i>
+        <i class="cursor-pointer op-1 fas fa-location-dot me-1" (click)="goToMapCoords({lat, lng})"></i>
     }
-    <span [ngClass]="{'text-danger': isWithinRadius(lat, lng)}">
+    <span class="cursor-pointer op-1" (click)="goToMapCoords({lat, lng})" [ngClass]="{'text-danger': isWithinRadius(lat, lng)}">
     {{getDistanceKm(lat, lng) | number:'1.1-1'}}
     @if(showUnits){
         <span>Km</span>
     }
     </span>
     @if (!iconFirst) {
-        <i class="cursor-pointer fas fa-location-dot ms-1" (click)="goToMapCoords({lat, lng})"></i>
+        <i class="cursor-pointer op-1 fas fa-location-dot ms-1" (click)="goToMapCoords({lat, lng})"></i>
     }
 </ng-template>
 
@@ -2562,9 +2494,11 @@
                         <img class="logo-medium ms-2" [src]="displayConfig.detail.footballDataLive.competitions[0].competitors[1].team.logo" />
                     </h2>
                 </div>
-                <div class="d-flex align-items-center justify-content-center w-100 px-2">
+                <div class="d-flex align-items-center justify-content-between w-100 px-2 text-soft">
                     <span>{{displayConfig.detail.footballDataLive.date | date: 'yyyy.MM.dd - HH:mm'}}</span>
-                    <span class="mx-2">-</span>
+                    <span>
+                        <span>{{displayConfig.detail.footballDataLive.venue.displayName}}</span>
+                    </span>
                     <span>
                         <span>{{displayConfig.detail.footballDataLive.status.type.description}}</span>
                         @if(displayConfig.detail.footballDataLive.status.type.description!=='Full Time' && displayConfig.detail.footballDataLive.status.type.description!=='Halftime') {
@@ -2604,7 +2538,7 @@
                         </div>
                     }
                     @else {
-                        <div class="table-container w-90 d-flex flex-column justify-content-start align-items-start" style="height: 420px;overflow: auto;">
+                        <div class="table-container w-100 d-flex flex-column justify-content-start align-items-start" style="height: 420px;overflow: auto;">
                             @if(displayConfig.detail.footballDataLive.competitions[0].details) {
                                 <table class="table table-sm table-hover w-100">
                                     <tbody>
@@ -3021,90 +2955,69 @@
             </div>
             <div class="w-100 popup-content py-2 mt-1 d-flex flex-column">
                 <div class="d-flex flex-column align-items-center justify-content-start gap-3 p-3 w-100">
-                    <!--
-                    <button class="btn btn-wirt btn-sm" 
-                        style="width:200px"
-                        [disabled]="true"
-                        [ngClass]="{'active': displayConfig.widget.recentEvents.display}" 
-                        (click)="displayConfig.widget.recentEvents.display=!displayConfig.widget.recentEvents.display">
-                        Recent events
-                    </button>
-                    <button class="btn btn-wirt btn-sm" 
-                        style="width:200px"
-                        [disabled]="true"
-                        [ngClass]="{'active': displayConfig.widget.nearEvents.display}" 
-                        (click)="displayConfig.widget.nearEvents.display=!displayConfig.widget.nearEvents.display">
-                        Near events
-                    </button>
-                    -->
-                    <button class="btn btn-wirt btn-sm" 
-                        style="width:200px"
-                        [ngClass]="{'active': displayConfigEditing.widget.seismicPortalEvents.display}" 
-                        (click)="displayConfigEditing.widget.seismicPortalEvents.display=!displayConfigEditing.widget.seismicPortalEvents.display;">
-                        Seismic Portal events
-                    </button>
-                    <button class="btn btn-wirt btn-sm" 
-                        style="width:200px"
-                        [ngClass]="{'active': displayConfigEditing.widget.cityAlertLiveIncidents.display}" 
-                        (click)="displayConfigEditing.widget.cityAlertLiveIncidents.display=!displayConfigEditing.widget.cityAlertLiveIncidents.display;">
-                        City Alert Live incidents
-                    </button>
-                    <button class="btn btn-wirt btn-sm" 
-                        style="width:200px"
-                        [ngClass]="{'active': displayConfigEditing.widget.alertsLive.display}" 
-                        (click)="displayConfigEditing.widget.alertsLive.display=!displayConfigEditing.widget.alertsLive.display;">
-                        Alerts Live
-                    </button>
-                    <button class="btn btn-wirt btn-sm" 
-                        style="width:200px"
-                        [ngClass]="{'active': displayConfigEditing.widget.footballDataLive.display}" 
-                        (click)="displayConfigEditing.widget.footballDataLive.display=!displayConfigEditing.widget.footballDataLive.display;">
-                        ESPN Football matches data
-                    </button>
-                    <button class="btn btn-wirt btn-sm" 
-                        style="width:200px"
-                        [ngClass]="{'active': displayConfigEditing.widget.footballDataNews.display}" 
-                        (click)="displayConfigEditing.widget.footballDataNews.display=!displayConfigEditing.widget.footballDataNews.display;">
-                        ESPN Football news
-                    </button>
-                    <button class="btn btn-wirt btn-sm" 
-                        style="width:200px"
-                        [ngClass]="{'active': displayConfigEditing.widget.openMeteoLocations.display}" 
-                        (click)="displayConfigEditing.widget.openMeteoLocations.display=!displayConfigEditing.widget.openMeteoLocations.display;">
-                        Open Meteo
-                    </button>
-                    <button class="btn btn-wirt btn-sm" 
-                        style="width:200px"
-                        [ngClass]="{'active': displayConfigEditing.widget.apiStatus.display}" 
-                        (click)="displayConfigEditing.widget.apiStatus.display=!displayConfigEditing.widget.apiStatus.display;">
-                        API Status
-                    </button>
-                    <button class="btn btn-wirt btn-sm" 
-                        style="width:200px"
-                        [ngClass]="{'active': displayConfigEditing.widget.volcanoes.display}" 
-                        (click)="displayConfigEditing.widget.volcanoes.display=!displayConfigEditing.widget.volcanoes.display;">
-                        Volcanoes
-                    </button>
-                    <button class="btn btn-wirt btn-sm" 
-                        style="width:200px"
-                        [ngClass]="{'active': displayConfigEditing.widget.natureEvents.display}" 
-                        (click)="displayConfigEditing.widget.natureEvents.display=!displayConfigEditing.widget.natureEvents.display;">
-                        Nature events
-                    </button>
-                    <button class="btn btn-wirt btn-sm" 
-                        style="width:200px"
-                        [ngClass]="{'active': displayConfigEditing.widget.earthQuakes.display}" 
-                        (click)="displayConfigEditing.widget.earthQuakes.display=!displayConfigEditing.widget.earthQuakes.display;">
-                        Earthquakes
-                    </button>
+                    <div class="d-flex flex-column w-100">
+                        <div class="w-100 p-2">Active widgets</div>
+                        <div class="d-flex flex-wrap gap-2 w-100">
+                            <button class="btn btn-wirt btn-xs w-32" 
+                                [ngClass]="{'active': displayConfigEditing.widget.seismicPortalEvents.display}" 
+                                (click)="displayConfigEditing.widget.seismicPortalEvents.display=!displayConfigEditing.widget.seismicPortalEvents.display;">
+                                Seismic Portal events
+                            </button>
+                            <button class="btn btn-wirt btn-xs w-32" 
+                                [ngClass]="{'active': displayConfigEditing.widget.cityAlertLiveIncidents.display}" 
+                                (click)="displayConfigEditing.widget.cityAlertLiveIncidents.display=!displayConfigEditing.widget.cityAlertLiveIncidents.display;">
+                                City Alert Live incidents
+                            </button>
+                            <button class="btn btn-wirt btn-xs w-32" 
+                                [ngClass]="{'active': displayConfigEditing.widget.alertsLive.display}" 
+                                (click)="displayConfigEditing.widget.alertsLive.display=!displayConfigEditing.widget.alertsLive.display;">
+                                Alerts Live
+                            </button>
+                            <button class="btn btn-wirt btn-xs w-32" 
+                                [ngClass]="{'active': displayConfigEditing.widget.footballDataLive.display}" 
+                                (click)="displayConfigEditing.widget.footballDataLive.display=!displayConfigEditing.widget.footballDataLive.display;">
+                                ESPN Football matches data
+                            </button>
+                            <button class="btn btn-wirt btn-xs w-32" 
+                                [ngClass]="{'active': displayConfigEditing.widget.footballDataNews.display}" 
+                                (click)="displayConfigEditing.widget.footballDataNews.display=!displayConfigEditing.widget.footballDataNews.display;">
+                                ESPN Football news
+                            </button>
+                            <button class="btn btn-wirt btn-xs w-32" 
+                                [ngClass]="{'active': displayConfigEditing.widget.openMeteoLocations.display}" 
+                                (click)="displayConfigEditing.widget.openMeteoLocations.display=!displayConfigEditing.widget.openMeteoLocations.display;">
+                                Open Meteo
+                            </button>
+                            <button class="btn btn-wirt btn-xs w-32" 
+                                [ngClass]="{'active': displayConfigEditing.widget.apiStatus.display}" 
+                                (click)="displayConfigEditing.widget.apiStatus.display=!displayConfigEditing.widget.apiStatus.display;">
+                                API Status
+                            </button>
+                            <button class="btn btn-wirt btn-xs w-32" 
+                                [ngClass]="{'active': displayConfigEditing.widget.volcanoes.display}" 
+                                (click)="displayConfigEditing.widget.volcanoes.display=!displayConfigEditing.widget.volcanoes.display;">
+                                Volcanoes
+                            </button>
+                            <button class="btn btn-wirt btn-xs w-32" 
+                                [ngClass]="{'active': displayConfigEditing.widget.natureEvents.display}" 
+                                (click)="displayConfigEditing.widget.natureEvents.display=!displayConfigEditing.widget.natureEvents.display;">
+                                Nature events
+                            </button>
+                        </div>
+                    </div>
 
-                    <hr class="separator w-100 text-light my-2" />
+                    <!-- <hr class="separator w-100 text-light my-2" /> -->
 
-                    <button class="btn btn-wirt btn-sm" 
-                        style="width:200px"
-                        (click)="resetLocalStorage()">
-                        <i class="fas fa-trash me-2"></i>Reset local storage
-                    </button>
+                    <div class="d-flex flex-column w-100">
+                        <div class="w-100 p-2">Local storage</div>
+                        <div class="d-flex flex-wrap gap-2 w-100">
+                            <button class="btn btn-wirt btn-sm" 
+                                style="width:200px"
+                                (click)="resetLocalStorage()">
+                                <i class="fas fa-trash me-2"></i>Reset local storage
+                            </button>
+                        </div>
+                    </div>
                     
                 </div>
             </div>

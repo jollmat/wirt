@@ -64,16 +64,6 @@ export class AppConfigService {
           soundAlert: {enabled: false, speaking: false},
           layout: 'TABLE'
         },
-        earthQuakes: {
-          display: false,
-          widthClass: 'w-50',
-          collapsed: false,
-          realTime: false,
-          realTimeOnly: false,
-          paused: false,
-          soundAlert: {enabled: false, speaking: false},
-          layout: 'TABLE'
-        },
         natureEvents: {
           display: false,
           widthClass: 'w-50',
@@ -189,7 +179,6 @@ export class AppConfigService {
         }
       },
       map: {
-        earhQuakes: false,
         natureEvents: false,
         alertsLive: false,
         cityAlertLiveIncidents: false,

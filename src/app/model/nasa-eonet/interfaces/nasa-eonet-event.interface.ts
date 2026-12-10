@@ -13,6 +13,7 @@ export interface NasaNatureEventInterface {
     title: string;              // From NasaEonetEventInterface
     description: string;        // From NasaEonetEventInterface
     url: string;                // From NasaEonetEventInterface
+    typeLabel: string;          // From NasaEonetEventInterface
     magnitudeValue: number;
     magnitudeUnit: string;
     date: Date;

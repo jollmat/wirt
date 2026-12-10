@@ -139,6 +139,12 @@ ul {
         color: $text-color;
         opacity: 1;
     }
+    &:op-1 {
+        opacity: 1;
+    }
+    &.text-danger, &.text-success, &.text-warning, &.text-soft{
+        opacity: 1;
+    }
 }
 
 .cursor-default {

@@ -144,7 +144,9 @@ $bg-color-widget-title: #1e1c1c;
 
 small {
     font-size: 12px;
-    opacity: .6;
+    &:not(.text-soft, .text-danger, .text-success, .text-warning, .preserve-color) {
+        opacity: .6 !important;
+    }
 }
 
 tr {

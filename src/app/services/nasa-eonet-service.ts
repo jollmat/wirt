@@ -25,7 +25,17 @@ export class NasaEonetService {
     return this.http.get<{events: NasaEonetEventInterface[]}>(`https://eonet.gsfc.nasa.gov/api/v3/events?start=${dateFromString}&end=${dateToString}`)
     .pipe(
       map((_res) => {
-        return _res.events;
+        return _res.events.map((_event) => {
+          _event.geometry = _event.geometry.map((_geometry) => {
+            _geometry.title = _event.title;
+            _geometry.description = _event.description || (`${_geometry.magnitudeValue} ${_geometry.magnitudeUnit}`);
+            _geometry.url = _event.link;
+            _geometry.typeLabel = (_event.categories?.length>0) ? _event.categories[0].title : '';
+            _geometry.type = (_event.categories?.length>0) ? _event.categories[0].id : '';
+            return _geometry;
+          });
+          return _event;
+        });
       }),
       catchError((error: HttpErrorResponse) => {
         console.error('Error fetching nature events:', error);
@@ -34,6 +44,52 @@ export class NasaEonetService {
         return throwError(() => error);
       })
     );
+  }
+
+  public static getCategoryIcon(type: string): string {
+    let className = '';
+    switch(type) {
+      case 'drought':
+        className = 'fas fa-hand-holding-droplet';
+        break;
+      case 'dustHaze':
+        className = 'fas fa-hand-dots';
+        break;
+      case 'earthquakes':
+        className = 'fas fa-house-crack';
+        break;
+      case 'floods':
+        className = 'fas fa-house-flood-water';
+        break;
+      case 'landslides':
+        className = 'fas fa-hill-rockslide';
+        break;
+      case 'manmade':
+        className = 'fas fa-person-circle-exclamation';
+        break;
+      case 'seaLakeIce':
+        className = 'fas fa-person-skating';
+        break;
+      case 'severeStorms':
+        className = 'fas fa-cloud-bolt';
+        break;
+      case 'snow':
+        className = 'fas fa-snowflake';
+        break;
+      case 'tempExtremes':
+        className = 'fas fa-temperature-high';
+        break;
+      case 'volcanoes':
+        className = 'fas fa-volcano';
+        break;
+      case 'waterColor':
+        className = 'fas fa-water opacity_80';
+        break;
+      case 'wildfires':
+        className = 'fas fa-fire';
+        break;
+    }
+    return `<i class="${className}"></i>`;
   }
 
   public static toCommonEvent(event: NasaNatureEventInterface): CommonEventInterface {

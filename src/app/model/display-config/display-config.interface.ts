@@ -23,7 +23,6 @@ export interface WidgetDisplayConfig {
 export interface WidgetsDisplayConfig {
   nearEvents: WidgetDisplayConfig,
   recentEvents: WidgetDisplayConfig,
-  earthQuakes: WidgetDisplayConfig,
   natureEvents: WidgetDisplayConfig,
   alertsLive: WidgetDisplayConfig,
   cityAlertLiveIncidents: WidgetDisplayConfig,
@@ -44,7 +43,6 @@ export interface WidgetsDisplayConfig {
 export interface DisplayConfigInterface {
     widget: WidgetsDisplayConfig,
     map: {
-      earhQuakes: boolean,
       natureEvents: boolean,
       alertsLive: boolean,
       cityAlertLiveIncidents: boolean,

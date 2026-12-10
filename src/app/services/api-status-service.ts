@@ -163,8 +163,9 @@ export class ApiStatusService {
   public static toCommonEvent(event: ApiStatusInterface): CommonEventInterface {
     return {
       id: crypto.getRandomValues(new Uint32Array(1))[0],
-      title: `<img src="https://apistatus.watch/api/badge/${event.slug}.svg" />`,
-      description: `Current status: ${event.current_status}`,
+      //title: `<img src="https://apistatus.watch/api/badge/${event.slug}.svg" />`,
+      title: `<span><i class="fas fa-circle ${ApiStatusService.getCurrentStatusClassName(event.current_status)} me-2"></i>${event.name}</span>`,
+      description: `<small>Current status:</small><br /><span class="${ApiStatusService.getCurrentStatusClassName(event.current_status)}">${ApiStatusService.getCurrentStatusTitle(event.current_status)}</span><br /><div class="mt-2"><small>${ApiStatusService.getApiStatusTypeDescription(event.current_status)}</small></div>`,
       lat: 0,
       lon: 0,
       dist: 0,

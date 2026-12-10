@@ -25,7 +25,6 @@ import { LocationSelect } from '../../../shared/components/location-select/locat
 import { DeviceDirective } from '../../../shared/directives/device-directive';
 
 import { AppConfigService } from '../../../../services/app-config-service';
-import { EarthquakeUsgsService } from '../../../../services/earthquake-usgs-service';
 import { NasaEonetService } from '../../../../services/nasa-eonet-service';
 import { AlertsLiveService } from '../../../../services/alerts-live-service';
 import { CityAlertLiveService } from '../../../../services/city-alert-live-service';
@@ -39,7 +38,6 @@ import { OpenMeteoLocation, OpenMeteoService, WeatherResponse } from '../../../.
 import { NominatimResponse, OpenStreetmapService, OSMLocation } from '../../../../services/open-streetmap-service';
 import { FootballDataService } from '../../../../services/football-data-service';
 
-import { EarthquakeFeatureUsgsInterface } from '../../../../model/earthquake-usgs/interfaces/earthquake-feature-usgs.interface';
 import { NasaNatureEventInterface } from '../../../../model/nasa-eonet/interfaces/nasa-eonet-event.interface';
 import { AlertsLiveEventInterface } from '../../../../model/alerts-live/alerts-live-event.interface';
 import { CityAlertIncidentInterface } from '../../../../model/city-alert/city-alert-incident.interface';
@@ -49,7 +47,6 @@ import { Competitor, EspnAthlete, MatchDetail, MatchEventWithCompetition } from 
 import { CompetitionNews, EspnArticle } from '../../../../model/espn-football/espn-football-news.interface';
 import { DisplayConfigInterface, WidgetDisplayConfig, WidgetWidthClasses, WidgetWidthClassType } from '../../../../model/display-config/display-config.interface';
 
-import { WEATHER_ICONS } from '../../../../model/common/interfaces/weather-icon.interface';
 import { SwalService } from '../../../../services/swal-service';
 import { InchesToCmPipe } from '../../../shared/pipes/inches-to-cm-pipe';
 import { PoundsToKgPipe } from '../../../shared/pipes/pounds-to-kg-pipe';
@@ -86,7 +83,6 @@ export class Dashboard implements OnInit, OnDestroy {
 
   currentTime = signal(Date.now());
 
-  EarthquakeUsgsService = EarthquakeUsgsService;
   SeismicPortalService = SeismicPortalService;
   AlertsLiveService = AlertsLiveService;
   CityAlertLiveService = CityAlertLiveService;
@@ -101,7 +97,6 @@ export class Dashboard implements OnInit, OnDestroy {
   private appConfigService = inject(AppConfigService);
   private swal = inject(SwalService);
   private leafletMapsService = inject(LeafletMapService);
-  private earthquakeUsgsService = inject(EarthquakeUsgsService);
   private nasaEonetService = inject(NasaEonetService);
   private alertsLiveService = inject(AlertsLiveService);
   private cityAlertLiveService = inject(CityAlertLiveService);
@@ -137,7 +132,6 @@ export class Dashboard implements OnInit, OnDestroy {
   footballDataNewsSubscription?: Subscription;
   footballDataLeagueStandingsSubscription?: Subscription;
   
-  earthQuakes: EarthquakeFeatureUsgsInterface[] = [];
   natureEvents: NasaNatureEventInterface[] = [];
   alertsLiveEvents: AlertsLiveEventInterface[] = [];
   alertsLiveTypes: string[] = [];
@@ -383,9 +377,6 @@ export class Dashboard implements OnInit, OnDestroy {
       case 'recentEvents':
         this.displayConfig.widget.recentEvents = widgetDisplayConf;
         break;
-      case 'usgsEarthquakes':
-        this.displayConfig.widget.earthQuakes = widgetDisplayConf;
-        break;
       case 'seismicPortal':
         this.displayConfig.widget.seismicPortalEvents = widgetDisplayConf;
         break;
@@ -610,7 +601,6 @@ export class Dashboard implements OnInit, OnDestroy {
 
   requestData1m() {
     if (this.displayConfig) {
-      this.loadEarthquakes();
       this.loadNaturalEvents();
       this.loadAlertsLive();
       this.loadCityAlertsLive();
@@ -782,10 +772,6 @@ export class Dashboard implements OnInit, OnDestroy {
           this.natureEvents = [];
           _naturalEvents.forEach((_naturalEvent) => {
             _naturalEvent.geometry.forEach((_naturalEventItem) => {
-              _naturalEventItem.title = _naturalEvent.title;
-              _naturalEventItem.description = _naturalEvent.description || (`${_naturalEventItem.magnitudeValue} ${_naturalEventItem.magnitudeUnit}`);
-              _naturalEventItem.url = _naturalEvent.link;
-              _naturalEventItem.type = _naturalEvent.categories.map(category => category.title).join(", ");
               this.natureEvents.push(_naturalEventItem);
             });
           });
@@ -798,21 +784,6 @@ export class Dashboard implements OnInit, OnDestroy {
         error: (_error) => {
           this.natureEventsError = _error.error.error;
           this.displayConfig.widget.natureEvents.display = false;
-        }
-      });
-    }
-  }
-  loadEarthquakes() {
-    this.earthQuakesError = undefined;
-    if (this.displayConfig.widget.earthQuakes.display && !this.displayConfig.widget.earthQuakes.paused && ((!this.realTimeMode() && !this.displayConfig.widget.earthQuakes.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.earthQuakes.realTime))) {
-      this.earthQuakeUsgsSubscription = this.earthquakeUsgsService.getEarthQuakes(this.dateFrom, this.dateTo).subscribe({
-        next: (_earthquakesLast24h) => {
-          this.displayConfig.widget.earthQuakes.display = true;
-          this.earthQuakes = _earthquakesLast24h.sort((a,b) => a.properties.time>b.properties.time? -1 : 1);
-        },
-        error: (_error) => {
-          this.earthQuakesError = _error.error.error;
-          this.displayConfig.widget.earthQuakes.display = false;
         }
       });
     }
@@ -908,14 +879,6 @@ export class Dashboard implements OnInit, OnDestroy {
     const res: CommonEventInterface[] = [];
 
     if (this.displayConfig) {
-      if (this.displayConfig.widget.earthQuakes.display) {
-        this.filteredEarthquakes.forEach((_event) => {
-          const commonEvent = EarthquakeUsgsService.toCommonEvent(_event);
-          if (this.isWithinRadius(commonEvent.lat, commonEvent.lon)) {
-            res.push(commonEvent);
-          }
-        });
-      }
       if (this.displayConfig.widget.natureEvents.display) {
         this.filteredNatureEvents.forEach((_event) => {
           const commonEvent = NasaEonetService.toCommonEvent(_event);
@@ -1018,14 +981,6 @@ export class Dashboard implements OnInit, OnDestroy {
     const sortConfig = this.recentEventsSortConfig;
     const res: CommonEventInterface[] = [];
     if (this.displayConfig) {
-      if (this.displayConfig.widget.earthQuakes.display) {
-        this.filteredEarthquakes.forEach((_event) => {
-          const commonEvent = EarthquakeUsgsService.toCommonEvent(_event);
-          if (this.isWithinTime(commonEvent.time, this.withinTimeHours)) {
-            res.push(commonEvent);
-          }
-        });
-      }
       if (this.displayConfig.widget.natureEvents.display) {
         this.filteredNatureEvents.forEach((_event) => {
           const commonEvent = NasaEonetService.toCommonEvent(_event);
@@ -1151,54 +1106,6 @@ export class Dashboard implements OnInit, OnDestroy {
       }
       return append;
     });
-  }
-
-  get filteredEarthquakes(): EarthquakeFeatureUsgsInterface[] {
-    const sortConfig = this.earthQuakesSortConfig;
-    this.earthQuakes.sort((a,b) => {
-      let append = 1;
-      if (sortConfig.field==='time') {
-        const aTime = a.properties.time ? new Date(a.properties.time).getTime() : 0;
-        const bTime = b.properties.time ? new Date(b.properties.time).getTime() : 0;
-        if (sortConfig.dir==='DESC') {
-          append = aTime > bTime ? -1 : 1;
-        } else {
-          append = aTime > bTime ? 1 : -1;
-        }
-      }
-      if (sortConfig.field==='depth') {
-        if (sortConfig.dir==='DESC') {
-          append = a.geometry.coordinates[2] > b.geometry.coordinates[2] ? -1 : 1;
-        } else {
-          append = a.geometry.coordinates[2] > b.geometry.coordinates[2] ? 1 : -1;
-        }
-      }
-      if (sortConfig.field==='dist') {
-        const aDist = this.getDistanceKm(a.geometry.coordinates[1], a.geometry.coordinates[0]);
-        const bDist = this.getDistanceKm(b.geometry.coordinates[1], b.geometry.coordinates[0]);
-        if (sortConfig.dir==='DESC') {
-          append = aDist > bDist ? -1 : 1;
-        } else {
-          append = aDist > bDist ? 1 : -1;
-        }
-      }
-      if (sortConfig.field==='mag') {
-        if (sortConfig.dir==='DESC') {
-          append = a.properties.mag > b.properties.mag ? -1 : 1;
-        } else {
-          append = a.properties.mag > b.properties.mag ? 1 : -1;
-        }
-      }
-      if (sortConfig.field==='perception') {
-        if (sortConfig.dir==='DESC') {
-          append = (a.properties.perception?.level || '') > (b.properties.perception?.level || '') ? -1 : 1;
-        } else {
-          append = (a.properties.perception?.level || '') > (b.properties.perception?.level || '') ? 1 : -1;
-        }
-      }
-      return append;
-    });
-    return this.earthQuakes;
   }
 
   get filteredNatureEvents(): NasaNatureEventInterface[] {
@@ -1819,26 +1726,6 @@ export class Dashboard implements OnInit, OnDestroy {
 
   get filteredMapItems(): MapLocation[] {
     this.locations = [];
-    if (this.displayConfig.map.earhQuakes) {
-      this.earthQuakes.forEach((_earthQuake, idx) => {
-        const desc = `Magnitude: ${_earthQuake.properties.mag}<br />Depth: ${_earthQuake.geometry.coordinates[2]} Km<br />Perception: ${_earthQuake.properties.perception?.level}<br /><br /><a href="${_earthQuake.properties.url}" target="_blank">+ info</a><br /><br />Source: <a href="https://earthquake.usgs.gov/" target="_blank">Eathquake USGS</a>`;
-        const color = this.getSeismicPortalEventIconColor(_earthQuake.properties.perception);
-        const itemDisplayConfig = this.getItemDisplayConfig('earthQuakes', _earthQuake.properties.type, undefined, color);
-        const iconTag = `${itemDisplayConfig.iconTag}<br /><br />`;
-        const icon = `${itemDisplayConfig.icon} ${(this.isWithinTime(_earthQuake.properties.time, this.withinTimeHours))?'blink-smooth':''}`;
-        this.locations.push({
-          id: crypto.getRandomValues(
-            new Uint32Array(1)
-          )[0],
-          name: `${iconTag}${this.datePipe.transform(_earthQuake.properties.time, 'DD/MM/yyyy - HH:mm')}<br />${_earthQuake.properties.place}`,
-          latitude: _earthQuake.geometry.coordinates[1],
-          longitude: _earthQuake.geometry.coordinates[0],
-          description: desc || undefined,
-          icon,
-          color
-        });
-      });
-    }
     if (this.displayConfig.map.seismicPortalEvents) {
       this.filteredSeismicPortalEearthquakes.forEach((_seismPortalEvent, idx) => {
         const color = this.getSeismicPortalEventIconColor(_seismPortalEvent.data.properties.perception);
@@ -2022,10 +1909,13 @@ export class Dashboard implements OnInit, OnDestroy {
     return distanceKm <= this.userNearKm;
   }
 
+  /* Widget configurations */
   showWidgetConfigurationPopupTemplate(templateElement: TemplateRef<unknown>) {
     this.displayConfigEditing = JSON.parse(JSON.stringify(this.displayConfig));
     this.dialogService.open(templateElement, {
-      width: '450px'
+      width: '850px',
+      minWidth: '600px',
+      maxWidth: '90vw'
     });
   }
 
@@ -2061,9 +1951,6 @@ export class Dashboard implements OnInit, OnDestroy {
     if (widgetsDisplays.length>0) {
       widgetsDisplays.forEach((_widgetDisplay) => {
         switch(_widgetDisplay.widgetId) {
-          case 'earthQuakes':
-            this.loadEarthquakes();
-            break;
           case 'natureEvents':
             this.loadNaturalEvents();
             break;
@@ -2099,6 +1986,7 @@ export class Dashboard implements OnInit, OnDestroy {
     }
     this.closeDialogPopup()
   }
+  /* End Widget configurations */
 
   closeDialogPopup() {
     this.dialogService.closeAll();
@@ -2426,8 +2314,8 @@ export class Dashboard implements OnInit, OnDestroy {
         this.footballDataLiveDetailTab = this.displayConfig.detail.footballDataLive && this.displayConfig.detail.footballDataLive.competitions[0].details.length>0 ? 'DETAILS' : 'STATS';
         if (templateElement) {
           this.dialogService.open(templateElement, {
-            width: '750px',
-            minWidth: '600px',
+            width: '800px',
+            minWidth: '700px',
             maxWidth: '90vw'
           });
         }
