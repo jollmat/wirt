@@ -866,79 +866,99 @@
                     <div class="w-100 table-container">
                         @if (!cityAlertLiveError) {
                             @if(!deviceInfo.isMobile || !maximizedWidgetId) {
-                            <table class="table table-hover table-sm w-100">
-                                <thead>
-                                    <tr>
-                                        <th class="time-column text-center">
-                                            <span class="cursor-pointer" (click)="toggleSort(cityAlertSortConfig, 'time')">
-                                                Time
-                                                @if(cityAlertSortConfig.field==='time') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':cityAlertSortConfig.dir==='DESC','fa-caret-up':cityAlertSortConfig.dir==='ASC'}"></i>
+                                @if (!displayConfig.widget.cityAlertLiveIncidents.layout || displayConfig.widget.cityAlertLiveIncidents.layout==='TABLE') {
+                                    <table class="table table-hover table-sm w-100">
+                                        <thead>
+                                            <tr>
+                                                <th class="time-column text-center">
+                                                    <span class="cursor-pointer" (click)="toggleSort(cityAlertSortConfig, 'time')">
+                                                        Time
+                                                        @if(cityAlertSortConfig.field==='time') {
+                                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':cityAlertSortConfig.dir==='DESC','fa-caret-up':cityAlertSortConfig.dir==='ASC'}"></i>
+                                                        }
+                                                    </span>
+                                                </th>
+                                                <th class="dist-column text-end">
+                                                    <span class="cursor-pointer" (click)="toggleSort(cityAlertSortConfig, 'dist')">
+                                                        Dist (Km)
+                                                        @if(cityAlertSortConfig.field==='dist') {
+                                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':cityAlertSortConfig.dir==='DESC','fa-caret-up':cityAlertSortConfig.dir==='ASC'}"></i>
+                                                        }
+                                                    </span>
+                                                </th>
+                                                <th class="icon-column"></th>
+                                                <th>
+                                                    <span class="cursor-pointer" (click)="toggleSort(cityAlertSortConfig, 'category')">
+                                                        Category
+                                                        @if(cityAlertSortConfig.field==='category') {
+                                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':cityAlertSortConfig.dir==='DESC','fa-caret-up':cityAlertSortConfig.dir==='ASC'}"></i>
+                                                        }
+                                                    </span>
+                                                </th>
+                                                <th>
+                                                    <span class="cursor-pointer" (click)="toggleSort(cityAlertSortConfig, 'type')">
+                                                        Type
+                                                        @if(cityAlertSortConfig.field==='type') {
+                                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':cityAlertSortConfig.dir==='DESC','fa-caret-up':cityAlertSortConfig.dir==='ASC'}"></i>
+                                                        }
+                                                    </span>
+                                                </th>
+                                                <th>
+                                                    <span class="cursor-pointer" (click)="toggleSort(cityAlertSortConfig, 'title')">
+                                                        Title
+                                                        @if(cityAlertSortConfig.field==='title') {
+                                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':cityAlertSortConfig.dir==='DESC','fa-caret-up':cityAlertSortConfig.dir==='ASC'}"></i>
+                                                        }
+                                                    </span>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (cityAlertLiveIncident of filteredCityAlertLiveIncidents; track $index) {
+                                                <tr [ngClass]="{'urgent': isWithinTime(cityAlertLiveIncident.time, withinTimeHours) && isWithinRadius(cityAlertLiveIncident.lat, cityAlertLiveIncident.lon), 'today-event': isToday(cityAlertLiveIncident.time)}">
+                                                    <td class="nowrap text-center">
+                                                        <span [ngClass]="{'blink-slow': cityAlertLiveIncident.time && isWithinTime(cityAlertLiveIncident.time, withinTimeHours)}">
+                                                            @if(isToday(cityAlertLiveIncident.time)) {
+                                                            {{cityAlertLiveIncident.time | date: 'HH:mm'}} h.
+                                                            }@else {
+                                                            {{cityAlertLiveIncident.time | date: 'dd.MM.yyyy - HH:mm'}}
+                                                            }
+                                                        </span>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: cityAlertLiveIncident.lat, lng: cityAlertLiveIncident.lon, cssClass: isWithinTime(cityAlertLiveIncident.time, withinTimeHours) && isWithinRadius(cityAlertLiveIncident.lat, cityAlertLiveIncident.lon)?'blink-smooth':''}"></ng-container>
+                                                    </td>
+                                                    <td><span [innerHTML]="sanitizeHtml(getItemDisplayConfig('cityAlert', cityAlertLiveIncident.type, cityAlertLiveIncident.category).iconTag)"></span></td>
+                                                    <td class="wrap-120px">{{cityAlertLiveIncident.category}}</td>
+                                                    <td class="wrap-100px">{{cityAlertLiveIncident.type}}</td>
+                                                    <td class="wrap-200px">
+                                                        <a [href]="sanitizeUrl(cityAlertLiveIncident.url)" ngbTooltip="{{cityAlertLiveIncident.title}}" [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="top" target="_blank">
+                                                        {{cityAlertLiveIncident.title}}
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }@else if(displayConfig.widget.cityAlertLiveIncidents.layout==='GRID') {
+                                    <div class="d-flex flex-wrap w-100 gap-2 p-2">
+                                    @for (cityAlertIncident of filteredCityAlertLiveIncidents; track $index) {
+                                        <div class="embedded-widget p-2">
+                                            <div class="d-flex flex-column justify-content-start w-100">
+                                                <span [ngClass]="{'blink-smooth': isWithinTime(cityAlertIncident.time)}">{{cityAlertIncident.time | date: (isToday(cityAlertIncident.time)) ? 'HH:mm' : 'dd.MM.yyyy - HH:mm'}} h.</span>
+                                                @if (cityAlertIncident.lat>0 && cityAlertIncident.lon>0) {
+                                                    <small><ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: cityAlertIncident.lat, lng: cityAlertIncident.lon, showUnits: true, iconFirst: true}"></ng-container></small>
                                                 }
-                                            </span>
-                                        </th>
-                                        <th class="dist-column text-end">
-                                            <span class="cursor-pointer" (click)="toggleSort(cityAlertSortConfig, 'dist')">
-                                                Dist (Km)
-                                                @if(cityAlertSortConfig.field==='dist') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':cityAlertSortConfig.dir==='DESC','fa-caret-up':cityAlertSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="icon-column"></th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(cityAlertSortConfig, 'category')">
-                                                Category
-                                                @if(cityAlertSortConfig.field==='category') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':cityAlertSortConfig.dir==='DESC','fa-caret-up':cityAlertSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(cityAlertSortConfig, 'type')">
-                                                Type
-                                                @if(cityAlertSortConfig.field==='type') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':cityAlertSortConfig.dir==='DESC','fa-caret-up':cityAlertSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(cityAlertSortConfig, 'title')">
-                                                Title
-                                                @if(cityAlertSortConfig.field==='title') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':cityAlertSortConfig.dir==='DESC','fa-caret-up':cityAlertSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @for (cityAlertLiveIncident of filteredCityAlertLiveIncidents; track $index) {
-                                        <tr [ngClass]="{'urgent': isWithinTime(cityAlertLiveIncident.time, withinTimeHours) && isWithinRadius(cityAlertLiveIncident.lat, cityAlertLiveIncident.lon), 'today-event': isToday(cityAlertLiveIncident.time)}">
-                                            <td class="nowrap text-center">
-                                                <span [ngClass]="{'blink-slow': cityAlertLiveIncident.time && isWithinTime(cityAlertLiveIncident.time, withinTimeHours)}">
-                                                    @if(isToday(cityAlertLiveIncident.time)) {
-                                                    {{cityAlertLiveIncident.time | date: 'HH:mm'}} h.
-                                                    }@else {
-                                                    {{cityAlertLiveIncident.time | date: 'dd.MM.yyyy - HH:mm'}}
-                                                    }
-                                                </span>
-                                            </td>
-                                            <td class="text-end">
-                                                <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: cityAlertLiveIncident.lat, lng: cityAlertLiveIncident.lon, cssClass: isWithinTime(cityAlertLiveIncident.time, withinTimeHours) && isWithinRadius(cityAlertLiveIncident.lat, cityAlertLiveIncident.lon)?'blink-smooth':''}"></ng-container>
-                                            </td>
-                                            <td><span [innerHTML]="sanitizeHtml(getItemDisplayConfig('cityAlert', cityAlertLiveIncident.type, cityAlertLiveIncident.category).iconTag)"></span></td>
-                                            <td class="wrap-120px">{{cityAlertLiveIncident.category}}</td>
-                                            <td class="wrap-100px">{{cityAlertLiveIncident.type}}</td>
-                                            <td class="wrap-200px">
-                                                <a [href]="sanitizeUrl(cityAlertLiveIncident.url)" ngbTooltip="{{cityAlertLiveIncident.title}}" [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="top" target="_blank">
-                                                {{cityAlertLiveIncident.title}}
-                                                </a>
-                                            </td>
-                                        </tr>
+                                            </div>
+                                            <small class="mb-3 my-1">{{cityAlertIncident.type}}</small>
+                                            <div class="common-event-title w-100 mb-1">
+                                                <a href="{{cityAlertIncident.url}}" target="_blank" [innerHTML]="cityAlertIncident.title"></a>
+                                            </div>
+                                            <div class="common-event-description w-100 pt-0" [innerHTML]="cityAlertIncident.description"></div>
+                                        </div>
                                     }
-                                </tbody>
-                            </table>
+                                    </div>
+                                }
                             }@else if(deviceInfo.isMobile && maximizedWidgetId==='cityAlert') {
                                 <div class="d-flex flex-column gap-2 p-2">
                                     @for (event of filteredCityAlertLiveIncidents; track $index) {
@@ -1462,6 +1482,9 @@
                                                     }
                                                 </div>
                                                 <h6>{{openMeteoLocation.location.name}}</h6>
+                                                <div class="d-flex align-items-center w-100">
+                                                    <ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: openMeteoLocation.location.lat, lng: openMeteoLocation.location.lon, showUnits: true, iconFirst: true}"></ng-container>
+                                                </div>
                                                 <div [innerHTML]="OpenMeteoService.getHtmlTooltipDescription(openMeteoLocation)"></div>
                                             </div>
                                         }
@@ -2167,14 +2190,19 @@
     -->
 </div>
 
-<ng-template let-lat="lat" let-lng="lng" let-showUnits="showUnits" let-cssClass="cssClass" #distanceTemplate>
+<ng-template let-lat="lat" let-lng="lng" let-showUnits="showUnits" let-iconFirst="iconFirst" let-cssClass="cssClass" #distanceTemplate>
+    @if (iconFirst) {
+        <i class="cursor-pointer fas fa-location-dot me-1" (click)="goToMapCoords({lat, lng})"></i>
+    }
     <span [ngClass]="{'text-danger': isWithinRadius(lat, lng)}">
     {{getDistanceKm(lat, lng) | number:'1.1-1'}}
     @if(showUnits){
         <span>Km</span>
     }
     </span>
-    <i class="cursor-pointer fas fa-location-dot ms-1" (click)="goToMapCoords({lat, lng})"></i>
+    @if (!iconFirst) {
+        <i class="cursor-pointer fas fa-location-dot ms-1" (click)="goToMapCoords({lat, lng})"></i>
+    }
 </ng-template>
 
 <ng-template #dateRangesContainer>

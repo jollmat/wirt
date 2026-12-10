@@ -35,7 +35,7 @@ $bg-color-widget-title: #1e1c1c;
         &.w-75 {
             width: calc(var(--widget-width, 75%) - 1rem) !important;
         }
-        &.w-10 {
+        &.w-100 {
             width: calc(var(--widget-width, 100%) - 1rem) !important;
         }
         
@@ -47,7 +47,6 @@ $bg-color-widget-title: #1e1c1c;
             left: 0px;
             top: 0px;
             z-index: 1000;
-            background-color: $bg-color;
             border-radius: 0px;
         }
         &.widget_hidden {
