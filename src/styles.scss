@@ -320,9 +320,9 @@ span {
   font-size: 13px;
 
   .tooltip-inner {
-    background-color: #232020 !important;
-    color: #959595 !important;
-    border: 1px solid #454141;
+    background-color: $bg-color !important;
+    color: $text-color-soft !important;
+    border: 1px solid $border-color;
     padding: 8px 12px;
     border-radius: 5px;
     text-align: left !important;
@@ -332,19 +332,30 @@ span {
   }
 
   &.bs-tooltip-top .tooltip-arrow::before {
-    border-top-color: #312d2d !important;
+    border-top-color: $border-color !important;
   }
 
   &.bs-tooltip-bottom .tooltip-arrow::before {
-    border-bottom-color: #312d2d !important;
+    border-bottom-color: $border-color !important;
   }
 
   &.bs-tooltip-start .tooltip-arrow::before {
-    border-left-color: #312d2d !important;
+    border-left-color: $border-color !important;
   }
 
   &.bs-tooltip-end .tooltip-arrow::before {
-    border-right-color: #312d2d !important;
+    border-right-color: $border-color !important;
+  }
+}
+
+@for $i from 1 through 100 {
+  .text-wrap-cols-#{$i} {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: $i;
+    line-clamp: $i;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
@@ -356,11 +367,3 @@ span {
         text-overflow: ellipsis !important;
     }
 }
-
-/*
-.cdk-overlay-pane {
-    min-width: 800px !important;
-    max-width: 1100px !important;
-    width: inherit !important;
-}
-*/

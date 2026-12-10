@@ -1360,6 +1360,20 @@ export class Dashboard implements OnInit, OnDestroy {
           append = a.LastModified.getTime() > b.LastModified.getTime() ? 1 : -1;
         }
       }
+      if (sortConfig.field==='title') {
+        if (sortConfig.dir==='DESC') {
+          append = a.Title > b.Title ? -1 : 1;
+        } else {
+          append = a.Title > b.Title ? 1 : -1;
+        }
+      }
+      if (sortConfig.field==='summary') {
+        if (sortConfig.dir==='DESC') {
+          append = a.Summary > b.Summary ? -1 : 1;
+        } else {
+          append = a.Summary > b.Summary ? 1 : -1;
+        }
+      }
       return append;
     });
   }

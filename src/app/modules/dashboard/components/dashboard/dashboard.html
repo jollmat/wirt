@@ -175,8 +175,8 @@
                                                     </td>
                                                 }
                                                 <td class="wrap-200px">
-                                                    @if (recentEvent.link) {
-                                                        <a [href]="sanitizeUrl(recentEvent.link || '')" target="_blank">
+                                                    @if (recentEvent?.link) {
+                                                        <a [href]="sanitizeUrl(recentEvent?.link || '')" target="_blank">
                                                             <span [ngbTooltip]="recentCommonEventTitleDescTemplate" [tooltipContext]="{title: recentEvent.title, description: recentEvent.description}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="auto" [innerHTML]="sanitizeHtml(recentEvent.title)"></span>
                                                         </a>
                                                     }@else {
@@ -1845,61 +1845,94 @@
                     <div class="w-100 table-container">
                         @if (!whoDiseaseNewsError) {
                             @if(!deviceInfo.isMobile || !maximizedWidgetId) {
-                            <table class="table table-hover table-sm w-100">
-                                <thead>
-                                    <tr>
-                                        <th class="time-column text-center">
-                                            <span class="cursor-pointer" (click)="toggleSort(whoDiseaseNewsSortConfig, 'time')">
-                                                Last modified
-                                                @if(whoDiseaseNewsSortConfig.field==='time') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':whoDiseaseNewsSortConfig.dir==='DESC','fa-caret-up':whoDiseaseNewsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="time-column">
-                                            <span class="cursor-pointer" (click)="toggleSort(whoDiseaseNewsSortConfig, 'time-created')">
-                                                Created
-                                                @if(whoDiseaseNewsSortConfig.field==='time-created') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':whoDiseaseNewsSortConfig.dir==='DESC','fa-caret-up':whoDiseaseNewsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(whoDiseaseNewsSortConfig, 'title')">
-                                                Title
-                                                @if(whoDiseaseNewsSortConfig.field==='title') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':whoDiseaseNewsSortConfig.dir==='DESC','fa-caret-up':whoDiseaseNewsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @for (whoDiseaseNewsItem of filteredWhoDiseaseNews; track $index) {
-                                        <tr [ngClass]="{'today-event': isToday(whoDiseaseNewsItem.LastModified)}">
-                                            <td class="nowrap text-center">
-                                                <span [ngClass]="{'blink-slow': isWithinTime(whoDiseaseNewsItem.LastModified, withinTimeHours)}">
-                                                    @if(isToday(whoDiseaseNewsItem.LastModified)) {
-                                                    {{whoDiseaseNewsItem.LastModified | date: 'HH:mm'}} h.
-                                                    }@else {
-                                                    {{whoDiseaseNewsItem.LastModified | date: 'dd.MM.yyyy - HH:mm'}}
+                                @if (!displayConfig.widget.whoDiseaseNews.layout || displayConfig.widget.whoDiseaseNews.layout==='TABLE') {
+                                <table class="table table-hover table-sm w-100">
+                                    <thead>
+                                        <tr>
+                                            <th class="time-column text-center">
+                                                <span class="cursor-pointer" (click)="toggleSort(whoDiseaseNewsSortConfig, 'time')">
+                                                    Last modified
+                                                    @if(whoDiseaseNewsSortConfig.field==='time') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':whoDiseaseNewsSortConfig.dir==='DESC','fa-caret-up':whoDiseaseNewsSortConfig.dir==='ASC'}"></i>
                                                     }
                                                 </span>
-                                            </td>
-                                            <td class="nowrap">
-                                                <span [ngClass]="{'blink-slow': isWithinTime(whoDiseaseNewsItem.DateCreated, withinTimeHours)}">{{whoDiseaseNewsItem.DateCreated| date: 'dd.MM.yyyy - HH:mm'}}</span>
-                                            </td>
-                                            <td>
-                                                <span ngbTooltip="{{whoDiseaseNewsItem.Title}}" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{whoDiseaseNewsItem.Title}}</span>
-                                            </td>
-                                            <td>
-                                                <span class="text-link" ngbTooltip="{{whoDiseaseNewsItem.Summary}}" [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="top">+ info</span>
-                                            </td>
+                                            </th>
+                                            <th class="time-column">
+                                                <span class="cursor-pointer" (click)="toggleSort(whoDiseaseNewsSortConfig, 'time-created')">
+                                                    Created
+                                                    @if(whoDiseaseNewsSortConfig.field==='time-created') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':whoDiseaseNewsSortConfig.dir==='DESC','fa-caret-up':whoDiseaseNewsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(whoDiseaseNewsSortConfig, 'title')">
+                                                    Title
+                                                    @if(whoDiseaseNewsSortConfig.field==='title') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':whoDiseaseNewsSortConfig.dir==='DESC','fa-caret-up':whoDiseaseNewsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
+                                            @if(maximizedWidgetId==='whoDisease' || displayConfig.widget.whoDiseaseNews.widthClass==='w-100') {
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(whoDiseaseNewsSortConfig, 'summary')">
+                                                    Summary
+                                                    @if(whoDiseaseNewsSortConfig.field==='summary') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':whoDiseaseNewsSortConfig.dir==='DESC','fa-caret-up':whoDiseaseNewsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
+                                            }
                                         </tr>
-                                    }
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @for (whoDiseaseNewsItem of filteredWhoDiseaseNews; track $index) {
+                                            <tr [ngClass]="{'today-event': isToday(whoDiseaseNewsItem.LastModified)}">
+                                                <td class="nowrap text-center">
+                                                    <span [ngClass]="{'blink-slow': isWithinTime(whoDiseaseNewsItem.LastModified, withinTimeHours)}">
+                                                        @if(isToday(whoDiseaseNewsItem.LastModified)) {
+                                                        {{whoDiseaseNewsItem.LastModified | date: 'HH:mm'}} h.
+                                                        }@else {
+                                                        {{whoDiseaseNewsItem.LastModified | date: 'dd.MM.yyyy - HH:mm'}}
+                                                        }
+                                                    </span>
+                                                </td>
+                                                <td class="nowrap">
+                                                    <span [ngClass]="{'blink-slow': isWithinTime(whoDiseaseNewsItem.DateCreated, withinTimeHours)}">{{whoDiseaseNewsItem.DateCreated| date: 'dd.MM.yyyy - HH:mm'}}</span>
+                                                </td>
+                                                <td>
+                                                    <span class="text-link" ngbTooltip="{{whoDiseaseNewsItem.Summary}}" container="body" tooltipClass="dark-custom-tooltip" placement="auto">{{whoDiseaseNewsItem.Title}}</span>
+                                                </td>
+                                                @if(maximizedWidgetId==='whoDisease' || displayConfig.widget.whoDiseaseNews.widthClass==='w-100') {
+                                                    <td>
+                                                        <div class="text-wrap-cols-3">{{whoDiseaseNewsItem.Summary}}</div>
+                                                    </td>
+                                                }
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                                }@else if (displayConfig.widget.whoDiseaseNews.layout==='GRID') {
+                                    <div class="d-flex flex-wrap w-100 gap-2 p-2">
+                                        @for (wdNews of filteredWhoDiseaseNews; track $index) {
+                                            <div class="embedded-widget p-2">
+                                                <small [ngClass]="{'blink-slow': isWithinTime(wdNews.LastModified)}">
+                                                    @if(isToday(wdNews.LastModified)) {
+                                                    {{wdNews.LastModified | date: 'HH:mm'}} h.
+                                                    }@else {
+                                                    {{wdNews.LastModified | date: 'dd.MM.yyyy - HH:mm'}}
+                                                    }
+                                                </small>
+                                                <div class="w-100 my-1 py-1">
+                                                    <a ngbTooltip="{{wdNews.Title}}" container="body" tooltipClass="dark-custom-tooltip" placement="auto" [href]="sanitizeUrl(wdNews.UrlName)" target="_blank" class="text-wrap-cols-4">{{wdNews.Title}}</a>
+                                                </div>
+                                                <small>
+                                                    <div ngbTooltip="{{wdNews.Summary}}" container="body" tooltipClass="dark-custom-tooltip" placement="auto" class="text-soft text-wrap-cols-6">{{wdNews.Summary}}</div>
+                                                </small>
+                                            </div>
+                                        }
+                                    </div>
+                                }
                             }@else if(deviceInfo.isMobile && maximizedWidgetId==='whoDisease') {
                                 <div class="d-flex flex-column gap-2 p-2">
                                     @for (event of filteredWhoDiseaseNews; track $index) {
@@ -1936,68 +1969,90 @@
                     <div class="w-100 table-container">
                         @if (!gNewsError) {
                             @if(!deviceInfo.isMobile || !maximizedWidgetId) {
-                            <table class="table table-hover table-sm w-100">
-                                <thead>
-                                    <tr>
-                                        <th class="time-column text-center">
-                                            <span class="cursor-pointer" (click)="toggleSort(gNewsSortConfig, 'time')">
-                                                Published
-                                                @if(gNewsSortConfig.field==='time') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':gNewsSortConfig.dir==='DESC','fa-caret-up':gNewsSortConfig.dir==='ASC'}"></i>
+                                @if (!displayConfig.widget.gNews.layout || displayConfig.widget.gNews.layout==='TABLE') {
+                                <table class="table table-hover table-sm w-100">
+                                    <thead>
+                                        <tr>
+                                            <th class="time-column text-center">
+                                                <span class="cursor-pointer" (click)="toggleSort(gNewsSortConfig, 'time')">
+                                                    Published
+                                                    @if(gNewsSortConfig.field==='time') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':gNewsSortConfig.dir==='DESC','fa-caret-up':gNewsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(gNewsSortConfig, 'title')">
+                                                    Title
+                                                    @if(gNewsSortConfig.field==='title') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':gNewsSortConfig.dir==='DESC','fa-caret-up':gNewsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
+                                            @if (maximizedWidgetId==='gNews' || displayConfig.widget.gNews.widthClass==='w-100') {
+                                                <th>
+                                                    <span class="cursor-pointer" (click)="toggleSort(gNewsSortConfig, 'description')">
+                                                        Description
+                                                        @if(gNewsSortConfig.field==='description') {
+                                                            <i class="ms-1 fas" [ngClass]="{'fa-caret-down':gNewsSortConfig.dir==='DESC','fa-caret-up':gNewsSortConfig.dir==='ASC'}"></i>
+                                                        }
+                                                    </span>
+                                                </th>
+                                            }
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(gNewsSortConfig, 'source')">
+                                                    Source
+                                                    @if(gNewsSortConfig.field==='source') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':gNewsSortConfig.dir==='DESC','fa-caret-up':gNewsSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (gNewsItem of filteredGNews; track $index) {
+                                            <tr [ngClass]="isToday(gNewsItem.publishedAt) ? 'today-event' : ''">
+                                                <td class="nowrap text-center">
+                                                    <span [ngClass]="{'blink-slow': isWithinTime(gNewsItem.publishedAt, withinTimeHours)}">
+                                                        @if(isToday(gNewsItem.publishedAt)) {
+                                                        {{gNewsItem.publishedAt | date: 'HH:mm'}} h.
+                                                        }@else {
+                                                        {{gNewsItem.publishedAt | date: 'dd.MM.yyyy - HH:mm'}}
+                                                        }
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <a class="" href="gNewsItem.source.url" ngbTooltip="{{gNewsItem.title}}" [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="top" target="_blank">{{gNewsItem.title}}</a>
+                                                </td>
+                                                @if (maximizedWidgetId==='gNews' || displayConfig.widget.gNews.widthClass==='w-100') {
+                                                <td>
+                                                    <span ngbTooltip="{{gNewsItem.description}}" [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{gNewsItem.description}}</span>
+                                                </td>
                                                 }
-                                            </span>
-                                        </th>
-                                        <th class="title-column">
-                                            <span class="cursor-pointer" (click)="toggleSort(gNewsSortConfig, 'title')">
-                                                Title
-                                                @if(gNewsSortConfig.field==='title') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':gNewsSortConfig.dir==='DESC','fa-caret-up':gNewsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="title-column">
-                                            <span class="cursor-pointer" (click)="toggleSort(gNewsSortConfig, 'description')">
-                                                Description
-                                                @if(gNewsSortConfig.field==='description') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':gNewsSortConfig.dir==='DESC','fa-caret-up':gNewsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th class="title-column">
-                                            <span class="cursor-pointer" (click)="toggleSort(gNewsSortConfig, 'source')">
-                                                Source
-                                                @if(gNewsSortConfig.field==='source') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':gNewsSortConfig.dir==='DESC','fa-caret-up':gNewsSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @for (gNewsItem of filteredGNews; track $index) {
-                                        <tr [ngClass]="isToday(gNewsItem.publishedAt) ? 'today-event' : ''">
-                                            <td class="nowrap text-center">
-                                                <span [ngClass]="{'blink-slow': isWithinTime(gNewsItem.publishedAt, withinTimeHours)}">
+                                                <td class="w-20">
+                                                    <span ngbTooltip="{{gNewsItem.source.name}}" [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{gNewsItem.source.name}}</span>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                                }@else if (displayConfig.widget.gNews.layout==='GRID') {
+                                    <div class="d-flex flex-wrap w-100 gap-2 p-2">
+                                        @for (gNewsItem of filteredGNews; track $index) {
+                                            <div class="embedded-widget p-2">
+                                                <small [ngClass]="{'blink-slow': isWithinTime(gNewsItem.publishedAt)}">
                                                     @if(isToday(gNewsItem.publishedAt)) {
                                                     {{gNewsItem.publishedAt | date: 'HH:mm'}} h.
                                                     }@else {
                                                     {{gNewsItem.publishedAt | date: 'dd.MM.yyyy - HH:mm'}}
                                                     }
-                                                </span>
-                                            </td>
-                                            <td class="w-25">
-                                                <a href="gNewsItem.source.url" ngbTooltip="{{gNewsItem.title}}" [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="top" target="_blank">{{gNewsItem.title}}</a>
-                                            </td>
-                                            <td>
-                                                <span ngbTooltip="{{gNewsItem.description}}" [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{gNewsItem.description}}</span>
-                                            </td>
-                                            <td class="w-20">
-                                                <span ngbTooltip="{{gNewsItem.source.name}}" [openDelay]="200" [closeDelay]="0" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{gNewsItem.source.name}}</span>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
+                                                </small>
+                                                <div class="w-100 my-1 py-1" style="height: 180px;overflow: auto;"><a [href]="sanitizeUrl(gNewsItem.url)" target="_blank">{{gNewsItem.title}}</a></div>
+                                                <small>Fuente: <a [href]="gNewsItem.source.url" target="_blank">{{gNewsItem.source.name}}</a></small>
+                                            </div>
+                                        }
+                                    </div>
+                                }
                             }@else if(deviceInfo.isMobile && maximizedWidgetId==='gNews') {
                                 <div class="d-flex flex-column gap-2 p-2">
                                     @for (event of filteredGNews; track $index) {
@@ -2497,7 +2552,13 @@
                 <div class="d-flex align-items-center justify-content-between w-100 px-2 text-soft">
                     <span>{{displayConfig.detail.footballDataLive.date | date: 'yyyy.MM.dd - HH:mm'}}</span>
                     <span>
-                        <span>{{displayConfig.detail.footballDataLive.venue.displayName}}</span>
+                        @if(displayConfig.detail.footballDataLive.competitions && displayConfig.detail.footballDataLive.competitions.length>0) {
+                            <span>{{displayConfig.detail.footballDataLive.competitions[0].venue.fullName}}</span>
+                            <span>, {{displayConfig.detail.footballDataLive.competitions[0].venue.address.city}}</span>
+                            <span> ({{displayConfig.detail.footballDataLive.competitions[0].venue.address.country}})</span>
+                        }@else if (displayConfig.detail.footballDataLive.venue) {
+                            <span>{{displayConfig.detail.footballDataLive.venue.displayName}}</span>
+                        }
                     </span>
                     <span>
                         <span>{{displayConfig.detail.footballDataLive.status.type.description}}</span>
@@ -2955,6 +3016,56 @@
             </div>
             <div class="w-100 popup-content py-2 mt-1 d-flex flex-column">
                 <div class="d-flex flex-column align-items-center justify-content-start gap-3 p-3 w-100">
+
+                    <!-- Enable/disable widgets -->
+                    <div class="d-flex flex-column w-100">
+                        <div class="w-100 p-2">Parameters</div>
+                        <div class="d-flex gap-3 w-100">
+
+                            <div class="d-flex flex-column gap-1 w-30 ps-3">
+                                <div class="text-soft">Recent time</div>
+                                <ng-select
+                                    class="me-2 custom-ng-select p-0"
+                                    appendTo="body"
+                                    [items]="withinTimeOptions"
+                                    [(ngModel)]="withinTimeHours"
+                                    bindLabel="text"
+                                    bindValue="value"
+                                    [hideSelected]="true"
+                                    [clearable]="false"
+                                    [searchable]="false">
+                                        <ng-template ng-label-tmp let-item="item">
+                                            <span class="nearKmOption">< {{ item.text }}</span>
+                                        </ng-template>
+                                        <ng-template ng-option-tmp let-item="item">
+                                            <span class="nearKmOption">< {{ item.text }}</span>
+                                        </ng-template>
+                                </ng-select>
+                            </div>
+                            <div class="d-flex flex-column gap-1 w-30 ps-3">
+                                <div class="text-soft">Near distance</div>
+                                <ng-select
+                                    class="me-2 custom-ng-select p-0"
+                                    appendTo="body"
+                                    [items]="nearKmOptions"
+                                    [(ngModel)]="userNearKm"
+                                    [hideSelected]="true"
+                                    [clearable]="false"
+                                    [searchable]="false">
+                                        <ng-template ng-label-tmp let-item="item">
+                                            <span class="nearKmOption">Max. {{ item }} Km</span>
+                                        </ng-template>
+                                        <ng-template ng-option-tmp let-item="item">
+                                            <span class="nearKmOption">Max. {{ item }} Km</span>
+                                        </ng-template>
+                                </ng-select>
+                            </div>
+                            
+                        </div>
+                        
+                    </div>
+
+                    <!-- Enable/disable widgets -->
                     <div class="d-flex flex-column w-100">
                         <div class="w-100 p-2">Active widgets</div>
                         <div class="d-flex flex-wrap gap-2 w-100">
@@ -3003,11 +3114,23 @@
                                 (click)="displayConfigEditing.widget.natureEvents.display=!displayConfigEditing.widget.natureEvents.display;">
                                 Nature events
                             </button>
+                            <button class="btn btn-wirt btn-xs w-32" 
+                                [ngClass]="{'active': displayConfigEditing.widget.gNews.display}" 
+                                (click)="displayConfigEditing.widget.gNews.display=!displayConfigEditing.widget.gNews.display;">
+                                GNews
+                            </button>
+                            <button class="btn btn-wirt btn-xs w-32" 
+                                [ngClass]="{'active': displayConfigEditing.widget.whoDiseaseNews.display}" 
+                                (click)="displayConfigEditing.widget.whoDiseaseNews.display=!displayConfigEditing.widget.whoDiseaseNews.display;">
+                                Who Disease News
+                            </button>
                         </div>
                     </div>
+                    <div class="d-flex justify-content-end align-items-center w-100 pe-3">
+                        <button class="btn btn-sm btn-wirt" [disabled]="isWidgetConfigurationModified()" (click)="saveWidgetConfiguration()">Save</button>
+                    </div>
 
-                    <!-- <hr class="separator w-100 text-light my-2" /> -->
-
+                    <!-- Local storage removal -->
                     <div class="d-flex flex-column w-100">
                         <div class="w-100 p-2">Local storage</div>
                         <div class="d-flex flex-wrap gap-2 w-100">
@@ -3021,9 +3144,9 @@
                     
                 </div>
             </div>
-            <div class="w-100 d-flex align-items-center justify-content-end popup-footer px-2 mt-3 mb-1 gap-2">
+            <div class="w-100 d-flex align-items-center justify-content-center popup-footer px-2 mt-3 mb-1 gap-2">
                 <button class="btn btn-sm btn-wirt" (click)="closeDialogPopup()">Close</button>
-                <button class="btn btn-sm btn-wirt" [disabled]="isWidgetConfigurationModified()" (click)="saveWidgetConfiguration()">Save</button>
+                <!--<button class="btn btn-sm btn-wirt" [disabled]="isWidgetConfigurationModified()" (click)="saveWidgetConfiguration()">Save</button>-->
             </div>
         </div>
 
