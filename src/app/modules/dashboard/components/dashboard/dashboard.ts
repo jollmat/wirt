@@ -538,7 +538,7 @@ export class Dashboard implements OnInit, OnDestroy {
     }
     return {
       icon,
-      iconTag: `<span class="icon-wrapper p-1" style="box-shadow: 0 2px 6px rgba(0, 0, 0, .35);border-radius:25px; background-color:${color} !important;color:#fff !important;"><i class="fas ${icon}"></i></span>`,
+      iconTag: `<span class="icon-wrapper" style="box-shadow: 0 2px 6px rgba(0, 0, 0, .35);border-radius:25px; background-color:${color} !important;color:#fff !important;"><i class="fas ${icon}"></i></span>`,
       color
     };
   }

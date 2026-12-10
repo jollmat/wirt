@@ -742,6 +742,7 @@
                     <div class="w-100 table-container">
                         @if (!alertsLiveError) {
                             @if(!deviceInfo.isMobile || !maximizedWidgetId) {
+                                @if (!displayConfig.widget.cityAlertLiveIncidents.layout || displayConfig.widget.alertsLive.layout==='TABLE') {
                                 <table class="table table-hover table-sm">
                                     <thead>
                                         <tr>
@@ -802,6 +803,24 @@
                                         }
                                     </tbody>
                                 </table>
+                                }@else if(displayConfig.widget.alertsLive.layout==='GRID') {
+                                    <div class="d-flex flex-wrap w-100 gap-2 p-2">
+                                    @for (alertsLiveEvent of filteredAlertsLiveEvents; track $index) {
+                                        <div class="embedded-widget p-2">
+                                            <div class="d-flex flex-column justify-content-start w-100">
+                                                <span [ngClass]="{'blink-smooth': isWithinTime(alertsLiveEvent.last_seen)}">{{alertsLiveEvent.last_seen | date: (isToday(alertsLiveEvent.last_seen)) ? 'HH:mm' : 'dd.MM.yyyy - HH:mm'}} h.</span>
+                                                @if (alertsLiveEvent.lat>0 && alertsLiveEvent.lon>0) {
+                                                    <small><ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: alertsLiveEvent.lat, lng: alertsLiveEvent.lon, showUnits: true, iconFirst: true}"></ng-container></small>
+                                                }
+                                            </div>
+                                            <small class="mb-3 my-1"><span class="me-1" [innerHTML]="sanitizeHtml(getItemDisplayConfig('alertsLive', alertsLiveEvent.type).iconTag)"></span>{{alertsLiveEvent.type}}</small>
+                                            <div class="common-event-title w-100 mb-1">
+                                                <a href="{{alertsLiveEvent.url}}" target="_blank" [innerHTML]="alertsLiveEvent.title"></a>
+                                            </div>
+                                        </div>
+                                    }
+                                    </div>
+                                }
                             }@else if(deviceInfo.isMobile && maximizedWidgetId==='alertsLive') {
                                 <div class="d-flex flex-column gap-2 p-2">
                                     @for (event of filteredAlertsLiveEvents; track $index) {
@@ -950,7 +969,7 @@
                                                     <small><ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: cityAlertIncident.lat, lng: cityAlertIncident.lon, showUnits: true, iconFirst: true}"></ng-container></small>
                                                 }
                                             </div>
-                                            <small class="mb-3 my-1">{{cityAlertIncident.type}}</small>
+                                            <small class="mb-3 my-1"><span class="me-1" [innerHTML]="sanitizeHtml(getItemDisplayConfig('cityAlert', cityAlertIncident.type, cityAlertIncident.category).iconTag)"></span>{{cityAlertIncident.type}}</small>
                                             <div class="common-event-title w-100 mb-1">
                                                 <a href="{{cityAlertIncident.url}}" target="_blank" [innerHTML]="cityAlertIncident.title"></a>
                                             </div>
@@ -1516,7 +1535,6 @@
                             }
                         </span>
                         <div class="d-flex table-hover align-items-center gap-1">
-                            <!--@if(filteredApiStatus && displayConfig.widget.apiStatus.options) {-->
                                 <div class="d-flex align-items-center form-check me-2 gap-2">
                                     <input
                                         style="top: -3px;position: relative;"
@@ -1529,69 +1547,92 @@
                                     </label>
                                 </div>
                                 <ng-container [ngTemplateOutlet]="widgetOptionsTemplate" [ngTemplateOutletContext]="{listItems: filteredGNews, widgetId: 'apiStatus', widgetConfig: displayConfig.widget.apiStatus}" ></ng-container>
-                            <!--}-->
                         </div>
                     </h5>
                     @if(!displayConfig.widget.apiStatus.collapsed){
                     <div class="w-100 table-container">
                         @if (!apiStatusError) {
                             @if(!deviceInfo.isMobile || !maximizedWidgetId) {
-                            <table class="table table-hover table-sm w-100">
-                                <thead>
-                                    <tr>
-                                        <th class="time-column text-center">
-                                            Request time
-                                        </th>
-                                        <th class="title-column">
-                                            <span class="cursor-pointer" (click)="toggleSort(apiStatusSortConfig, 'name')">
-                                                Name / Status
-                                                @if(apiStatusSortConfig.field==='name') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':apiStatusSortConfig.dir==='DESC','fa-caret-up':apiStatusSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        <th>
-                                            <span class="cursor-pointer" (click)="toggleSort(apiStatusSortConfig, 'category')">
-                                                Category
-                                                @if(apiStatusSortConfig.field==='category') {
-                                                    <i class="ms-1 fas" [ngClass]="{'fa-caret-down':apiStatusSortConfig.dir==='DESC','fa-caret-up':apiStatusSortConfig.dir==='ASC'}"></i>
-                                                }
-                                            </span>
-                                        </th>
-                                        @if(maximizedWidgetId==='apiStatus' || displayConfig.widget.apiStatus.widthClass==='w-100') {
-                                            <th>Status description</th>
-                                        }
-                                        <th></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @for (apiStatus of filteredApiStatus; track $index) {
-                                        <tr [ngClass]="isToday(apiStatus.requestedAt) ? 'today-event' : ''">
-                                            <td class="text-center">
-                                                <span [ngClass]="{'blink-slow': isWithinTime(apiStatus.requestedAt, withinTimeHours)}">
-                                                    @if(isToday(apiStatus.requestedAt)) {
-                                                    {{apiStatus.requestedAt | date: 'HH:mm'}} h.
-                                                    }@else {
-                                                    {{apiStatus.requestedAt | date: 'dd.MM.yyyy - HH:mm'}}
+                                @if (!displayConfig.widget.apiStatus.layout || displayConfig.widget.apiStatus.layout==='TABLE') {
+                                <table class="table table-hover table-sm w-100">
+                                    <thead>
+                                        <tr>
+                                            <th class="time-column text-center">
+                                                Request time
+                                            </th>
+                                            <th class="title-column">
+                                                <span class="cursor-pointer" (click)="toggleSort(apiStatusSortConfig, 'name')">
+                                                    Name / Status
+                                                    @if(apiStatusSortConfig.field==='name') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':apiStatusSortConfig.dir==='DESC','fa-caret-up':apiStatusSortConfig.dir==='ASC'}"></i>
                                                     }
                                                 </span>
-                                            </td>
-                                            <td>
-                                                <img src="https://apistatus.watch/api/badge/{{apiStatus.slug}}.svg?label=" />
-                                            </td>
-                                            <td>
-                                                {{apiStatus.category}}
-                                            </td>
+                                            </th>
+                                            <th>
+                                                <span class="cursor-pointer" (click)="toggleSort(apiStatusSortConfig, 'category')">
+                                                    Category
+                                                    @if(apiStatusSortConfig.field==='category') {
+                                                        <i class="ms-1 fas" [ngClass]="{'fa-caret-down':apiStatusSortConfig.dir==='DESC','fa-caret-up':apiStatusSortConfig.dir==='ASC'}"></i>
+                                                    }
+                                                </span>
+                                            </th>
                                             @if(maximizedWidgetId==='apiStatus' || displayConfig.widget.apiStatus.widthClass==='w-100') {
-                                                <td>{{ApiStatusService.getApiStatusTypeDescription(apiStatus.current_status)}}</td>
+                                                <th>Status description</th>
                                             }
-                                            <td>
-                                                <ng-container [ngTemplateOutlet]="moreInfoLinkTemplate" [ngTemplateOutletContext]="{widgetId: 'apiStatus', itemId: apiStatus.slug, templateElement: apiStatusDetailPopupTemplate}"></ng-container>
-                                            </td>
+                                            <th></th>
                                         </tr>
-                                    }
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @for (apiStatus of filteredApiStatus; track $index) {
+                                            <tr [ngClass]="isToday(apiStatus.requestedAt) ? 'today-event' : ''">
+                                                <td class="text-center">
+                                                    <span [ngClass]="{'blink-slow': isWithinTime(apiStatus.requestedAt, withinTimeHours)}">
+                                                        @if(isToday(apiStatus.requestedAt)) {
+                                                        {{apiStatus.requestedAt | date: 'HH:mm'}} h.
+                                                        }@else {
+                                                        {{apiStatus.requestedAt | date: 'dd.MM.yyyy - HH:mm'}}
+                                                        }
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <img src="https://apistatus.watch/api/badge/{{apiStatus.slug}}.svg?label=" />
+                                                </td>
+                                                <td>
+                                                    {{apiStatus.category}}
+                                                </td>
+                                                @if(maximizedWidgetId==='apiStatus' || displayConfig.widget.apiStatus.widthClass==='w-100') {
+                                                    <td>{{ApiStatusService.getApiStatusTypeDescription(apiStatus.current_status)}}</td>
+                                                }
+                                                <td>
+                                                    <ng-container [ngTemplateOutlet]="moreInfoLinkTemplate" [ngTemplateOutletContext]="{widgetId: 'apiStatus', itemId: apiStatus.slug, templateElement: apiStatusDetailPopupTemplate}"></ng-container>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                                }@else if (displayConfig.widget.apiStatus.layout==='GRID') {
+                                    <div class="d-flex flex-wrap w-100 gap-2 p-2">
+                                        @for (apiStatusItem of filteredApiStatus; track $index) {
+                                            <div class="embedded-widget p-2">
+                                                <span [ngClass]="{'blink-slow': isWithinTime(apiStatusItem.requestedAt, withinTimeHours)}">
+                                                    @if(isToday(apiStatusItem.requestedAt)) {
+                                                    {{apiStatusItem.requestedAt | date: 'HH:mm'}} h.
+                                                    }@else {
+                                                    {{apiStatusItem.requestedAt | date: 'dd.MM.yyyy - HH:mm'}}
+                                                    }
+                                                </span>
+                                                <small class="mb-3 my-1">{{apiStatusItem.category}}</small>
+                                                <!--
+                                                <img class="w-100 my-1" src="https://apistatus.watch/api/badge/{{apiStatusItem.slug}}.svg" />
+                                                -->
+                                                <div class="w-100">{{apiStatusItem.name}}</div>
+                                                <small class="mb-1 mt-2 fs-6 {{ApiStatusService.getCurrentStatusClassName(apiStatusItem.current_status)}}">{{ApiStatusService.getCurrentStatusTitle(apiStatusItem.current_status)}}</small>
+                                                <small class="text-soft">{{ApiStatusService.getApiStatusTypeDescriptionByStatus(apiStatusItem.current_status)}}</small>
+
+                                            </div>
+                                        }
+                                    </div>
+                                }
                             }@else if(deviceInfo.isMobile && maximizedWidgetId==='apiStatus') {
                                 <div class="d-flex flex-column gap-2 p-2">
                                     @for (event of filteredApiStatus; track $index) {
@@ -2289,7 +2330,7 @@
                 <span><ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: event.lat, lng: event.lon, showUnits: true}"></ng-container></span>
             }
         </div>
-        <small class="mb-3">{{event.type}}</small>
+        <small class="mb-3"><span class="me-1" [innerHTML]="sanitizeHtml(getItemDisplayConfig(event.originIconId, event.type).iconTag)"></span>{{event.type}}</small>
         <div class="common-event-title w-100 mb-1">
             <a href="{{event.link}}" target="_blank" [innerHTML]="event.title"></a>
         </div>

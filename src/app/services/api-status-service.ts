@@ -94,6 +94,50 @@ export class ApiStatusService {
     return ApiStatusService.getApiStatusTypeDescription(status);
   }
 
+  public static getCurrentStatusTitle(currentStatus: ApiStatusType): string {
+    let desc = '';
+    switch(currentStatus) {
+      case 'unknown':
+        desc = 'Unknown status';
+        break;
+      case 'operational':
+        desc = 'Operational';
+        break;
+      case 'degraded':
+        desc = 'Degraded';
+        break;
+      case 'partial_outage':
+        desc = 'Partial outage';
+        break;
+      case 'major_outage':
+        desc = 'Major outage';
+        break;
+    }
+    return desc;
+  }
+
+  public static getCurrentStatusClassName(currentStatus: ApiStatusType) {
+    let className = '';
+    switch(currentStatus) {
+      case 'unknown':
+        className = 'text-warning';
+        break;
+      case 'operational':
+        className = 'text-success';
+        break;
+      case 'degraded':
+        className = 'text-warning';
+        break;
+      case 'partial_outage':
+        className = 'text-warning';
+        break;
+      case 'major_outage':
+        className = 'text-danger';
+        break;
+    }
+    return className;
+  }
+
   public static getApiStatusTypeDescription(currentStatus: ApiStatusType): string {
     let desc = '';
     switch(currentStatus) {
