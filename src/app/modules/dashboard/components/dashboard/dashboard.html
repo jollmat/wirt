@@ -1271,7 +1271,7 @@
                                                     }   
                                                 }
                                                 <small>{{footballNews.competition}}</small>
-                                                <a class="fs-7 my-2 cursor-default" 
+                                                <a class="fs-7 my-2" 
                                                     target="_blank"
                                                     [href]="footballNews.links?.web?.href"
                                                     [ngbTooltip]="footballNews.description" 
@@ -2261,7 +2261,7 @@
                 <span><ng-container [ngTemplateOutlet]="distanceTemplate" [ngTemplateOutletContext]="{lat: event.lat, lng: event.lon, showUnits: true}"></ng-container></span>
             }
         </div>
-        <div class="mb-3">{{event.type}}</div>
+        <small class="mb-3">{{event.type}}</small>
         <div class="common-event-title w-100 mb-1">
             <a href="{{event.link}}" target="_blank" [innerHTML]="event.title"></a>
         </div>

@@ -226,24 +226,21 @@ div {
 .wirt-btn-group {
     .btn {
         min-width: 35px;
-        font-size: 0.85rem;
-    }
-}
-
-.wirt-btn-group .btn {
-    background: transparent;
-    color: $text-color;
-    opacity: 1;
-    padding: 1px 8px;
-    font-size: 13px;
-    font-weight: 200;
-    transition: all 0.2s ease;
-    border-color: $border-color;
-
-    &.active {
+        background: transparent;
         color: $text-color;
-        background-color: $border-color;
-        opacity: .1;
+        opacity: 1;
+        padding: 1px 8px;
+        font-size: 13px;
+        font-weight: 200;
+        transition: all 0.2s ease;
+        border-color: $border-color;
+
+        &.active {
+            color: $btn-active-color;
+            background-color: $text-color;
+            opacity: .6;
+            cursor: default;
+        }
     }
 }
 

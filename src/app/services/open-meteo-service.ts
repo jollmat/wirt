@@ -196,7 +196,7 @@ export class OpenMeteoService implements OnDestroy {
   /* End Stored locations */
 
   public static getHtmlTooltipDescription(event: {location: OpenMeteoLocation, forecast: WeatherResponse}) {
-    return `<span class="mb-2 text-info">${OpenMeteoService.getWeatherDescription(event.forecast.current.weather_code)}</span>` +
+    return `<div class="my-1 text-info">${OpenMeteoService.getWeatherDescription(event.forecast.current.weather_code)}</div>` +
     `<ul style="list-style-type: none;" class="p-0 m-0">` + 
     `<li>Temp. (2m): ${event.forecast.current.temperature_2m} ${event.forecast.current_units.temperature_2m}</li>` + 
     `<li>Apparent Temp.: ${event.forecast.current.apparent_temperature} ${event.forecast.current_units.apparent_temperature}</li>` + 
