@@ -30,7 +30,7 @@ export class FootballDataService {
     { name: 'MLS', id: 'usa.1' },
     { name: 'NWSL', id: 'usa.nwsl' },
     { name: 'Women\'s World Cup', id: 'fifa.wwc' },
-    { name: 'Women\'s Super League', id: 'eng.w.1' },
+    { name: 'WSL', id: 'eng.w.1' },
     { name: 'Liga F', id: 'esp.w.1' }
   ];
 
