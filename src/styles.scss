@@ -77,6 +77,14 @@ h1, h2, h3, h4, h5, h6 {
 
 button, input, select, textarea {
   font-family: var(--font-primary);
+  background-color: transparent !important;
+}
+
+input[type="date"] {
+  &::-webkit-calendar-picker-indicator {
+    filter: invert(45%) sepia(80%) saturate(500%) hue-rotate(190deg);
+    cursor: pointer;
+  }
 }
 
 .popup {
