@@ -15,23 +15,27 @@ export class FootballDataService {
   public static goalTypes = ['Goal', 'Goal - Volley', 'Goal - Header', 'Penalty - Scored', 'Goal - Free-kick', 'Own Goal'];
   
   static competitions = [
-    { name: 'Premier League', id: 'eng.1' },
-    { name: 'Premiership', id: 'sco.1' },
-    { name: 'La Liga', id: 'esp.1' },
-    { name: 'La Liga 2', id: 'esp.2' },
-    { name: 'La Liga (Portugal)', id: 'por.1' },
-    { name: 'Serie A', id: 'ita.1' },
-    { name: 'Bundesliga', id: 'ger.1' },
-    { name: 'Ligue 1', id: 'fra.1' },
-    { name: 'Champions League', id: 'uefa.champions' },
-    { name: 'Europa League', id: 'uefa.europa' },
-    { name: 'Conference League', id: 'uefa.europa.conf' },
-    { name: 'Women\'s Champions League', id: 'uefa.wchampions' },
-    { name: 'MLS', id: 'usa.1' },
-    { name: 'NWSL', id: 'usa.nwsl' },
-    { name: 'Women\'s World Cup', id: 'fifa.wwc' },
-    { name: 'WSL', id: 'eng.w.1' },
-    { name: 'Liga F', id: 'esp.w.1' }
+    { name: 'Premier League', id: 'eng.1', enabled: true },
+    { name: 'Premiership', id: 'sco.1', enabled: true },
+    { name: 'FA Cup', id: 'eng.fa', enabled: true },
+    { name: 'EFL Cup / Carabao Cup', id: 'eng.league_cup', enabled: true },
+    { name: 'La Liga', id: 'esp.1', enabled: true },
+    { name: 'La Liga 2', id: 'esp.2', enabled: true },
+    { name: 'Copa del Rey', id: 'esp.copa_del_rey', enabled: true },
+    { name: 'La Liga (Portugal)', id: 'por.1', enabled: true },
+    { name: 'Serie A', id: 'ita.1', enabled: true },
+    { name: 'Coppa Italia', id: 'ita.coppa_italia', enabled: true },
+    { name: 'Bundesliga', id: 'ger.1', enabled: true },
+    { name: 'Ligue 1', id: 'fra.1', enabled: true },
+    { name: 'Champions League', id: 'uefa.champions', enabled: true },
+    { name: 'Europa League', id: 'uefa.europa', enabled: true },
+    { name: 'Conference League', id: 'uefa.europa.conf', enabled: true },
+    { name: 'Women\'s Champions League', id: 'uefa.wchampions', enabled: true },
+    { name: 'MLS', id: 'usa.1', enabled: true },
+    { name: 'NWSL', id: 'usa.nwsl', enabled: true },
+    { name: 'Women\'s World Cup', id: 'fifa.wwc', enabled: true },
+    { name: 'WSL', id: 'eng.w.1', enabled: true },
+    { name: 'Liga F', id: 'esp.w.1', enabled: true }
   ];
 
   constructor(
@@ -40,7 +44,7 @@ export class FootballDataService {
 
   getMatches(): Observable<MatchEventWithCompetition[]> {
     const requests: Observable<MatchEventWithCompetition[]>[] =
-      FootballDataService.competitions.map((competition) =>
+      FootballDataService.competitions.filter((_competition) => _competition.enabled).map((competition) =>
         this.http
           .get<FootballResponse>(
             `${this.baseUrl}/${competition.id}/scoreboard`
@@ -71,7 +75,7 @@ export class FootballDataService {
   }
 
   getAllCompetitionNews(): Observable<CompetitionNews[]> {
-    const requests = FootballDataService.competitions.map(competition => {
+    const requests = FootballDataService.competitions.filter((_competition) => _competition.enabled).map(competition => {
       const url = `${this.baseUrl}/${competition.id}/news`;
       return this.http.get<EspnNewsResponse>(url).pipe(
         map(response => ({
@@ -223,7 +227,7 @@ export class FootballDataService {
       'text-warning',
       'text-danger'
     ];
-    return recordSummary
+    return (recordSummary || '')
       .split('-')
       .map((value, index) => {
         const cssClass = classes[index] ?? '';

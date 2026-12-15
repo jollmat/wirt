@@ -990,11 +990,11 @@
                                                     </span>
                                                 </td>
                                                 <td class="text-center">
-                                                    <img class="logo-mini me-3 cursor-pointer" (click)="openFootballDataTeamRoster(footballDataEvent.competitions[0].competitors[0], footballDataEvent.competitionId, footballDataTeamRosterTemplate )" [src]="footballDataEvent.competitions[0].competitors[0].team.logo" />
+                                                    <img class="logo-mini me-3 cursor-pointer" (click)="openFootballDataTeamRoster(footballDataEvent.competitions[0].competitors[0], footballDataEvent.competitionId, footballDataTeamRosterTemplate )" [src]="footballDataEvent.competitions[0].competitors[0].team.logo" (error)=" $event.target.src = 'img/logo-not-found.png' " />
                                                     <span class="me-1" [ngClass]="{'blink-smooth': isRecentGoal(footballDataEvent, footballDataEvent.competitions[0].competitors[0]), 'text-success': footballDataEvent.competitions[0].competitors[0].score>footballDataEvent.competitions[0].competitors[1].score}">{{footballDataEvent.competitions[0].competitors[0].score}}</span>
                                                     - 
                                                     <span class="ms-1" [ngClass]="{'blink-smooth': isRecentGoal(footballDataEvent, footballDataEvent.competitions[0].competitors[1]), 'text-success': footballDataEvent.competitions[0].competitors[1].score>footballDataEvent.competitions[0].competitors[0].score}">{{footballDataEvent.competitions[0].competitors[1].score}}</span>
-                                                    <img class="logo-mini ms-3  cursor-pointer" (click)="openFootballDataTeamRoster(footballDataEvent.competitions[0].competitors[1], footballDataEvent.competitionId, footballDataTeamRosterTemplate )" [src]="footballDataEvent.competitions[0].competitors[1].team.logo" />
+                                                    <img class="logo-mini ms-3  cursor-pointer" (click)="openFootballDataTeamRoster(footballDataEvent.competitions[0].competitors[1], footballDataEvent.competitionId, footballDataTeamRosterTemplate )" [src]="footballDataEvent.competitions[0].competitors[1].team.logo" (error)=" $event.target.src = 'img/logo-not-found.png' " />
                                                 </td>
                                                 <td>
                                                     <span class="text-link" (click)="openFootballDataTeamRoster(footballDataEvent.competitions[0].competitors[1], footballDataEvent.competitionId,footballDataTeamRosterTemplate )">
@@ -1049,7 +1049,7 @@
                                                 <ng-template let-competitor="competitor" let-competitorOponent="competitorOponent" let-footballDataEvent="footballDataEvent" #widgetCompetitor>
                                                     <div class="d-flex justify-content-between align-items-center w-100">
                                                         <span class="text-link fs-7" (click)="openFootballDataTeamRoster(competitor, footballDataEvent.competitionId, footballDataTeamRosterTemplate )">
-                                                            <img class="logo-mini" [src]="competitor.team.logo" />
+                                                            <img class="logo-mini" [src]="competitor.team.logo" (error)=" $event.target.src = 'img/logo-not-found.png' " />
                                                             @if(maximizedWidgetId==='footballDataLive' || displayConfig.widget.footballDataLive.widthClass==='w-100') {
                                                                 {{competitor.team.displayName}}
                                                             }@else {
@@ -2540,13 +2540,13 @@
                 </div>
                 <div class="d-flex align-items-top justify-content-between w-100">
                     <h2 class="d-flex align-items-center justify-content-center p-2 w-100">
-                        <img class="logo-medium me-2" [src]="displayConfig.detail.footballDataLive.competitions[0].competitors[0].team.logo" />
+                        <img class="logo-medium me-2" [src]="displayConfig.detail.footballDataLive.competitions[0].competitors[0].team.logo" (error)=" $event.target.src = 'img/logo-not-found.png' " />
                         {{displayConfig.detail.footballDataLive.competitions[0].competitors[0].team.shortDisplayName}}
                         <span class="me-1 ms-2" [ngClass]="{'text-success': displayConfig.detail.footballDataLive.competitions[0].competitors[0].score>displayConfig.detail.footballDataLive.competitions[0].competitors[1].score}">{{displayConfig.detail.footballDataLive.competitions[0].competitors[0].score}}</span>
                                                 - 
                         <span class="ms-1 me-2" [ngClass]="{'text-success': displayConfig.detail.footballDataLive.competitions[0].competitors[1].score>displayConfig.detail.footballDataLive.competitions[0].competitors[0].score}">{{displayConfig.detail.footballDataLive.competitions[0].competitors[1].score}}</span>
                         {{displayConfig.detail.footballDataLive.competitions[0].competitors[1].team.shortDisplayName}}
-                        <img class="logo-medium ms-2" [src]="displayConfig.detail.footballDataLive.competitions[0].competitors[1].team.logo" />
+                        <img class="logo-medium ms-2" [src]="displayConfig.detail.footballDataLive.competitions[0].competitors[1].team.logo" (error)=" $event.target.src = 'img/logo-not-found.png' " />
                     </h2>
                 </div>
                 <div class="d-flex align-items-center justify-content-between w-100 px-2 text-soft">
@@ -2625,7 +2625,7 @@
                                             <div class="d-flex align-items-center w-100 gap-2" [ngClass]="{'justify-content-start':!isHome, 'justify-content-end':isHome}">
                                             @if(!isHome){
                                                     <ng-template [ngTemplateOutlet]="footballDetailTypeIcon" [ngTemplateOutletContext]="{detailItem}"></ng-template>
-                                                    <img class="logo-mini" [src]="FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.logo || '?'" />
+                                                    <img class="logo-mini" [src]="FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.logo || '?'" (error)=" $event.target.src = 'img/logo-not-found.png' " />
                                             }
                                             <span>
                                             {{detailItem.type.text}}
@@ -2639,7 +2639,7 @@
                                             }
                                             </span>
                                             @if(isHome){
-                                                <img class="logo-mini" [src]="FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.logo || '?'" />
+                                                <img class="logo-mini" [src]="FootballDataService.getTeam(displayConfig.detail.footballDataLive, detailItem.team.id)?.logo || '?'" (error)=" $event.target.src = 'img/logo-not-found.png' " />
                                                 <ng-template [ngTemplateOutlet]="footballDetailTypeIcon" [ngTemplateOutletContext]="{detailItem, className: 'mx-0'}"></ng-template>
                                             }
                                             </div>
@@ -2715,7 +2715,7 @@
                 </div>
                 <div class="d-flex flex-column align-items-top justify-content-between w-100">
                     <div class="d-flex align-items-center gap-3">
-                        <img class="team-popup-logo" [src]="displayConfig.detail.footballDataTeamRoster.team.logo" />
+                        <img class="team-popup-logo" [src]="displayConfig.detail.footballDataTeamRoster.team.logo" (error)=" $event.target.src = 'img/logo-not-found.png' " />
                         <h3 class="m-0">{{displayConfig.detail.footballDataTeamRoster.team.displayName}}</h3>
                     </div>
                     <small class="d-flex align-items-center justify-content-between p-2 w-100">
@@ -2976,7 +2976,7 @@
                                             <td class="text-end pe-2">{{getLeagueStatsItemByName('rank', standingItem.stats)?.value || ''}}</td>
                                             <td>
                                                 @if (standingItem.team.logos && standingItem.team.logos.length>0 && standingItem.team.logos[0].href) {
-                                                    <img class="logo-mini me-2" [src]="standingItem.team.logos[0].href" />
+                                                    <img class="logo-mini me-2" [src]="standingItem.team.logos[0].href" (error)=" $event.target.src = 'img/logo-not-found.png' " />
                                                 }
                                                 {{standingItem.team.displayName}}
                                             </td>
