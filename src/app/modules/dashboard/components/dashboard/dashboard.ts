@@ -3,6 +3,7 @@ import { DatePipe, DecimalPipe, NgClass, NgTemplateOutlet } from '@angular/commo
 import { Dialog } from '@angular/cdk/dialog';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { ActivatedRoute } from '@angular/router';
 
 import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
@@ -70,8 +71,6 @@ export interface DeviceInfo {
 })
 export class Dashboard implements OnInit, OnDestroy {
 
-  private datePipe = inject(DatePipe);
-
   private refreshSubscription5m?: Subscription;
   private refreshSubscription1m?: Subscription;
   private refreshSubscription30s?: Subscription;
@@ -111,6 +110,7 @@ export class Dashboard implements OnInit, OnDestroy {
 
   private dialogService = inject(Dialog);
 
+  routeSubscription?: Subscription;
   userCoordsSubscription?: Subscription;
   earthQuakeUsgsSubscription?: Subscription;
   nasaEonetSubscription?: Subscription;
@@ -311,8 +311,16 @@ export class Dashboard implements OnInit, OnDestroy {
   realTimeMode = signal(false);
 
   constructor(
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private route: ActivatedRoute
   ) {
+
+    this.routeSubscription = this.route.queryParams.subscribe(params => {
+      const resetLocalStorage = params['resetLocalStorage'];
+      if (resetLocalStorage) {
+        //this.doResetLocalStorage();
+      }
+    });
 
     this.detectDevice();
 
@@ -2281,12 +2289,16 @@ export class Dashboard implements OnInit, OnDestroy {
       'Cancel'
     );
     if (confirmed) {
-      localStorage.removeItem('WIRT_STORED_ALERTSLIVE');
-      localStorage.removeItem('WIRT_STORED_APP_DISPLAY_CONFIG_KEY');
-      localStorage.removeItem('WIRT_STORED_LOCATIONS');
-      localStorage.removeItem('WIRT_STORED_APP_DISPLAY_CONFIG_KEY');
+      this.doResetLocalStorage();
       location.reload();
     }
+  }
+
+  doResetLocalStorage() {
+    localStorage.removeItem('WIRT_STORED_ALERTSLIVE');
+    localStorage.removeItem('WIRT_STORED_APP_DISPLAY_CONFIG_KEY');
+    localStorage.removeItem('WIRT_STORED_LOCATIONS');
+    localStorage.removeItem('WIRT_STORED_SEISMIC_PORTAL_EVENTS_KEY');
   }
 
   viewMoreInfo(widgetId: string, itemRef: unknown, templateElement?: TemplateRef<unknown>) {
@@ -2446,6 +2458,8 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.routeSubscription?.unsubscribe();
+
     this.refreshSubscription5m?.unsubscribe();
     this.refreshSubscription1m?.unsubscribe();
     this.refreshSubscription15s?.unsubscribe();
