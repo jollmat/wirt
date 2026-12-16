@@ -38,10 +38,10 @@ export class FootballDataService {
     { name: 'Champions League', id: 'uefa.champions', enabled: true },
     { name: 'Europa League', id: 'uefa.europa', enabled: true },
     { name: 'Conference League', id: 'uefa.europa.conf', enabled: true },
-    { name: 'Women\'s Champions League', id: 'uefa.wchampions', enabled: true },
+    { name: 'Champions League (W)', id: 'uefa.wchampions', enabled: true },
     { name: 'MLS', id: 'usa.1', enabled: true },
     { name: 'NWSL', id: 'usa.nwsl', enabled: true },
-    { name: 'Women\'s World Cup', id: 'fifa.wwc', enabled: true },
+    { name: 'World Cup (W)', id: 'fifa.wwc', enabled: true },
     { name: 'WSL', id: 'eng.w.1', enabled: true },
     { name: 'Liga F', id: 'esp.w.1', enabled: true }
   ];
