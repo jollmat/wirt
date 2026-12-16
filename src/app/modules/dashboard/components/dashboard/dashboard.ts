@@ -1942,7 +1942,7 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   isWidgetConfigurationModified(): boolean {
-    return isEqual(this.displayConfigEditing, this.displayConfig);
+    return !isEqual(this.displayConfigEditing, this.displayConfig);
   }
 
   saveWidgetConfiguration() {
@@ -1964,6 +1964,9 @@ export class Dashboard implements OnInit, OnDestroy {
     widgetsDisplays = widgetsDisplays.filter((a) => {
       return (a.newVisibility!==a.originalVisibility) && a.newVisibility===true;
     });
+
+    // Football data competitions
+    this.footballDataService.setCompetitions(this.displayConfigEditing.detail.footballDataCompetitions || []);
     
     // Update and store config
     this.appConfigService.storeDisplayConfig(this.displayConfigEditing);
@@ -1997,15 +2000,22 @@ export class Dashboard implements OnInit, OnDestroy {
           case 'openMeteoLocations':
             this.loadOpenMeteo();
             break;
+          /*
           case 'footballDataLive':
             this.loadFootbalDataMatches();
             break;
           case 'footballDataNews':
             this.loadFootballDataNews();
             break;
+          */
         }
       })
     }
+    if (this.displayConfig.widget.footballDataLive.display || this.displayConfig.widget.footballDataNews.display) {
+      this.loadFootbalDataMatches();
+      this.loadFootballDataNews();
+    }
+    
     this.closeDialogPopup()
   }
   /* End Widget configurations */
@@ -2161,7 +2171,7 @@ export class Dashboard implements OnInit, OnDestroy {
     this.footballDataLeagueStandings = undefined;
     this.footballDataLeagueStandingsSortConfig.dir = 'ASC';
     this.footballDataLeagueStandingsSortConfig.field = 'rank';
-    const competition = FootballDataService.competitions.find((_competition) => _competition.name===leagueName);
+    const competition = this.footballDataService.enabledCompetitions.find((_competition) => _competition.name===leagueName);
     if (competition) {
       this.footballDataLeagueStandingsSubscription = this.footballDataService.getLeagueStandings(competition.id).subscribe({
         next: (_leagueStandings) => {
@@ -2299,6 +2309,7 @@ export class Dashboard implements OnInit, OnDestroy {
     localStorage.removeItem('WIRT_STORED_APP_DISPLAY_CONFIG_KEY');
     localStorage.removeItem('WIRT_STORED_LOCATIONS');
     localStorage.removeItem('WIRT_STORED_SEISMIC_PORTAL_EVENTS_KEY');
+    localStorage.removeItem('WIRT_STORED_FOOTBALL_DATA_COMPETITIONS');
   }
 
   viewMoreInfo(widgetId: string, itemRef: unknown, templateElement?: TemplateRef<unknown>) {
@@ -2364,6 +2375,7 @@ export class Dashboard implements OnInit, OnDestroy {
     this.appConfigService.displayConfig$.subscribe((_displayConfig) => {
       if (_displayConfig) {
         this.displayConfig = _displayConfig;
+        this.displayConfig.detail.footballDataCompetitions = JSON.parse(JSON.stringify(this.footballDataService.competitions));
       }
     });
 

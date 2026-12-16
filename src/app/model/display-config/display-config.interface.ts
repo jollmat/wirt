@@ -1,4 +1,5 @@
 import { ApiServiceStatus } from "../../services/api-status-service"
+import { FootballDataCompetition } from "../../services/football-data-service"
 import { OpenMeteoLocation, WeatherResponse } from "../../services/open-meteo-service"
 import { NominatimResponse } from "../../services/open-streetmap-service"
 import { EspnRosterResponse, MatchEventWithCompetition } from "../espn-football/espn-football-matches.interface"
@@ -55,6 +56,7 @@ export interface DisplayConfigInterface {
       openMeteo?: {location: OpenMeteoLocation, forecast: WeatherResponse, openStreetmapLocation?: NominatimResponse, openStreetmapLocationPath?: string},
       footballDataLive?: MatchEventWithCompetition,
       footballDataNews?: EspnArticle,
-      footballDataTeamRoster?: EspnRosterResponse
+      footballDataTeamRoster?: EspnRosterResponse,
+      footballDataCompetitions?: FootballDataCompetition[]
     }
   }

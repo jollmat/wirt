@@ -6,15 +6,23 @@ import { CompetitionNews, EspnArticle, EspnNewsResponse } from '../model/espn-fo
 import { CommonEventInterface } from '../model/common/interfaces/common-event.interface';
 import { EspnStandingsResponse } from '../model/espn-football/espn-football-standings.interface';
 
+export interface FootballDataCompetition {
+  id: string;
+  name: string;
+  enabled?: boolean;
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class FootballDataService {
   private baseUrl = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
 
+  WIRT_STORED_FOOTBALL_DATA_COMPETITIONS = 'WIRT_STORED_FOOTBALL_DATA_COMPETITIONS';
+
   public static goalTypes = ['Goal', 'Goal - Volley', 'Goal - Header', 'Penalty - Scored', 'Goal - Free-kick', 'Own Goal'];
   
-  static competitions = [
+  competitions: FootballDataCompetition[] = [
     { name: 'Premier League', id: 'eng.1', enabled: true },
     { name: 'Premiership', id: 'sco.1', enabled: true },
     { name: 'FA Cup', id: 'eng.fa', enabled: true },
@@ -40,11 +48,33 @@ export class FootballDataService {
 
   constructor(
     private http: HttpClient
-  ) {}
+  ) {
+    this.loadStoredCompetitions();
+  }
+
+  get enabledCompetitions(): FootballDataCompetition[] {
+    return this.competitions.filter((_competition) => _competition.enabled);
+  }
+
+  loadStoredCompetitions() {
+    const storedDataStr = localStorage.getItem(this.WIRT_STORED_FOOTBALL_DATA_COMPETITIONS);
+    if (storedDataStr && storedDataStr.length>0) {
+      this.setCompetitions(JSON.parse(storedDataStr) as FootballDataCompetition[]);
+    } else {
+      this.storeCompetitions(this.competitions);
+    }
+  }
+  setCompetitions(competitions: FootballDataCompetition[]) {
+    this.competitions = competitions;
+    this.storeCompetitions(competitions);
+  }
+  storeCompetitions(competitions: FootballDataCompetition[]) {
+    localStorage.setItem(this.WIRT_STORED_FOOTBALL_DATA_COMPETITIONS, JSON.stringify(competitions));
+  }
 
   getMatches(): Observable<MatchEventWithCompetition[]> {
     const requests: Observable<MatchEventWithCompetition[]>[] =
-      FootballDataService.competitions.filter((_competition) => _competition.enabled).map((competition) =>
+      this.enabledCompetitions.map((competition) =>
         this.http
           .get<FootballResponse>(
             `${this.baseUrl}/${competition.id}/scoreboard`
@@ -75,7 +105,7 @@ export class FootballDataService {
   }
 
   getAllCompetitionNews(): Observable<CompetitionNews[]> {
-    const requests = FootballDataService.competitions.filter((_competition) => _competition.enabled).map(competition => {
+    const requests = this.enabledCompetitions.map(competition => {
       const url = `${this.baseUrl}/${competition.id}/news`;
       return this.http.get<EspnNewsResponse>(url).pipe(
         map(response => ({

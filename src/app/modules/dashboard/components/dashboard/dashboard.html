@@ -3017,7 +3017,7 @@
             <div class="w-100 popup-content py-2 mt-1 d-flex flex-column">
                 <div class="d-flex flex-column align-items-center justify-content-start gap-3 p-3 w-100">
 
-                    <!-- Enable/disable widgets -->
+                    <!-- Params -->
                     <div class="d-flex flex-column w-100">
                         <div class="w-100 p-2">Parameters</div>
                         <div class="d-flex gap-3 w-100">
@@ -3126,9 +3126,28 @@
                             </button>
                         </div>
                     </div>
+                    
+                    <!-- Football data competitions -->
+                    @if(displayConfigEditing.widget.footballDataLive.display || displayConfigEditing.widget.footballDataNews.display) {
+                        <div class="d-flex flex-column w-100">
+                            <div class="w-100 p-2">Football competitions</div>
+                            <div class="d-flex flex-wrap gap-2 w-100">
+                                @for(_competition of displayConfigEditing.detail.footballDataCompetitions; track $index) {
+                                    <button class="btn btn-wirt btn-xs w-32" 
+                                        [ngClass]="{'active': _competition.enabled}" 
+                                        (click)="_competition.enabled=!_competition.enabled">
+                                        {{_competition.name}}
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (isWidgetConfigurationModified()) {
                     <div class="d-flex justify-content-end align-items-center w-100 pe-3">
-                        <button class="btn btn-sm btn-wirt" [disabled]="isWidgetConfigurationModified()" (click)="saveWidgetConfiguration()">Save</button>
+                    <button class="btn btn-sm btn-danger" [disabled]="!isWidgetConfigurationModified()" (click)="saveWidgetConfiguration()">Save</button>
                     </div>
+                    }
 
                     <!-- Local storage removal -->
                     <div class="d-flex flex-column w-100">
