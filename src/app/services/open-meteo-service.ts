@@ -17,6 +17,8 @@ export interface WeatherResponse {
   current: CurrentWeather;
   daily_units: DailyWeatherUnits;
   daily: DailyWeather;
+  hourly: HourlyWeather;
+  hourly_units: HourlyWeatherUnits;
 }
 
 export interface CurrentWeatherUnits {
@@ -46,15 +48,45 @@ export interface CurrentWeather {
 export interface DailyWeatherUnits {
   time: string;
   weather_code: string;
+  temperature_2m: number;
   temperature_2m_max: string;
   temperature_2m_min: string;
+  relative_humidity_2m: number;
+  precipitation_probability_max: string;
+  precipitation_sum: string;
+}
+
+export interface HourlyWeatherUnits {
+  time: string;
+  is_day: number;
+  weather_code: string;
+  temperature_2m: number;
+  temperature_2m_max: string;
+  temperature_2m_min: string;
+  relative_humidity_2m: number;
+  precipitation: number;
+  wind_speed_10m: number;
 }
 
 export interface DailyWeather {
   time: string[];
   weather_code: number[];
+  temperature_2m: number;
   temperature_2m_max: number[];
   temperature_2m_min: number[];
+  relative_humidity_2m: number[];
+  precipitation_probability_max: number[];
+  precipitation_sum: number[];
+}
+
+export interface HourlyWeather {
+  time: string[];
+  weather_code: number[];
+  temperature_2m_max: number[];
+  temperature_2m_min: number[];
+  relative_humidity_2m: number[];
+  precipitation_probability: number[];
+  precipitation: number[];
 }
 
 export interface OpenMeteoLocation {
@@ -110,7 +142,9 @@ export class OpenMeteoService implements OnDestroy {
   }
 
   getForecast(lat: number, lon: number): Observable<WeatherResponse> {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m` + 
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&forecast_days=8` + 
+    `&hourly=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability,precipitation&forecast_hours=8`;
     return this.http.get<WeatherResponse>(url);
   }
 

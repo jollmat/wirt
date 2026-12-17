@@ -2455,12 +2455,111 @@
                         </tbody>
                     </table>
                 </div>
+
+                <!-- Hourly -->
                 <div class="table-container my-3">
-                    <h6 class="px-1">Forecast</h6>
                     <table class="table table-hover day-by-day">
                         <thead>
                             <tr>
-                                <th style="background-color: transparent !important;"></th>
+                                <th style="background-color: transparent !important;"><h6 class="px-1">Hourly</h6></th>
+                                @for (date of displayConfig.detail.openMeteo.forecast.hourly.time; track $index) {
+                                    <th class="daily-col text-end" [ngClass]="{'today': isToday(date), 'first-col': $index===0, 'last-col': $index===displayConfig.detail.openMeteo.forecast.daily.time.length-1}"><span>{{date | date: 'HH:mm'}}</span></th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td></td>
+                                @for (weather_code of displayConfig.detail.openMeteo.forecast.hourly.weather_code; track $index) {
+                                    <td class="text-end pe-3" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.hourly.time[$index])}">
+                                        <span class="cursor-default" ngbTooltip="{{getWeatherDescription(weather_code)}}" [openDelay]="200" container="body" tooltipClass="dark-custom-tooltip" placement="top">{{ getWeatherIcon(weather_code,1) }}</span>
+                                    </td>
+                                }
+                            </tr>
+                            <tr>
+                                <td class="text-end">Temp. max</td>
+                                @for (temp_max of displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_max; track $index) {
+                                    <td class="text-end" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.hourly.time[$index])}">
+                                        {{temp_max}} {{displayConfig.detail.openMeteo.forecast.current_units.temperature_2m}}
+                                        @if($index>0) {
+                                            <i class="ms-1 fas" [ngClass]="{
+                                                'fa-caret-up text-danger':temp_max>displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_max[$index-1],
+                                                'fa-caret-down text-info':temp_max<displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_max[$index-1],
+                                                'fa-equals':temp_max===displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_max[$index-1]
+                                                }"></i>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                            <tr>
+                                <td class="text-end">Temp. min</td>
+                                @for (temp_min of displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_min; track $index) {
+                                    <td class="text-end" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.hourly.time[$index])}">
+                                        {{temp_min}} {{displayConfig.detail.openMeteo.forecast.current_units.temperature_2m}}
+                                        @if($index>0) {
+                                            <i class="ms-1 fas" [ngClass]="{
+                                                'fa-caret-up text-danger':temp_min>displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_min[$index-1],
+                                                'fa-caret-down text-info':temp_min<displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_min[$index-1],
+                                                'fa-equals':temp_min===displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_min[$index-1]
+                                                }"></i>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                            <tr>
+                                <td class="text-end">Avg. Temp</td>
+                                @for (temp_min of displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_min; track $index) {
+                                    <td class="text-end" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.hourly.time[$index])}">
+                                        {{((temp_min + displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_max[$index])/2) | number:'1.1-1'}} {{displayConfig.detail.openMeteo.forecast.current_units.temperature_2m}}
+                                        @if($index>0) {
+                                            <i class="ms-1 fas" [ngClass]="{
+                                                'fa-caret-up text-danger':((temp_min + displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_max[$index])/2)>((displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_min[$index-1] + displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_max[$index-1])/2),
+                                                'fa-caret-down text-info':((temp_min + displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_max[$index])/2)<((displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_min[$index-1] + displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_max[$index-1])/2),
+                                                'fa-equals':((temp_min + displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_max[$index])/2)===((displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_min[$index-1] + displayConfig.detail.openMeteo.forecast.hourly.temperature_2m_max[$index-1])/2)
+                                                }"></i>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                            <tr>
+                                <td class="text-end">Precipitation prob.</td>
+                                @for (precip_probability of displayConfig.detail.openMeteo.forecast.hourly.precipitation_probability; track $index) {
+                                    <td class="text-end" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.hourly.time[$index])}">
+                                        {{precip_probability}} {{'%'}}
+                                        @if($index>0) {
+                                            <i class="ms-1 fas" [ngClass]="{
+                                                'fa-caret-up text-danger':precip_probability>displayConfig.detail.openMeteo.forecast.hourly.precipitation_probability[$index-1],
+                                                'fa-caret-down text-info':precip_probability<displayConfig.detail.openMeteo.forecast.hourly.precipitation_probability[$index-1],
+                                                'fa-equals':precip_probability===displayConfig.detail.openMeteo.forecast.hourly.precipitation_probability[$index-1]
+                                                }"></i>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                            <tr>
+                                <td class="text-end">Precipitation</td>
+                                @for (precipitation of displayConfig.detail.openMeteo.forecast.hourly.precipitation; track $index) {
+                                    <td class="text-end" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.hourly.time[$index])}">
+                                        {{precipitation}} {{displayConfig.detail.openMeteo.forecast.hourly_units.precipitation}}
+                                        @if($index>0) {
+                                            <i class="ms-1 fas" [ngClass]="{
+                                                'fa-caret-up text-danger':precipitation>displayConfig.detail.openMeteo.forecast.hourly.precipitation[$index-1],
+                                                'fa-caret-down text-info':precipitation<displayConfig.detail.openMeteo.forecast.hourly.precipitation[$index-1],
+                                                'fa-equals':precipitation===displayConfig.detail.openMeteo.forecast.hourly.precipitation[$index-1]
+                                                }"></i>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Daily -->
+                <div class="table-container my-3">
+                    <table class="table table-hover day-by-day">
+                        <thead>
+                            <tr>
+                                <th style="background-color: transparent !important;"><h6 class="px-1">Forecast</h6></th>
                                 @for (date of displayConfig.detail.openMeteo.forecast.daily.time; track $index) {
                                     <th class="daily-col text-end" [ngClass]="{'today': isToday(date), 'first-col': $index===0, 'last-col': $index===displayConfig.detail.openMeteo.forecast.daily.time.length-1}"><span>{{date}}</span><br /><span>{{date | date: 'EEE'}}</span></th>
                                 }
@@ -2479,7 +2578,7 @@
                                 <td class="text-end">Temp. max</td>
                                 @for (temp_max of displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max; track $index) {
                                     <td class="text-end" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.daily.time[$index])}">
-                                        {{temp_max}} {{displayConfig.detail.openMeteo.forecast.current_units.temperature_2m}}
+                                        {{temp_max}} {{displayConfig.detail.openMeteo.forecast.daily_units.temperature_2m}}
                                         @if($index>0) {
                                             <i class="ms-1 fas" [ngClass]="{
                                                 'fa-caret-up text-danger':temp_max>displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index-1],
@@ -2494,7 +2593,7 @@
                                 <td class="text-end">Temp. min</td>
                                 @for (temp_min of displayConfig.detail.openMeteo.forecast.daily.temperature_2m_min; track $index) {
                                     <td class="text-end" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.daily.time[$index])}">
-                                        {{temp_min}} {{displayConfig.detail.openMeteo.forecast.current_units.temperature_2m}}
+                                        {{temp_min}} {{displayConfig.detail.openMeteo.forecast.daily_units.temperature_2m}}
                                         @if($index>0) {
                                             <i class="ms-1 fas" [ngClass]="{
                                                 'fa-caret-up text-danger':temp_min>displayConfig.detail.openMeteo.forecast.daily.temperature_2m_min[$index-1],
@@ -2509,12 +2608,42 @@
                                 <td class="text-end">Avg. Temp</td>
                                 @for (temp_min of displayConfig.detail.openMeteo.forecast.daily.temperature_2m_min; track $index) {
                                     <td class="text-end" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.daily.time[$index])}">
-                                        {{((temp_min + displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index])/2) | number:'1.1-1'}} {{displayConfig.detail.openMeteo.forecast.current_units.temperature_2m}}
+                                        {{((temp_min + displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index])/2) | number:'1.1-1'}} {{displayConfig.detail.openMeteo.forecast.daily_units.temperature_2m}}
                                         @if($index>0) {
                                             <i class="ms-1 fas" [ngClass]="{
                                                 'fa-caret-up text-danger':((temp_min + displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index])/2)>((displayConfig.detail.openMeteo.forecast.daily.temperature_2m_min[$index-1] + displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index-1])/2),
                                                 'fa-caret-down text-info':((temp_min + displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index])/2)<((displayConfig.detail.openMeteo.forecast.daily.temperature_2m_min[$index-1] + displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index-1])/2),
                                                 'fa-equals':((temp_min + displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index])/2)===((displayConfig.detail.openMeteo.forecast.daily.temperature_2m_min[$index-1] + displayConfig.detail.openMeteo.forecast.daily.temperature_2m_max[$index-1])/2)
+                                                }"></i>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                            <tr>
+                                <td class="text-end">Precip. prob. max</td>
+                                @for (prec_prob_max of displayConfig.detail.openMeteo.forecast.daily.precipitation_probability_max; track $index) {
+                                    <td class="text-end" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.daily.time[$index])}">
+                                        {{prec_prob_max}} {{displayConfig.detail.openMeteo.forecast.daily_units.precipitation_probability_max}}
+                                        @if($index>0) {
+                                            <i class="ms-1 fas" [ngClass]="{
+                                                'fa-caret-up text-danger':prec_prob_max>displayConfig.detail.openMeteo.forecast.daily.precipitation_probability_max[$index-1],
+                                                'fa-caret-down text-info':prec_prob_max<displayConfig.detail.openMeteo.forecast.daily.precipitation_probability_max[$index-1],
+                                                'fa-equals':prec_prob_max===displayConfig.detail.openMeteo.forecast.daily.precipitation_probability_max[$index-1]
+                                                }"></i>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                            <tr>
+                                <td class="text-end">Precip. sum</td>
+                                @for (prec_sum of displayConfig.detail.openMeteo.forecast.daily.precipitation_sum; track $index) {
+                                    <td class="text-end" [ngClass]="{'today': isToday(displayConfig.detail.openMeteo.forecast.daily.time[$index])}">
+                                        {{prec_sum}} {{displayConfig.detail.openMeteo.forecast.daily_units.precipitation_sum}}
+                                        @if($index>0) {
+                                            <i class="ms-1 fas" [ngClass]="{
+                                                'fa-caret-up text-danger':prec_sum>displayConfig.detail.openMeteo.forecast.daily.precipitation_sum[$index-1],
+                                                'fa-caret-down text-info':prec_sum<displayConfig.detail.openMeteo.forecast.daily.precipitation_sum[$index-1],
+                                                'fa-equals':prec_sum===displayConfig.detail.openMeteo.forecast.daily.precipitation_sum[$index-1]
                                                 }"></i>
                                         }
                                     </td>

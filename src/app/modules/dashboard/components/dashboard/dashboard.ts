@@ -2337,9 +2337,8 @@ export class Dashboard implements OnInit, OnDestroy {
                 this.displayConfig.detail.openMeteo.openStreetmapLocation = _osmItem;
                 this.displayConfig.detail.openMeteo.openStreetmapLocationPath = this.openStreetmapService.getOSMAddressPath(this.displayConfig.detail.openMeteo.openStreetmapLocation.address);
                 this.dialogService.open(templateElement, {
-                  width: '850px',
-                  minWidth: '600px',
-                  maxWidth: '90vw'
+                  minWidth: '1000px',
+                  maxWidth: '1400px'
                 });
               }
             }
