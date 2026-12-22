@@ -666,8 +666,9 @@ export class Dashboard implements OnInit, OnDestroy {
     if (this.displayConfig.widget.openMeteoLocations.display && !this.displayConfig.widget.openMeteoLocations.paused && ((!this.realTimeMode() && !this.displayConfig.widget.openMeteoLocations.realTimeOnly) || (this.realTimeMode() && this.displayConfig.widget.openMeteoLocations.realTime))){
       const locations: OpenMeteoLocation[] = this.openMeteoService.getStoredLocations();
       const userLocation = this.openMeteoService.userLocation$.getValue();
-
+      
       if (userLocation) {
+        userLocation.name = `Me`;
         locations.push(userLocation);
       }
 
