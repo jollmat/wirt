@@ -15,7 +15,7 @@ export interface MapLocation {
   color?: string;
 }
 
-export type MapType = 'openstreet' | 'satellite' | 'terrain' | 'esristreets' | 'topographic';
+export type MapType = 'openstreet' | 'satellite' | 'terrain' | 'esristreets' | 'topographic' | 'openStreetMapFr' | 'humanitarian';
 
 @Component({
   selector: 'app-leaflet-map',
@@ -67,22 +67,32 @@ export class LeafletMap implements OnChanges, OnInit, OnDestroy {
     },
     satellite: {
       url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      attribution: 'Tiles &copy; Esri',
+      attribution: '&copy; Esri',
       maxZoom: 19
     },
     terrain: {
       url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-      attribution: '&copy; OpenTopoMap contributors',
+      attribution: '&copy; OpenTopoMap',
       maxZoom: 17
     },
     esristreets: {
       url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-      attribution: '&copy; OpenTopoMap contributors',
+      attribution: '&copy; Esri',
       maxZoom: 17
     },
     topographic: {
       url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-      attribution: '&copy; OpenTopoMap contributors',
+      attribution: '&copy; Esri',
+      maxZoom: 17
+    },
+    openStreetMapFr: {
+      url: 'https://a.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+      attribution: '&copy; OpenStreetMap',
+      maxZoom: 17
+    },
+    humanitarian: {
+      url: 'https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+      attribution: '&copy; OpenStreetMap',
       maxZoom: 17
     }
   };

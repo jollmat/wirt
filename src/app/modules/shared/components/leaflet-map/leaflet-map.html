@@ -15,6 +15,12 @@
   <button [ngClass]="{'selected': mapType==='topographic'}" (click)="changeMapType('topographic')" >
     Topographic
   </button>
+  <button [ngClass]="{'selected': mapType==='openStreetMapFr'}" (click)="changeMapType('openStreetMapFr')" >
+    OpenStreetMap FR
+  </button>
+  <button [ngClass]="{'selected': mapType==='humanitarian'}" (click)="changeMapType('humanitarian')" >
+    Humanitarian
+  </button>
 </div>
 
 <div
